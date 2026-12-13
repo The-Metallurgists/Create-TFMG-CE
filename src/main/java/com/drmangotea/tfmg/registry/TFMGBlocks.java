@@ -146,6 +146,7 @@ import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -157,9 +158,11 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ICondition;
 
@@ -408,15 +411,34 @@ public class TFMGBlocks {
             .transform(customItemModel())
             .register();
 
-    public static final BlockEntry<CableBlock> CABLE = REGISTRATE.block("universal_cable", CableBlock::new)
+    public static final BlockEntry<CableBlock> CABLE = REGISTRATE.block("universal_cable", p -> new CableBlock(p, false))
             .initialProperties(SharedProperties::softMetal)
             .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
             .properties(BlockBehaviour.Properties::noOcclusion)
             .addLayer(() -> RenderType::cutoutMipped)
-            .blockstate(BlockStateGen.axisBlockProvider(false))
-            .item()
-            .build()
+            .blockstate((c,p) -> {
+				var model = AssetLookup.standardModel(c, p);
+				p.getVariantBuilder(c.getEntry())
+					.forAllStatesExcept(state -> {
+						Direction.Axis axis = state.getValue(BlockStateProperties.AXIS);
+						return ConfiguredModel.builder()
+							.modelFile(model)
+							.uvLock(false)
+							.rotationX(axis == Direction.Axis.Y ? 0 : 90)
+							.rotationY(axis == Direction.Axis.X ? 90 : axis == Direction.Axis.Z ? 180 : 0)
+							.build();
+					}, BlockStateProperties.WATERLOGGED, ConcreteloggedBlock.CONCRETELOGGED, ConcreteloggedBlock.CONCRETE_COLOR);
+            })
+            .item().build()
             .register();
+	
+	public static final BlockEntry<CableBlock> CONCRETE_ENCASED_CABLE =
+		REGISTRATE.block("concrete_encased_universal_cable", p -> new CableBlock(p, true))
+			.initialProperties(() -> Blocks.STONE)
+			.blockstate(ConcreteEncasedGenerator::generate)
+			.transform(pickaxeOnly())
+			.loot((lt, block) -> lt.dropOther(block, CABLE.asItem()))
+			.register();
 
     //------------------ENGINES------------------//
     public static final BlockEntry<TurbineEngineBlock> TURBINE_ENGINE = REGISTRATE.block("turbine_engine", TurbineEngineBlock::new)
@@ -1999,7 +2021,7 @@ public class TFMGBlocks {
                     .transform(pickaxeOnly())
                     .tag(BlockTags.NEEDS_IRON_TOOL)
                     .addLayer(() -> RenderType::cutoutMipped)
-                    .blockstate(BlockStateGen.directionalBlockProvider(true))
+                    .blockstate(RebarPillarGenerator::generate)
                     .item()
                     .transform(customItemModel())
                     .register();

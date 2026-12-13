@@ -7,7 +7,8 @@
 
 package com.drmangotea.tfmg.content.decoration.concrete;
 
-
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
+import com.drmangotea.tfmg.base.dyes.OptionalDye;
 import com.drmangotea.tfmg.registry.TFMGBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,10 +28,14 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class RebarStairsBlock extends StairBlock implements ConcreteloggedBlock{
+@NothingNullByDefault
+public class RebarStairsBlock extends StairBlock implements ConcreteloggedBlock {
 
     public RebarStairsBlock(BlockState state,Properties p_56863_) {
         super(state, p_56863_);
+		registerDefaultState(this.getStateDefinition().any()
+			.setValue(CONCRETELOGGED, false)
+			.setValue(CONCRETE_COLOR, new OptionalDye(null)));
     }
 
     @Override
@@ -57,9 +62,14 @@ public class RebarStairsBlock extends StairBlock implements ConcreteloggedBlock{
 
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource) {
-
-
-            tickDrying(level,state,TFMGBlocks.REBAR_CONCRETE.stairs.getDefaultState().setValue(FACING, state.getValue(FACING)).setValue(HALF, state.getValue(HALF)),pos, randomSource);
+		tickDrying(
+			level, state,
+			state.getValue(CONCRETE_COLOR).asOptional().map(TFMGBlocks.COLORED_REBAR_CONCRETE::get)
+				.orElse(TFMGBlocks.REBAR_CONCRETE).stairs.getDefaultState()
+				.setValue(FACING, state.getValue(FACING))
+				.setValue(HALF, state.getValue(HALF)),
+			pos, randomSource
+		);
     }
 
     @Override
@@ -70,7 +80,7 @@ public class RebarStairsBlock extends StairBlock implements ConcreteloggedBlock{
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(CONCRETELOGGED);
+        builder.add(CONCRETELOGGED, CONCRETE_COLOR);
     }
 
 

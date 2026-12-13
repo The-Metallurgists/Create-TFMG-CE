@@ -1,53 +1,27 @@
 {
   "variants": {
-    "concretelogged=false,facing=down": {
+    "facing=down": {
       "model": "tfmg:block/rebar_pillar/block",
       "x": 180
     },
-    "concretelogged=false,facing=east": {
+    "facing=east": {
       "model": "tfmg:block/rebar_pillar/block",
       "x": 90,
       "y": 90
     },
-    "concretelogged=false,facing=north": {
+    "facing=north": {
       "model": "tfmg:block/rebar_pillar/block",
       "x": 90
     },
-    "concretelogged=false,facing=south": {
+    "facing=south": {
       "model": "tfmg:block/rebar_pillar/block",
       "x": 90,
       "y": 180
     },
-    "concretelogged=false,facing=up": {
+    "facing=up": {
       "model": "tfmg:block/rebar_pillar/block"
     },
-    "concretelogged=false,facing=west": {
-      "model": "tfmg:block/rebar_pillar/block",
-      "x": 90,
-      "y": 270
-    },
-    "concretelogged=true,facing=down": {
-      "model": "tfmg:block/rebar_pillar/block",
-      "x": 180
-    },
-    "concretelogged=true,facing=east": {
-      "model": "tfmg:block/rebar_pillar/block",
-      "x": 90,
-      "y": 90
-    },
-    "concretelogged=true,facing=north": {
-      "model": "tfmg:block/rebar_pillar/block",
-      "x": 90
-    },
-    "concretelogged=true,facing=south": {
-      "model": "tfmg:block/rebar_pillar/block",
-      "x": 90,
-      "y": 180
-    },
-    "concretelogged=true,facing=up": {
-      "model": "tfmg:block/rebar_pillar/block"
-    },
-    "concretelogged=true,facing=west": {
+    "facing=west": {
       "model": "tfmg:block/rebar_pillar/block",
       "x": 90,
       "y": 270

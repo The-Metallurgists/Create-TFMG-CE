@@ -8,12 +8,14 @@
 package com.drmangotea.tfmg.content.decoration.concrete;
 
 import com.drmangotea.tfmg.base.TFMGShapes;
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+@NothingNullByDefault
 public class RebarFloorBlock extends SimpleConcreteloggedBlock {
     public RebarFloorBlock(Properties p_49795_) {
         super(p_49795_);

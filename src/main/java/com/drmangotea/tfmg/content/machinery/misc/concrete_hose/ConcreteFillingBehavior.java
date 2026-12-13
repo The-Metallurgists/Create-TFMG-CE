@@ -7,6 +7,8 @@
 
 package com.drmangotea.tfmg.content.machinery.misc.concrete_hose;
 
+import com.drmangotea.tfmg.base.dyes.OptionalDye;
+import com.drmangotea.tfmg.base.fluid.ConcreteFluid;
 import com.drmangotea.tfmg.registry.TFMGFluids;
 import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -22,6 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -35,6 +38,7 @@ import net.minecraft.world.ticks.LevelTicks;
 
 import java.util.*;
 
+import static com.drmangotea.tfmg.content.decoration.concrete.ConcreteloggedBlock.CONCRETE_COLOR;
 import static com.drmangotea.tfmg.content.decoration.concrete.ConcreteloggedBlock.CONCRETELOGGED;
 
 public class ConcreteFillingBehavior extends TFMGFluidManipulationBehaviour {
@@ -119,15 +123,6 @@ public class ConcreteFillingBehavior extends TFMGFluidManipulationBehaviour {
 		if (affectedArea == null)
 			affectedArea = BoundingBox.fromCorners(root, root);
 
-		//if (revalidateIn == 0) {
-		//	visited.clear();
-		//	infinityCheckFrontier.clear();
-		//	infinityCheckVisited.clear();
-		//	infinityCheckFrontier.add(new BlockPosEntry(root, 0));
-		//	setValidationTimer();
-		//	softReset(root);
-		//}
-
 		Level world = getWorld();
 		int maxRange = maxRange();
 		int maxRangeSq = maxRange * maxRange;
@@ -181,35 +176,35 @@ public class ConcreteFillingBehavior extends TFMGFluidManipulationBehaviour {
 			if (spaceType == SpaceType.BLOCKING)
 				continue;
 			if (spaceType == SpaceType.FILLABLE) {
-				success = true;
-				if (!simulate) {
-					playEffect(world, currentPos, fluid, false);
-					BlockState blockState = world.getBlockState(currentPos);
-					if (blockState.hasProperty(CONCRETELOGGED) && fluid.isSame(TFMGFluids.LIQUID_CONCRETE.getSource())) {
-						if (!blockEntity.isVirtual())
-							world.setBlock(currentPos,
-									blockState.setValue(CONCRETELOGGED, true),
-									2 | 16);
-					} else {
-						replaceBlock(world, currentPos, blockState);
-						if (!blockEntity.isVirtual())
-							world.setBlock(currentPos, FluidHelper.convertToStill(fluid)
-								.defaultFluidState()
-								.createLegacyBlock(), 2 | 16);
-					}
-
-					LevelTickAccess<Fluid> pendingFluidTicks = world.getFluidTicks();
-					if (pendingFluidTicks instanceof LevelTicks) {
-						LevelTicks<Fluid> serverTickList = (LevelTicks<Fluid>) pendingFluidTicks;
-						serverTickList.clearArea(new BoundingBox(currentPos));
-					}
-
-					affectedArea = BBHelper.encapsulate(affectedArea, currentPos);
+				if (simulate) return true;
+				
+				success = true; //still need this for the non-simulated case
+				playEffect(world, currentPos, fluid, false);
+				BlockState blockState = world.getBlockState(currentPos);
+				if (blockState.hasProperty(CONCRETELOGGED) && fluid instanceof ConcreteFluid concrete) {
+					DyeColor color = concrete.getDyeColor();
+					if (!blockEntity.isVirtual())
+						world.setBlock(
+							currentPos,
+							blockState.setValue(CONCRETELOGGED, true)
+								.setValue(CONCRETE_COLOR, new OptionalDye(color)),
+							2 | 16
+						);
+				} else {
+					replaceBlock(world, currentPos, blockState);
+					if (!blockEntity.isVirtual())
+						world.setBlock(currentPos, FluidHelper.convertToStill(fluid)
+							.defaultFluidState()
+							.createLegacyBlock(), 2 | 16);
 				}
+				
+				LevelTickAccess<Fluid> pendingFluidTicks = world.getFluidTicks();
+				if (pendingFluidTicks instanceof LevelTicks<Fluid> serverTickList) {
+					serverTickList.clearArea(new BoundingBox(currentPos));
+				}
+				
+				affectedArea = BBHelper.encapsulate(affectedArea, currentPos);
 			}
-
-			if (simulate && success)
-				return true;
 
 			visited.add(currentPos);
 			queue.dequeue();
@@ -244,7 +239,7 @@ public class ConcreteFillingBehavior extends TFMGFluidManipulationBehaviour {
 		blockEntity.sendData();
 	}
 
-	enum SpaceType {
+	public enum SpaceType {
 		FILLABLE, FILLED, BLOCKING
 	}
 
@@ -267,8 +262,6 @@ public class ConcreteFillingBehavior extends TFMGFluidManipulationBehaviour {
 		BlockEntity blockEntity = state.hasBlockEntity() ? world.getBlockEntity(pos) : null;
 		Block.dropResources(state, world, pos, blockEntity);
 	}
-
-
 
 	@Override
 	public void reset() {

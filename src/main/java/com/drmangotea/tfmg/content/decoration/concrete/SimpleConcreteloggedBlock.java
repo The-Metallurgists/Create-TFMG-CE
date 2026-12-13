@@ -7,6 +7,8 @@
 
 package com.drmangotea.tfmg.content.decoration.concrete;
 
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
+import com.drmangotea.tfmg.base.dyes.OptionalDye;
 import com.drmangotea.tfmg.registry.TFMGBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,26 +27,28 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 
+@NothingNullByDefault
 public class SimpleConcreteloggedBlock extends Block implements ConcreteloggedBlock {
-
 
     public SimpleConcreteloggedBlock(Properties p_49795_) {
         super(p_49795_);
-        registerDefaultState(this.getStateDefinition().any().setValue(CONCRETELOGGED, false));
+        registerDefaultState(this.getStateDefinition().any()
+			.setValue(CONCRETELOGGED, false)
+			.setValue(CONCRETE_COLOR, new OptionalDye(null))
+		);
     }
 
     @Override
     public FluidState getFluidState(BlockState state) {
         return fluidState(state);
     }
+	
     @Override
     public BlockState updateShape(BlockState pState, Direction pDirection, BlockState pNeighborState,
                                   LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pNeighborPos) {
         updateConcrete(pLevel, pState, pCurrentPos);
         return pState;
     }
-
-
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
@@ -69,8 +73,7 @@ public class SimpleConcreteloggedBlock extends Block implements ConcreteloggedBl
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(CONCRETELOGGED);
+        builder.add(CONCRETELOGGED, CONCRETE_COLOR);
     }
-
 
 }

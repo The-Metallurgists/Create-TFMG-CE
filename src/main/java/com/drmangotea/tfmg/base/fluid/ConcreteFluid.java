@@ -25,8 +25,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 public class ConcreteFluid extends BaseFlowingFluid {
-    private static final String FLOWING_PREFIX = "flowing_";
-    private static final String COLOR_SUFFIX = "_liquid_concrete";
 
     private Block solidifiedBlock;
     protected @Nullable DyeColor dyeColor;
@@ -34,6 +32,11 @@ public class ConcreteFluid extends BaseFlowingFluid {
     protected ConcreteFluid(Properties properties) {
         super(properties);
     }
+	
+	@Nullable
+	public DyeColor getDyeColor() {
+		return dyeColor;
+	}
 
     @Override
     public boolean isSource(FluidState state) {

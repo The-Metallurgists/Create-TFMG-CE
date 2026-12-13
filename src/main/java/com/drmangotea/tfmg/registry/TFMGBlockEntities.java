@@ -173,7 +173,7 @@ public class TFMGBlockEntities {
 
     public static final BlockEntityEntry<CableBlockEntity> CABLE = REGISTRATE
             .blockEntity("cable", CableBlockEntity::new)
-            .validBlocks(TFMGBlocks.CABLE)
+            .validBlocks(TFMGBlocks.CABLE, TFMGBlocks.CONCRETE_ENCASED_CABLE)
             .register();
 
     public static final BlockEntityEntry<CableHubBlockEntity> DEBUG_CABLE_HUB = REGISTRATE
