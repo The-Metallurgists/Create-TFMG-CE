@@ -200,8 +200,7 @@ public class RotorBlockEntity extends KineticBlockEntity implements IElectric, I
         electricalNetwork.setVoltageGen(this, voltage);
         sendData();
         if (level instanceof ServerLevel serverLevel) {
-            // CatnipServices.NETWORK.sendToClientsTrackingChunk(serverLevel, new ChunkPos(getPos()), new UpdateVoltagePacket(BlockPos.of(getBlockPos().asLong()), (int) Math.abs(getSpeed())));
-            CatnipServices.NETWORK.sendToClientsTrackingChunk(serverLevel, new ChunkPos(worldPosition), new UpdateVoltagePacket(this, (int) Math.abs(getSpeed()) * 10));
+            CatnipServices.NETWORK.sendToClientsTrackingChunk(serverLevel, new ChunkPos(worldPosition), new UpdateVoltagePacket(this, voltage));
         }
     }
 

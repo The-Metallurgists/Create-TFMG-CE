@@ -14,9 +14,7 @@ public class Transformer extends ElectricalComponent {
 
     public final BlockPos pos;
 
-
     public Transformer(ElectricalNode pA, ElectricalNode pB, ElectricalNode sA, ElectricalNode sB, double L1, double turnsRatio, double k, int idx, BlockPos pos) {
-        super(pA, pB);
         this.pA = pA;
         this.pB = pB;
         this.sA = sA;
@@ -29,12 +27,15 @@ public class Transformer extends ElectricalComponent {
         this.pos = pos;
     }
 
-
     @Override
     public List<ElectricalNode> getConnectedNodes() { return List.of(pA, pB, sA, sB); }
+	
     @Override
     public int getExtraRows() { return 1; }
+	
+	@Override
     public void setIndex(int idx) { this.id = idx; }
+	
     @Override
     public void stamp(ComplexValue[][] G, ComplexValue[] I, int extraRowOffset) {
         int idxPP = pA.networkId;

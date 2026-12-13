@@ -10,12 +10,14 @@ import java.util.List;
 
 public class Resistance extends ElectricalComponent {
 
+	public final ElectricalNode nodeA, nodeB;
     public double resistance;
     public final int localId;
     public final BlockPos pos;
 
     public Resistance(ElectricalNode nodeA, ElectricalNode nodeB, double resistance, int localId, BlockPos pos) {
-        super(nodeA, nodeB);
+		this.nodeA = nodeA;
+		this.nodeB = nodeB;
         this.resistance = resistance;
         this.localId = localId;
         this.pos = pos;

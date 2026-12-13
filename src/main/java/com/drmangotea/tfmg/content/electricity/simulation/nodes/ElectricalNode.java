@@ -8,13 +8,16 @@ public class ElectricalNode {
     public NodePos pos;
 
 	public ElectricalNode(BlockPos pos, int localId) {
-        this.networkId = 0;
-        this.pos = new NodePos(pos, localId);
+        this(new NodePos(pos, localId));
     }
 	
 	protected ElectricalNode(BlockPos pos, Vec3 offset, int localId) {
+		this(new NodePos(pos, offset, localId));
+	}
+	
+	protected ElectricalNode(NodePos pos) {
 		this.networkId = 0;
-		this.pos = new NodePos(pos, offset, localId);
+		this.pos = pos;
 	}
 
     public int getNetworkId() {

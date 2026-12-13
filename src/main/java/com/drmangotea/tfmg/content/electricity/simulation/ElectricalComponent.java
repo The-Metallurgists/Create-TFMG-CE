@@ -5,17 +5,15 @@ import com.drmangotea.tfmg.content.electricity.simulation.nodes.ElectricalNode;
 import java.util.List;
 
 public abstract class ElectricalComponent {
-    public final ElectricalNode nodeA;
-    public final ElectricalNode nodeB;
 
-    public ElectricalComponent(ElectricalNode nodeA, ElectricalNode nodeB) {
-        this.nodeA = nodeA;
-        this.nodeB = nodeB;
-    }
+    public ElectricalComponent() { }
 
     public int getExtraRows() {
         return 0;
     }
+	
+	//by default does nothing, but should be in this class to make solving a bit more flexible
+	public void setIndex(int idx) { }
 
     public abstract List<ElectricalNode> getConnectedNodes();
 

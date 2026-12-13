@@ -1,13 +1,12 @@
 package com.drmangotea.tfmg.content.electricity.content.power_transmission.energy_storage.cells;
 
-
 import com.drmangotea.tfmg.registry.TFMGDataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.energy.EnergyStorage;
 
-public abstract class TFMGItemEnergyStorage extends EnergyStorage {
+public class TFMGItemEnergyStorage extends EnergyStorage {
 
-    public final ItemStack stack ;
+    public final ItemStack stack;
 
     public TFMGItemEnergyStorage(int capacity, int maxTransfer, ItemStack stack) {
         super(capacity, maxTransfer);
@@ -29,7 +28,9 @@ public abstract class TFMGItemEnergyStorage extends EnergyStorage {
         this.energy = stack.getOrDefault(TFMGDataComponents.ACCUMULATOR_STORAGE,0);
 
         int extractedEnergy = super.extractEnergy(maxExtract, simulate);
-        stack.set(TFMGDataComponents.ACCUMULATOR_STORAGE,Math.max(0,this.energy-extractedEnergy));
+
+		if (!simulate)
+ 	       stack.set(TFMGDataComponents.ACCUMULATOR_STORAGE,Math.max(0,this.energy-extractedEnergy));
         return extractedEnergy;
     }
 
@@ -38,12 +39,9 @@ public abstract class TFMGItemEnergyStorage extends EnergyStorage {
         this.energy = stack.getOrDefault(TFMGDataComponents.ACCUMULATOR_STORAGE,0);
         int receiveEnergy = super.receiveEnergy(maxReceive, simulate);
 
-        stack.set(TFMGDataComponents.ACCUMULATOR_STORAGE,Math.min(getMaxEnergyStored(),this.energy+receiveEnergy));
+		if (!simulate)
+			stack.set(TFMGDataComponents.ACCUMULATOR_STORAGE,Math.min(getMaxEnergyStored(),this.energy+receiveEnergy));
 
         return receiveEnergy;
     }
-
-
-
-    public abstract void onEnergyChanged(int amount,int oldAmount);
 }

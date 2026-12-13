@@ -77,12 +77,12 @@ public class DebugCinderBlockItem extends Item {
         }
         if (blockEntity instanceof IElectric be) {
             ElectricalNetwork network = ElectricalNetworkManager.getNetwork(be.getWorld());
-
-			TFMG.LOGGER.debug("Member count: {}", network.members.size());
-			TFMG.LOGGER.debug("Node Count: {}", network.nodes.size());
-			TFMG.LOGGER.debug("Connection Count: {}", network.connections.size());
-			//TFMG.LOGGER.debug("Resistor Count: {}", network.resistors.size());
-			TFMG.LOGGER.debug("This Block Node Count: {}", be.getProperties().nodes.size());
+	        int nodeCount = network.members.values().stream().flatMap(p -> p.nodes.values().stream().map(n -> 1)).reduce(Integer::sum).orElse(0);
+			
+			TFMG.LOGGER.debug("Block Node Count: {}", be.getProperties().nodes.size());
+			TFMG.LOGGER.debug("Network Member count: {}", network.members.size());
+			TFMG.LOGGER.debug("Network Node Count: {}", nodeCount);
+			TFMG.LOGGER.debug("Network Connection Count: {}", network.connections.size());
         }
 
         if (blockEntity instanceof SteelTankBlockEntity be) {

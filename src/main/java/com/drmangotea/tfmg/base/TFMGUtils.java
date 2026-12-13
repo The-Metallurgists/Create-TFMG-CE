@@ -12,11 +12,11 @@ import com.drmangotea.tfmg.base.lang.TFMGLang;
 import com.drmangotea.tfmg.base.lang.TFMGTexts;
 import com.drmangotea.tfmg.base.spark.Spark;
 import com.drmangotea.tfmg.content.electricity.IElectric;
-import com.drmangotea.tfmg.content.electricity.ElectricalNetworkManager;
 import com.drmangotea.tfmg.content.electricity.ElectricalNetwork;
 import com.drmangotea.tfmg.content.electricity.content.power_transmission.transformers.large.LargeTransformerBlockEntity;
 import com.drmangotea.tfmg.content.electricity.content.power_transmission.wires.cable_type.CableType;
 import com.drmangotea.tfmg.content.electricity.simulation.nodes.ConnectingElectricalNode;
+import com.drmangotea.tfmg.content.electricity.simulation.nodes.ElectricalNode;
 import com.drmangotea.tfmg.content.machinery.vat.electrode_holder.electrode.Electrode;
 import com.drmangotea.tfmg.registry.TFMGEntityTypes;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
@@ -54,7 +54,6 @@ import org.joml.Quaterniond;
 
 import java.time.LocalDate;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 public class TFMGUtils {
@@ -67,46 +66,43 @@ public class TFMGUtils {
         };
     }
 
-    public static List<Direction> invertDirections(List<Direction> directions){
-        List<Direction> inverted = new ArrayList<>();
-
-        for (Direction direction : directions) {
-            inverted.add(direction.getOpposite());
-        }
-
-        return inverted;
+    public static List<Direction> invertDirections(List<Direction> directions) {
+		return directions.stream().map(Direction::getOpposite).toList();
     }
 
-    public static ConnectingElectricalNode closestNode(IElectric be, Vec3 clickPosition) {
+	/** @param be a BlockEntity
+	 * @param point the point to find the nearest node to
+	 * @return the {@link ConnectingElectricalNode} closest to {@code point}. If no valid node exists at this location, it returns {@code null}
+	 */
+    public static ConnectingElectricalNode closestNode(IElectric be, Vec3 point) {
 		if (be == null)
 			return null;
 		
 		if (be instanceof LargeTransformerBlockEntity t && !t.isMainPart) {
-			return closestNode(t.getControlledBlock(), clickPosition);
+			return closestNode(t.getControlledBlock(), point);
 		}
 		
-		BlockPos pos = be.getPos();
-		ElectricalNetwork network = ElectricalNetworkManager.getNetwork(be.getWorld());
-		
-		return closestNode(network, pos, clickPosition);
+		return closestNode(be.getNetwork(), be.getPos(), point);
 	}
 	
-	public static ConnectingElectricalNode closestNode(ElectricalNetwork network, BlockPos pos, Vec3 clickPosition) {
-		
-		AtomicReference<Float> closestDistance = new AtomicReference<>((float) 1000);
-		AtomicReference<ConnectingElectricalNode> closestConnector = new AtomicReference<>(null);
-		Vec3 basePos = Vec3.atLowerCornerOf(pos);
-		
-		network.getNodes(pos).values().forEach(n -> {
-			if (!(n instanceof ConnectingElectricalNode node)) return;
-			
-			float distance = TFMGUtils.getDistance(clickPosition, node.getPosition().add(basePos));
-			if (distance >= closestDistance.get()) return;
-			
-			closestDistance.set(distance);
-			closestConnector.set(node);
-		});
-		return closestConnector.get();
+	/** @param network the ElectricalNetwork to search
+	 * @param pos the position to check within the network
+	 * @param point the point to find the nearest node to
+	 * @return the {@link ConnectingElectricalNode} closest to {@code point}. If no valid node exists at this location, it returns {@code null}
+	 */
+	public static ConnectingElectricalNode closestNode(ElectricalNetwork network, BlockPos pos, Vec3 point) {
+		var nodes = network.getNodes(pos).values();
+		if (nodes.isEmpty()) return null;
+		float closestDistance = 1000f;
+		ConnectingElectricalNode closestConnector = null;
+		for(ElectricalNode n : nodes) {
+			if (!(n instanceof ConnectingElectricalNode node)) continue;
+			float distance = TFMGUtils.getDistance(point, node.getGlobalPosition());
+			if (distance >= closestDistance) continue;
+			closestDistance = distance;
+			closestConnector = node;
+		}
+		return closestConnector;
 	}
 
 	

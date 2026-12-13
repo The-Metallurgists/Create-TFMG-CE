@@ -96,7 +96,7 @@ public class TransformerBlockEntity extends SmartBlockEntity implements IElectri
 
         Transformer t = network.getTransformer(getPos(), 0);
         if (coilRatio != 0) {
-            primaryVoltage = network.nodeVoltages.get(t.nodeA.networkId).minus(network.nodeVoltages.get(t.nodeB.networkId)).abs();
+            primaryVoltage = network.nodeVoltages.get(t.pA.networkId).minus(network.nodeVoltages.get(t.pB.networkId)).abs();
             secondaryVoltage = network.nodeVoltages.get(t.sA.networkId).minus(network.nodeVoltages.get(t.sB.networkId)).abs();
         }
     }

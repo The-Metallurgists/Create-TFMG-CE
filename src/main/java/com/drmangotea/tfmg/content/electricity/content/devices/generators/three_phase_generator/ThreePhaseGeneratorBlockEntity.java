@@ -65,13 +65,12 @@ public class ThreePhaseGeneratorBlockEntity extends KineticBlockEntity implement
     public void updateVoltage() {
 
         ElectricalNetwork electricalNetwork = ElectricalNetworkManager.getNetwork(level);
+		int voltage = (int) Math.abs(getSpeed()) * 10;
 
-
-        electricalNetwork.setVoltageGen(this, (int) Math.abs(getSpeed()) * 10);
+        electricalNetwork.setVoltageGen(this, voltage);
         sendData();
         if (level instanceof ServerLevel serverLevel) {
-            // CatnipServices.NETWORK.sendToClientsTrackingChunk(serverLevel, new ChunkPos(getPos()), new UpdateVoltagePacket(BlockPos.of(getBlockPos().asLong()), (int) Math.abs(getSpeed())));
-            CatnipServices.NETWORK.sendToClientsTrackingChunk(serverLevel, new ChunkPos(worldPosition), new UpdateVoltagePacket(this, (int) Math.abs(getSpeed()) * 10));
+            CatnipServices.NETWORK.sendToClientsTrackingChunk(serverLevel, new ChunkPos(worldPosition), new UpdateVoltagePacket(this, voltage));
         }
     }
 

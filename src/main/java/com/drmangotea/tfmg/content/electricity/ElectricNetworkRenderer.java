@@ -58,8 +58,8 @@ public class ElectricNetworkRenderer {
 			if (connection.render() && type != null)
 				renderWire(
 					type.getModel(),
-					connection.node1().getFullPos(),
-					connection.node2().getFullPos(),
+					connection.node1().getFullPos(mc.level), //exact position is required here,
+					connection.node2().getFullPos(mc.level), //otherwise it tries to draw a giant wire and will crash
 					camera, ms, vc, playerPos
 				);
         }
@@ -135,18 +135,20 @@ public class ElectricNetworkRenderer {
 		Collection<ElectricalNode> nodes = network.getNodes(pos).values();
 		if (nodes.isEmpty()) return;
 		
-		Vec3 basePos = Vec3.atLowerCornerOf(pos);
 		nodes.parallelStream().forEach(n -> {
 			if (!(n instanceof ConnectingElectricalNode node)) return;
 			
-			Vec3 cablePos = node.getPosition().add(basePos);
+			//Sable already handles rendering this in the right location
+			Vec3 cablePos = node.getGlobalPosition();
 			
 			float size = node == closestNode ? 0.1f : 0.05f;
 			
-			Vec3 corner1 = cablePos.add(size,size,size);
-			Vec3 corner2 = cablePos.subtract(size,size,size);
-			
-			TFMGUtils.createOutline(corner1, corner2, "connector_" + node.getLocalId(), node.type.getColor());
+			TFMGUtils.createOutline(
+				cablePos.add(size,size,size),
+				cablePos.subtract(size,size,size),
+				"connector_" + node.getLocalId(),
+				node.type.getColor()
+			);
 		});
     }
 

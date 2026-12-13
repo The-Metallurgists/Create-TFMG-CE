@@ -15,6 +15,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public interface IElectric extends IHaveMultimeterInformation {
 	ElectricalProperties getProperties();
@@ -30,6 +31,11 @@ public interface IElectric extends IHaveMultimeterInformation {
     default ElectricalNetwork getNetwork() {
         return getNetwork(getWorld());
     }
+	
+	default void withNetwork (Consumer<ElectricalNetwork> action) {
+		var network = getNetwork();
+		if (network != null) action.accept(network);
+	}
 
     default void updateNetwork(BlockPos pos) {
 		ElectricalNetwork network = getNetwork();
@@ -44,8 +50,6 @@ public interface IElectric extends IHaveMultimeterInformation {
         ElectricalNetwork network = getNetwork();
         network.members.remove(this.getPos());
         network.removeConnections(this);
-        if (this.getProperties() != null)
-            network.nodes.removeAll(this.getProperties().nodes.values());
 
 		network.update();
         TFMG.ELECTRICAL_NETWORK_DATA.markDirty();
@@ -80,8 +84,9 @@ public interface IElectric extends IHaveMultimeterInformation {
 			CatnipServices.NETWORK.sendToClientsTrackingChunk(serverLevel, new ChunkPos(getPos()), new AddElectricalComponentPacket(getPos()));
     }
 	
-	/// This gets called during placement logic, between network updates.
-	/// This allows for changing that behaviour without having to then call for additional network updates.
+	/// This is called by {@link #onPlace()}, between network updates.
+	/// By default, this just calls {@link #connectToNeighbors(Level, IElectric)}
+	/// This allows that behaviour to be changed without requiring additional network updates.
 	default void whilePlacing() {
 		connectToNeighbors(getWorld(), this);
 	}

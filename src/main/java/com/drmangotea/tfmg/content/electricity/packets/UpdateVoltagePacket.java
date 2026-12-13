@@ -1,8 +1,6 @@
 package com.drmangotea.tfmg.content.electricity.packets;
 
-
 import com.drmangotea.tfmg.content.electricity.IElectric;
-import com.drmangotea.tfmg.content.electricity.ElectricalNetworkManager;
 import com.drmangotea.tfmg.registry.TFMGPackets;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.networking.BlockEntityDataPacket;
@@ -21,8 +19,7 @@ public class UpdateVoltagePacket extends BlockEntityDataPacket<SmartBlockEntity>
     private final int newVoltage;
 
     public UpdateVoltagePacket(SmartBlockEntity be, int newVoltage) {
-        super(be.getBlockPos());
-        this.newVoltage = newVoltage;
+        this(be.getBlockPos(), newVoltage);
     }
     private UpdateVoltagePacket(BlockPos pos,  int newVoltage) {
         super(pos);
@@ -32,7 +29,7 @@ public class UpdateVoltagePacket extends BlockEntityDataPacket<SmartBlockEntity>
     @Override
     protected void handlePacket(SmartBlockEntity blockEntity) {
         if (blockEntity instanceof IElectric be) {
-            ElectricalNetworkManager.getNetwork(be.getWorld()).setVoltageGen(be, newVoltage);
+            be.withNetwork(n -> n.setVoltageGen(be, newVoltage));
         }
     }
 

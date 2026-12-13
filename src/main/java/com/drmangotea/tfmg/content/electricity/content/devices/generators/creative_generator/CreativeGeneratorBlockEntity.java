@@ -36,7 +36,6 @@ public class CreativeGeneratorBlockEntity extends SmartBlockEntity implements IE
 
     ElectricalProperties properties;
 
-
     protected ScrollValueBehaviour outputVoltage;
 
     public CreativeGeneratorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -65,24 +64,19 @@ public class CreativeGeneratorBlockEntity extends SmartBlockEntity implements IE
         super.remove();
         this.removeBlock();
     }
-
     
     public static void update(CreativeGeneratorBlockEntity be, int value) {
-
-        Level level = be.level;
+		if (!(be.level instanceof ServerLevel level)) return;
 
         ElectricalNetwork electricalNetwork = ElectricalNetworkManager.getNetwork(level);
 
+		int voltage = value * 10;
 
-
-        electricalNetwork.setVoltageGen(be, value * 10);
+        electricalNetwork.setVoltageGen(be, voltage);
         be.sendData();
         electricalNetwork.update();
 
-        CatnipServices.NETWORK.sendToClientsTrackingChunk((ServerLevel) level, new ChunkPos(be.worldPosition), new UpdateVoltagePacket(be, value * 10));
-
-
-
+        CatnipServices.NETWORK.sendToClientsTrackingChunk(level, new ChunkPos(be.worldPosition), new UpdateVoltagePacket(be, voltage));
     }
 
     @Override

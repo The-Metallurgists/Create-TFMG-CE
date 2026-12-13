@@ -1,5 +1,6 @@
 package com.drmangotea.tfmg.content.electricity.content.power_transmission.energy_storage.cells;
 
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import com.drmangotea.tfmg.registry.TFMGDataComponents;
 import com.drmangotea.tfmg.registry.TFMGItems;
 import net.minecraft.world.InteractionHand;
@@ -12,6 +13,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
+@NothingNullByDefault
 public class AccumulatorCellItem extends Item {
 
     public final int capacity;
@@ -19,9 +21,7 @@ public class AccumulatorCellItem extends Item {
     public AccumulatorCellItem(Properties properties, int capacity) {
         super(properties);
         this.capacity = capacity;
-
     }
-
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
@@ -29,8 +29,9 @@ public class AccumulatorCellItem extends Item {
         ItemStack stack = player.getItemInHand(usedHand);
 
         TFMGItemEnergyStorage storage = (TFMGItemEnergyStorage) stack.getCapability(Capabilities.EnergyStorage.ITEM);
-
-        int numero = player.isShiftKeyDown() ? storage.extractEnergy(500,false) :  storage.receiveEnergy(500,false);
+		if (storage != null) {
+			int numero = player.isShiftKeyDown() ? storage.extractEnergy(500, false) : storage.receiveEnergy(500, false);
+		}
 
         return InteractionResultHolder.success(stack);
     }
@@ -49,20 +50,16 @@ public class AccumulatorCellItem extends Item {
     public int getBarWidth(ItemStack stack) {
 
         IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+		if (storage == null) return 0;
 
-        return (int) (((float) stack.getOrDefault(TFMGDataComponents.ACCUMULATOR_STORAGE,0) / (float) storage.getMaxEnergyStored()) * 13f);
+        return (int) (13f * stack.getOrDefault(TFMGDataComponents.ACCUMULATOR_STORAGE,0) / (float) storage.getMaxEnergyStored());
     }
 
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 
         event.registerItem(
-                Capabilities.EnergyStorage.ITEM, (stack, ctx) -> new TFMGItemEnergyStorage(((AccumulatorCellItem) stack.getItem()).capacity, 50000,stack) {
-                    @Override
-                    public void onEnergyChanged(int amount, int oldAmount) {
-
-                    }
-                },
+                Capabilities.EnergyStorage.ITEM, (stack, ctx) -> new TFMGItemEnergyStorage(((AccumulatorCellItem) stack.getItem()).capacity, 50000, stack),
                 TFMGItems.LEAD_ACID_BATTERY,
                 TFMGItems.LITHIUM_CELL,
                 TFMGItems.SINGLE_USE_BATTERY,

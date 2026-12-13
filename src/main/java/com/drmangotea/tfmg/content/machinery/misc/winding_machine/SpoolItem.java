@@ -21,6 +21,8 @@ import com.drmangotea.tfmg.content.electricity.simulation.nodes.ConnectingElectr
 import com.drmangotea.tfmg.registry.TFMGDataComponents;
 import com.drmangotea.tfmg.registry.TFMGItems;
 import com.simibubi.create.content.kinetics.deployer.DeployerFakePlayer;
+import dev.ryanhcode.sable.companion.SableCompanion;
+import dev.ryanhcode.sable.companion.SubLevelAccess;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -60,14 +62,17 @@ public class SpoolItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         Vec3 clickPosition = context.getClickLocation();
-		BlockPos pos = context.getClickedPos();
+		BlockPos pos1 = context.getClickedPos();
 		Player player = context.getPlayer();
 		ItemStack stack = context.getItemInHand();
+		
+		SubLevelAccess sl1 = SableCompanion.INSTANCE.getContaining(level, pos1);
+		if (sl1 != null) TFMG.LOGGER.info("[Spool] pos1({}) is on a sublevel!", pos1);
 		
 		if (player == null)
 			return InteractionResult.PASS;
 		
-		BlockEntity blockEntity = level.getBlockEntity(pos);
+		BlockEntity blockEntity = level.getBlockEntity(pos1);
 		
 		if (blockEntity instanceof WindingMachineBlockEntity be) {
 			if (player instanceof DeployerFakePlayer && stack.is(TFMGItems.EMPTY_SPOOL))
@@ -96,7 +101,7 @@ public class SpoolItem extends Item {
 		
 		BlockPos pos2 = stack.get(TFMGDataComponents.POSITION);
 		if (pos2 == null) {
-			stack.set(TFMGDataComponents.POSITION, pos);
+			stack.set(TFMGDataComponents.POSITION, pos1);
 			stack.set(TFMGDataComponents.CONNECTOR_ID, node1.getLocalId());
 		} else {
 			ElectricalNetwork network = ElectricalNetworkManager.getNetwork(level);
@@ -110,12 +115,17 @@ public class SpoolItem extends Item {
 				pos2 = t.getControlledBlock().getPos();
 			}
 			
+			SubLevelAccess sl2 = SableCompanion.INSTANCE.getContaining(level, pos2);
+			if (sl2 != null) TFMG.LOGGER.info("[Spool] pos2({}) is on a sublevel!", pos2);
+			
 			if (network.getNodes(pos2).get(id) instanceof ConnectingElectricalNode node2) {
+				int turns = stack.getOrDefault(TFMGDataComponents.SPOOL_AMOUNT,0);
+				float distance = TFMGUtils.getDistance(node1.getGlobalPosition(level), node2.getGlobalPosition(level))*4;
+				if (distance > turns) return InteractionResult.FAIL;
+				
+				stack.set(TFMGDataComponents.SPOOL_AMOUNT, (int)Math.max(0, turns - distance));
+				
 				network.connections.add(new WireConnection(node1.pos, node2.pos, cableTypeKey, true));
-				float distance = TFMGUtils.getDistance(node1.pos.getFullPos(),node2.pos.getFullPos())*4;
-				
-				stack.set(TFMGDataComponents.SPOOL_AMOUNT,(int)Math.max(0,stack.getOrDefault(TFMGDataComponents.SPOOL_AMOUNT,0)-distance));
-				
 				network.update();
 				TFMG.ELECTRICAL_NETWORK_DATA.markDirty();
 				stack.remove(TFMGDataComponents.CONNECTOR_ID);
@@ -163,8 +173,6 @@ public class SpoolItem extends Item {
         String text = TFMGLang.translateDirect("tooltip.coils").getString();
         tooltip.add(TFMGLang.text(text + stack.getOrDefault(TFMGDataComponents.SPOOL_AMOUNT, 0)).component().withStyle(ChatFormatting.GREEN));
 
-        if (stack.get(TFMGDataComponents.POSITION) == null)
-            return;
         BlockPos pos = stack.get(TFMGDataComponents.POSITION);
         if (pos != null)
             tooltip.add(TFMGLang.text(pos.getX() + " " + pos.getY() + " " + pos.getZ()).component().withStyle(ChatFormatting.AQUA));

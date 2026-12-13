@@ -92,6 +92,7 @@ public class LargeTransformerBlockEntity extends SmartBlockEntity implements IEl
     @Override
     public void destroy() {
         super.destroy();
+		if (level == null) return;
         BlockPos pos = this.getBlockPos();
         if (!primaryCoil.isEmpty()) {
             ItemEntity item = new ItemEntity(level, pos.getX() + .5f, pos.getY() + .5f, pos.getZ() + .5f, primaryCoil);
@@ -104,24 +105,14 @@ public class LargeTransformerBlockEntity extends SmartBlockEntity implements IEl
     }
 	
     public void updateCoils() {
-        if (primaryCoil.get(TFMGDataComponents.COIL_TURNS) == null || secondaryCoil.get(TFMGDataComponents.COIL_TURNS) == null) {
+		int primaryTurns = primaryCoil.getOrDefault(TFMGDataComponents.COIL_TURNS, 0);
+		int secondaryTurns = secondaryCoil.getOrDefault(TFMGDataComponents.COIL_TURNS, 0);
+
+        if (primaryTurns < 50 || secondaryTurns < 50) {
             turnRatio = 0;
-            getNetwork().setTransformerRatio(this, 0, turnRatio);
-            getNetwork().setTransformerRatio(this, 1, turnRatio);
-            getNetwork().setTransformerRatio(this, 2, turnRatio);
-            return;
+        } else {
+			turnRatio = (float) secondaryTurns / (float) primaryTurns;
         }
-        int primaryTurns = primaryCoil.get(TFMGDataComponents.COIL_TURNS);
-        int secondaryTurns = secondaryCoil.get(TFMGDataComponents.COIL_TURNS);
-
-        if (primaryCoil.isEmpty() || secondaryCoil.isEmpty() || primaryTurns < 50 || secondaryTurns < 50) {
-
-            turnRatio = 0;
-
-            return;
-        }
-
-        turnRatio = (float) secondaryTurns / (float) primaryTurns;
 
         getNetwork().setTransformerRatio(this, 0, turnRatio);
         getNetwork().setTransformerRatio(this, 1, turnRatio);
@@ -139,7 +130,7 @@ public class LargeTransformerBlockEntity extends SmartBlockEntity implements IEl
         for (int i = 0; i < 3; i++) {
             Transformer t = network.getTransformer(getPos(), i);
 
-            primaryVoltage[i] = t == null ? 0 : network.nodeVoltages.get(t.nodeA.networkId).minus(network.nodeVoltages.get(t.nodeB.networkId)).abs();
+            primaryVoltage[i] = t == null ? 0 : network.nodeVoltages.get(t.sA.networkId).minus(network.nodeVoltages.get(t.pB.networkId)).abs();
             secondaryVoltage[i] = t == null ? 0 : network.nodeVoltages.get(t.sA.networkId).minus(network.nodeVoltages.get(t.sB.networkId)).abs();
 
         }
@@ -149,7 +140,7 @@ public class LargeTransformerBlockEntity extends SmartBlockEntity implements IEl
 
     public IElectric getControlledBlock() {
         Direction facing = getBlockState().getValue(TFMGHorizontalDirectionalBlock.FACING).getOpposite();
-        if (level.getBlockEntity(getBlockPos().relative(facing)) instanceof LargeTransformerBlockEntity be) {
+        if (level != null && level.getBlockEntity(getBlockPos().relative(facing)) instanceof LargeTransformerBlockEntity be) {
             return be;
         }
         return null;
