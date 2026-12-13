@@ -50,6 +50,9 @@ public class TFMGSableProvider extends BlockPhysicsProvider {
 			.volume(shapeVolume(TFMGShapes.INDUSTRIAL_PIPE))
 		);
 		
+		add(TFMGBlocks.LEAD_BLOCK.getDelegate(), b -> b.mass(8d));
+		add(TFMGBlocks.PLASTIC_BLOCK.getDelegate(), b -> b.mass(.25d));
+		
 		
 		add(TFMGBlocks.ALUMINUM_BLOCK.getDelegate(), b -> b.mass(0.5d));
 		add(TFMGBlocks.ALUMINUM_CASING.getDelegate(), b -> b.mass(0.5d));

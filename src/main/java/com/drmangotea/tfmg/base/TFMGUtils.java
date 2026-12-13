@@ -173,17 +173,8 @@ public class TFMGUtils {
     }
 
     public static String fromId(String key) {
-        String s = key.replace("_", " ");
-        s = Arrays.stream(StringUtils.splitByCharacterTypeCamelCase(s)).map(StringUtils::capitalize).collect(Collectors.joining(" "));
-        s = StringUtils.normalizeSpace(s);
-        return s;
-    }
-
-    public static String toHumanReadable(String key) {
-        String s = key.replace("_", " ");
-        s = Arrays.stream(StringUtils.splitByCharacterTypeCamelCase(s)).map(StringUtils::capitalize).collect(Collectors.joining(" "));
-        s = StringUtils.normalizeSpace(s);
-        return s;
+        return StringUtils.normalizeSpace(Arrays.stream(key.split("_"))
+			.map(StringUtils::capitalize).collect(Collectors.joining(" ")));
     }
 	
 	public static void spawnSmokeParticles(Level level, BlockPos pos) {

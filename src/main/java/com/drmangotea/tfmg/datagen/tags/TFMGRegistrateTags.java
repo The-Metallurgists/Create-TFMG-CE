@@ -15,6 +15,7 @@ import com.drmangotea.tfmg.registry.TFMGTags;
 import com.simibubi.create.foundation.data.TagGen;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -30,7 +31,9 @@ public class TFMGRegistrateTags {
     }
 
     private static void genItemTags(RegistrateTagsProvider<Item> provIn) {
-        TagGen.CreateTagsProvider<Item> prov = new TagGen.CreateTagsProvider<>(provIn, Item::builtInRegistryHolder);
+		TagGen.CreateTagsProvider<Item> prov = new TagGen.CreateTagsProvider<>(provIn,
+			i -> BuiltInRegistries.ITEM.getHolderOrThrow(BuiltInRegistries.ITEM.getResourceKey(i).orElseThrow())
+		);
 
         prov.tag(Tags.Items.RODS)
                 .add(Items.STICK);
@@ -43,7 +46,9 @@ public class TFMGRegistrateTags {
     }
 
     private static void genBlockTags(RegistrateTagsProvider<Block> provIn) {
-        TagGen.CreateTagsProvider<Block> prov = new TagGen.CreateTagsProvider<>(provIn, Block::builtInRegistryHolder);
+        TagGen.CreateTagsProvider<Block> prov = new TagGen.CreateTagsProvider<>(provIn,
+			b -> BuiltInRegistries.BLOCK.getHolderOrThrow(BuiltInRegistries.BLOCK.getResourceKey(b).orElseThrow())
+		);
 
         prov.tag(TFMGTags.Blocks.PUMPJACK_HEAD.tag)
                 .add(Blocks.IRON_BLOCK);

@@ -33,7 +33,7 @@ import org.joml.Vector3f;
 import java.util.function.Supplier;
 
 import static com.drmangotea.tfmg.TFMG.REGISTRATE;
-import static com.drmangotea.tfmg.base.TFMGUtils.toHumanReadable;
+import static com.drmangotea.tfmg.base.TFMGUtils.fromId;
 
 public class TFMGFluids {
     public static final FluidEntry<VirtualFluid>
@@ -72,7 +72,7 @@ public class TFMGFluids {
         String colourName = colour.getSerializedName();
         return REGISTRATE.fluid("liquid_" + colourName + "_concrete", getLocation("concrete/" + colourName), getLocationFlow("concrete/" + colourName),
                         SolidRenderedPlaceableFluidType.create(TFMGUtils.blendColours(new Color(colour.getFireworkColor()), new Color(0x5B5B59)).getRGB(), () -> 1f / 32f))
-                .lang(toHumanReadable("liquid_" + colourName + "_concrete"))
+                .lang(fromId("liquid_" + colourName + "_concrete"))
                 .properties(b -> b.viscosity(5000).density(2500))
                 .fluidProperties(p -> p.levelDecreasePerBlock(1)
                         .tickRate(99999)
@@ -90,7 +90,7 @@ public class TFMGFluids {
     private static FluidEntry<BaseFlowingFluid.Flowing> fluid(String name, int fogColor, TagKey<Fluid>... tags) {
         return REGISTRATE.fluid(name, getLocation(name), getLocationFlow(name),
                         SolidRenderedPlaceableFluidType.create(fogColor, () -> 1f / 32f))
-                .lang(toHumanReadable(name))
+                .lang(fromId(name))
                 .properties(b -> b.viscosity(1000)
                         .density(1000))
                 .fluidProperties(p -> p.levelDecreasePerBlock(1)
@@ -104,11 +104,12 @@ public class TFMGFluids {
                 .build()
                 .register();
     }
+	
     @SafeVarargs
     private static FluidEntry<BaseFlowingFluid.Flowing> acidFluid(String name, int fogColor, TagKey<Fluid>... tags) {
         return REGISTRATE.fluid(name, getLocation(name), getLocationFlow(name),
                         AcidFluidType.create(fogColor, () -> 1f / 32f))
-                .lang(toHumanReadable(name))
+                .lang(fromId(name))
                 .properties(b -> b.viscosity(1000)
                         .density(1000))
                 .fluidProperties(p -> p.levelDecreasePerBlock(1)
@@ -127,7 +128,7 @@ public class TFMGFluids {
     private static FluidEntry<BaseFlowingFluid.Flowing> fuel(String name, int fogColor, TagKey<Fluid>... tags) {
         return REGISTRATE.fluid(name, getLocation(name), getLocationFlow(name),
                         SolidRenderedPlaceableFluidType.create(fogColor, () -> 1f / 32f))
-                .lang(toHumanReadable(name))
+                .lang(fromId(name))
                 .properties(b -> b.viscosity(1000)
                         .density(1000))
                 .fluidProperties(p -> p.levelDecreasePerBlock(1)
@@ -147,7 +148,7 @@ public class TFMGFluids {
     private static FluidEntry<BaseFlowingFluid.Flowing> hotFluid(String name, int fogColor, TagKey<Fluid>... tags) {
         return REGISTRATE.fluid(name, getLocation(name), getLocationFlow(name),
                         HotFluidType.create(fogColor, () -> 1f / 32f))
-                .lang(toHumanReadable(name))
+                .lang(fromId(name))
                 .properties(b -> b.viscosity(1000)
                         .density(1000))
                 .fluidProperties(p -> p.levelDecreasePerBlock(1)
@@ -165,8 +166,9 @@ public class TFMGFluids {
     @SafeVarargs
     private static FluidEntry<BaseFlowingFluid.Flowing> concreteFluid(String name, int fogColor, NonNullFunction<BaseFlowingFluid.Properties, ? extends BaseFlowingFluid> factory, TagKey<Fluid>... tags) {
         return REGISTRATE.fluid(name, getLocation(name), getLocationFlow(name),
-                        SolidRenderedPlaceableFluidType.create(fogColor, () -> 1f / 32f))
-                .lang(toHumanReadable(name))
+                        SolidRenderedPlaceableFluidType.create(fogColor, () -> 1f / 32f)
+			)
+                .lang(fromId(name))
                 .properties(b -> b.viscosity(5000)
                         .density(2500))
                 .fluidProperties(p -> p.levelDecreasePerBlock(1)

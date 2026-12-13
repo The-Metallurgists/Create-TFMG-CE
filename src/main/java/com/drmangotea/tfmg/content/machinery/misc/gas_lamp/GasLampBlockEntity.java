@@ -8,6 +8,7 @@
 package com.drmangotea.tfmg.content.machinery.misc.gas_lamp;
 
 import com.drmangotea.tfmg.base.TFMGUtils;
+import com.drmangotea.tfmg.base.fluid.ForceableFluidTank;
 import com.drmangotea.tfmg.registry.TFMGBlockEntities;
 import com.drmangotea.tfmg.registry.TFMGTags;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -45,13 +46,11 @@ public class GasLampBlockEntity extends SmartBlockEntity implements IHaveGoggleI
     }
 
     protected SmartFluidTank createInventory() {
-        return new SmartFluidTank(4000, this::onFluidStackChanged) {
-            @Override
-            public boolean isFluidValid(FluidStack stack) {
-                return stack.getFluid().is(TFMGTags.Fluids.FLAMMABLE.tag)||
-                        stack.getFluid().is(TFMGTags.Fluids.FUEL.tag);
-            }
-        };
+		return new ForceableFluidTank(4000, this::onFluidStackChanged)
+			.withValidator(stack ->
+				stack.is(TFMGTags.Fluids.FLAMMABLE.tag)||
+				stack.is(TFMGTags.Fluids.FUEL.tag)
+			);
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
