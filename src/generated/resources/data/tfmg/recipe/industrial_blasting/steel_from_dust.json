@@ -6,7 +6,7 @@
     }
   ],
   "type": "tfmg:industrial_blasting",
-  "hot_air_usage": 20,
+  "hot_air_usage": 2,
   "ingredients": [
     {
       "tag": "c:dusts/iron"
@@ -26,7 +26,7 @@
       "id": "tfmg:molten_slag"
     },
     {
-      "amount": 20,
+      "amount": 2,
       "id": "tfmg:furnace_gas"
     }
   ]

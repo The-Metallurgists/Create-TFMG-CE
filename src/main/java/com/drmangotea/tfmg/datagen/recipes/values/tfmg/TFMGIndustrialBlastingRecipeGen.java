@@ -37,18 +37,18 @@ public class TFMGIndustrialBlastingRecipeGen extends IndustrialBlastingRecipeGen
             .require(TFMGTags.Items.FLUX.tag)
             .output(TFMGFluids.MOLTEN_STEEL.get(),90)
             .output(TFMGFluids.MOLTEN_SLAG.get(),80)
-            .output(TFMGFluids.FURNACE_GAS.get(),200)
+            .output(TFMGFluids.FURNACE_GAS.get(),20)
             .duration(400)
-            .hotAirUsage(20)
+            .hotAirUsage(2)
     ),
     STEEL_RAW = create("steel_from_raw_iron", b -> b
             .require(Tags.Items.RAW_MATERIALS_IRON)
             .require(TFMGTags.Items.FLUX.tag)
             .output(TFMGFluids.MOLTEN_STEEL.get(),180)
             .output(TFMGFluids.MOLTEN_SLAG.get(),160)
-            .output(TFMGFluids.FURNACE_GAS.get(),200)
+            .output(TFMGFluids.FURNACE_GAS.get(),20)
             .duration(800)
-            .hotAirUsage(40)
+            .hotAirUsage(4)
     ),
     STEEL_DUST = create("steel_from_dust", b -> b
             .withCondition(new TagFilledCondition(ironDust()))
@@ -56,9 +56,9 @@ public class TFMGIndustrialBlastingRecipeGen extends IndustrialBlastingRecipeGen
             .require(TFMGTags.Items.FLUX.tag)
             .output(TFMGFluids.MOLTEN_STEEL.get(),90)
             .output(TFMGFluids.MOLTEN_SLAG.get(),80)
-            .output(TFMGFluids.FURNACE_GAS.get(),20)
+            .output(TFMGFluids.FURNACE_GAS.get(),2)
             .duration(400)
-            .hotAirUsage(20)
+            .hotAirUsage(2)
     )
 
 

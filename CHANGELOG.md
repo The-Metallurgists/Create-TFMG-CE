@@ -38,6 +38,10 @@
   - Fixed recipe duration on Blast Stoves being unreliable and improved recipe checking.
   - Blast Furnace Outputs no-longer reset item components.
   - Blast Furnaces no-longer crash with index out of bounds error when trying to process a recipe with one result.
+  - Recipes with a gas byproduct but no air consumption are now able to produce that byproduct.
+  - Hot Blasting category now displays the recipe duration for a size 1 Stove.
+  - Hot air consumed over time by the recipe is no longer multiplied by 20 in the Industrial Blasting JEI category.
+  - Hot Air usage and Furnace Gas output have been divided by 10 across all recipes.
 - Chemical Vats:
   - Re-implemented the Vat Evaluation packet so vats should now evaluate properly on clients.
   - Updated `doesntWorkWith` in IndustrialMixerBlockEntity to use VatOperations.
