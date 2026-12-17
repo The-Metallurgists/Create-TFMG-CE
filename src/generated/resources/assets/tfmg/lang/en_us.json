@@ -1228,6 +1228,7 @@
   "tfmg.recipe.advanced_distillation": "Advanced Distillation",
   "tfmg.recipe.assembly.winding": "Wind a Spool",
   "tfmg.recipe.assembly.winding.count": "Wind %s",
+  "tfmg.recipe.at_size": "At Size: %1$s",
   "tfmg.recipe.casting": "Casting",
   "tfmg.recipe.chemical_vat": "Chemical Vat",
   "tfmg.recipe.coking": "Coking",

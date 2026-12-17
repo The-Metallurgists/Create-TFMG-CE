@@ -146,7 +146,7 @@ public class BlastStoveBlockEntity extends SmartBlockEntity implements IHaveGogg
                 recipeDuration = -1;
             }
         } else {
-            timer+= getTotalTankSize();
+            timer += getTotalTankSize();
             sendData();
         }
     }
