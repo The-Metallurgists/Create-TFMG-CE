@@ -13,8 +13,11 @@ import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 
+import static com.drmangotea.tfmg.content.decoration.concrete.ConcreteloggedBlock.CONCRETELOGGED;
+import static com.drmangotea.tfmg.content.decoration.concrete.ConcreteloggedBlock.CONCRETE_COLOR;
 import static com.drmangotea.tfmg.content.electricity.content.power_transmission.cables.DiagonalCableBlock.FACING_PRIMARY;
 import static com.drmangotea.tfmg.content.electricity.content.power_transmission.cables.DiagonalCableBlock.FACING_SECONDARY;
 import static com.simibubi.create.foundation.data.AssetLookup.partialBaseModel;
@@ -57,6 +60,10 @@ public class DiagonalCableGenerator extends SpecialBlockStateGen {
 		return 0;
 	}
 	
+	@Override
+	protected Property<?>[] getIgnoredProperties() {
+		return new Property[]{CONCRETE_COLOR, CONCRETELOGGED};
+	}
 
     @Override
     public <T extends Block> ModelFile getModel (

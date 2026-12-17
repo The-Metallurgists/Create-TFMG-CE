@@ -9,13 +9,20 @@ package com.drmangotea.tfmg.content.electricity.content.power_transmission.cable
 
 import com.drmangotea.tfmg.base.TFMGShapes;
 import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
+import com.drmangotea.tfmg.base.dyes.OptionalDye;
+import com.drmangotea.tfmg.content.decoration.concrete.ConcreteloggedBlock;
 import com.drmangotea.tfmg.content.electricity.IElectric;
 import com.drmangotea.tfmg.registry.TFMGBlockEntities;
+import com.drmangotea.tfmg.registry.TFMGBlocks;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -23,36 +30,37 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 import java.util.Objects;
 
-//@SuppressWarnings({"unused"})
 @NothingNullByDefault
-public class DiagonalCableBlock extends Block implements SimpleWaterloggedBlock, IWrenchable, IBE<DiagonalCableBlockEntity> {
-	public static final MapCodec<DiagonalCableBlock> CODEC = simpleCodec(DiagonalCableBlock::new);
+public class DiagonalCableBlock extends Block implements ConcreteloggedBlock, IWrenchable, IBE<DiagonalCableBlockEntity> {
+	public static final MapCodec<DiagonalCableBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+		propertiesCodec(),
+		Codec.BOOL.fieldOf("concrete_encased").forGetter(p -> p.concreteEncased)
+	).apply(i, DiagonalCableBlock::new));
 	
-	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+	public final boolean concreteEncased;
+
 	public static final DirectionProperty FACING_PRIMARY = DirectionProperty.create("facing_primary");
 	public static final DirectionProperty FACING_SECONDARY = DirectionProperty.create("facing_secondary");
 	
-	public DiagonalCableBlock(Properties properties) {
+	public DiagonalCableBlock(Properties properties, boolean concreteEncased) {
 		super(properties);
 		this.registerDefaultState(this.stateDefinition.any()
-			.setValue(WATERLOGGED, Boolean.FALSE)
+			.setValue(CONCRETELOGGED, Boolean.FALSE)
+			.setValue(CONCRETE_COLOR, new OptionalDye(null))
 			.setValue(FACING_PRIMARY, Direction.NORTH)
 			.setValue(FACING_SECONDARY, Direction.DOWN));
+		this.concreteEncased = concreteEncased;
 	}
 
     @Override
@@ -61,12 +69,37 @@ public class DiagonalCableBlock extends Block implements SimpleWaterloggedBlock,
     }
 
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(WATERLOGGED, FACING_PRIMARY, FACING_SECONDARY);
+		builder.add(CONCRETELOGGED, CONCRETE_COLOR, FACING_PRIMARY, FACING_SECONDARY);
+	}
+	
+	@Override
+	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource) {
+		if (state.is(TFMGBlocks.DIAGONAL_CABLE_BLOCK.get()))
+			tickDrying(level, state, TFMGBlocks.CONCRETE_ENCASED_DIAGONAL_CABLE_BLOCK.getDefaultState()
+				.setValue(FACING_PRIMARY, state.getValue(FACING_PRIMARY))
+				.setValue(FACING_SECONDARY, state.getValue(FACING_SECONDARY))
+				.setValue(CONCRETELOGGED, false)
+				.setValue(CONCRETE_COLOR, state.getValue(CONCRETE_COLOR)), pos, randomSource);
+	}
+	
+	@Override
+	public void tickDrying(Level level, BlockState state, BlockState newState, BlockPos pos, RandomSource random) {
+		if (!state.getValue(CONCRETELOGGED)) return;
+		
+		if(random.nextInt(7) == 2) {
+			level.setBlock(pos, newState, 3);
+			withBlockEntityDo(level, pos, IElectric::onPlace);
+		}
+	}
+	
+	@Override
+	public boolean isRandomlyTicking(BlockState p_49921_) {
+		return true;
 	}
 
 	@Override
 	public FluidState getFluidState(BlockState blockState) {
-		return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+		return fluidState(blockState);
 	}
 
     @Override
@@ -82,6 +115,8 @@ public class DiagonalCableBlock extends Block implements SimpleWaterloggedBlock,
     }
 
 	public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+		if (concreteEncased) return super.getShape(state, world, pos, context);
+		
 		Direction primary = state.getValue(FACING_PRIMARY);
 		Direction secondary = state.getValue(FACING_SECONDARY);
 		
@@ -114,6 +149,8 @@ public class DiagonalCableBlock extends Block implements SimpleWaterloggedBlock,
 
 	@Override
 	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		if (concreteEncased) return InteractionResult.PASS;
+		
 		InteractionResult result = IWrenchable.super.onWrenched(state, context);
 		if (!result.consumesAction()) {
 			return result;
@@ -169,37 +206,36 @@ public class DiagonalCableBlock extends Block implements SimpleWaterloggedBlock,
 	}
 
     @Override
-    public BlockState updateShape(BlockState p_51461_, Direction p_51462_, BlockState p_51463_, LevelAccessor p_51464_, BlockPos p_51465_, BlockPos p_51466_) {
-        if (p_51461_.getValue(WATERLOGGED)) {
-            p_51464_.scheduleTick(p_51465_, Fluids.WATER, Fluids.WATER.getTickDelay(p_51464_));
-        }
-
-        return super.updateShape(p_51461_, p_51462_, p_51463_, p_51464_, p_51465_, p_51466_);
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+		if (concreteEncased) updateConcrete(level, state, pos);
+		
+		return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
-
-
 
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        FluidState fluidstate = context.getLevel().getFluidState(context.getClickedPos());
-        boolean flag = fluidstate.getType() == Fluids.WATER;
         Direction facing = Objects.requireNonNull(context.getPlayer()).getDirection();
         Direction clickedFace = context.getClickedFace();
 
+		Direction primary, secondary;
 		if (context.getPlayer() != null) {
-			if (clickedFace.getAxis() == Direction.Axis.Y)
-				return defaultBlockState()
-					.setValue(FACING_PRIMARY, clickedFace.getOpposite())
-					.setValue(FACING_SECONDARY, facing)
-					.setValue(WATERLOGGED, flag);
-			else {
-				return defaultBlockState()
-					.setValue(FACING_PRIMARY, facing)
-					.setValue(FACING_SECONDARY, facing.getClockWise(Direction.Axis.Y))
-					.setValue(WATERLOGGED, flag);
+			if (clickedFace.getAxis() == Direction.Axis.Y) {
+				primary = clickedFace.getOpposite();
+				secondary = facing;
+			} else {
+				primary = facing;
+				secondary = facing.getClockWise(Direction.Axis.Y);
 			}
+		} else {
+			primary = Direction.UP;
+			secondary = facing;
 		}
-		return defaultBlockState().setValue(FACING_PRIMARY, Direction.UP).setValue(FACING_SECONDARY,facing).setValue(WATERLOGGED, flag);
+		
+		BlockState state = defaultBlockState()
+			.setValue(FACING_PRIMARY, primary)
+			.setValue(FACING_SECONDARY, secondary);
+		
+		return concreteEncased ? state : withConcrete(state, context);
 	}
 
     @Override

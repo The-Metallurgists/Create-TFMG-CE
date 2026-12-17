@@ -1304,7 +1304,7 @@ public class TFMGBlocks {
                     .register();
 
     public static final BlockEntry<DiagonalCableBlock> DIAGONAL_CABLE_BLOCK =
-            REGISTRATE.block("diagonal_cable_block", DiagonalCableBlock::new)
+            REGISTRATE.block("diagonal_cable_block", p -> new DiagonalCableBlock(p, false))
                     .initialProperties(SharedProperties::softMetal)
                     .transform(pickaxeOnly())
                     .addLayer(() -> RenderType::cutoutMipped)
@@ -1313,6 +1313,13 @@ public class TFMGBlocks {
                     .item()
                     .transform(customItemModel())
                     .register();
+	
+	public static final BlockEntry<DiagonalCableBlock> CONCRETE_ENCASED_DIAGONAL_CABLE_BLOCK =
+		REGISTRATE.block("concrete_encased_diagonal_cable_block", p -> new DiagonalCableBlock(p, true))
+			.initialProperties(SharedProperties::softMetal)
+			.transform(pickaxeOnly())
+			.blockstate(ConcreteEncasedGenerator::generate)
+			.register();
 
     public static final BlockEntry<ElectricMotorBlock> ELECTRIC_MOTOR =
             REGISTRATE.block("electric_motor", ElectricMotorBlock::new)
