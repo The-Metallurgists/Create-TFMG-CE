@@ -9,7 +9,6 @@ package com.drmangotea.tfmg.content.machinery.misc.concrete_hose;
 
 import com.drmangotea.tfmg.base.dyes.OptionalDye;
 import com.drmangotea.tfmg.base.fluid.ConcreteFluid;
-import com.drmangotea.tfmg.registry.TFMGFluids;
 import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
@@ -250,7 +249,7 @@ public class ConcreteFillingBehavior extends TFMGFluidManipulationBehaviour {
 			return SpaceType.FILLED;
 
 		if (blockState.hasProperty(CONCRETELOGGED))
-			return toFill.isSame(TFMGFluids.LIQUID_CONCRETE.getSource())
+			return toFill instanceof ConcreteFluid
 				? blockState.getValue(CONCRETELOGGED) ? SpaceType.FILLED : SpaceType.FILLABLE
 				: SpaceType.BLOCKING;
 
