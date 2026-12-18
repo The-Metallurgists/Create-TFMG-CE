@@ -278,7 +278,7 @@ public class TFMGBlockEntities {
 
     public static final BlockEntityEntry<DiagonalCableBlockEntity> DIAGONAL_CABLE_BLOCK = REGISTRATE
             .blockEntity("diagonal_cable_block", DiagonalCableBlockEntity::new)
-            .validBlocks(TFMGBlocks.DIAGONAL_CABLE_BLOCK)
+            .validBlocks(TFMGBlocks.DIAGONAL_CABLE_BLOCK, TFMGBlocks.CONCRETE_ENCASED_DIAGONAL_CABLE_BLOCK)
             .register();
 
     public static final BlockEntityEntry<RotorBlockEntity> ROTOR = REGISTRATE

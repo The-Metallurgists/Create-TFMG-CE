@@ -9,7 +9,6 @@ package com.drmangotea.tfmg.content.decoration.concrete;
 
 import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import com.drmangotea.tfmg.base.dyes.OptionalDye;
-import com.drmangotea.tfmg.registry.TFMGBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -62,7 +61,7 @@ public class SimpleConcreteloggedBlock extends Block implements ConcreteloggedBl
 
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource) {
-        tickDrying(level,state,TFMGBlocks.REBAR_CONCRETE.block.getDefaultState(),pos, randomSource);
+        tickDrying(level, state, ConcreteloggedBlock.getRebarMaterial(state.getValue(CONCRETE_COLOR)).block.getDefaultState(), pos, randomSource);
     }
 
     @Override
