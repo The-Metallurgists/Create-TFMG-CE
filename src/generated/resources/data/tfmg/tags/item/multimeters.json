@@ -16,6 +16,70 @@
     "tfmg:brown_multimeter",
     "tfmg:green_multimeter",
     "tfmg:red_multimeter",
-    "tfmg:black_multimeter"
+    "tfmg:black_multimeter",
+    {
+      "id": "tfmg:maroon_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_multimeter",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_multimeter",
+      "required": false
+    }
   ]
 }

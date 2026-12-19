@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tfmg:tag_filled",
+      "tag": "c:dyes/olive"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "tag": "c:dyes/olive"
+    },
+    {
+      "tag": "tfmg:multimeters"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "tfmg:olive_multimeter"
+  }
+}

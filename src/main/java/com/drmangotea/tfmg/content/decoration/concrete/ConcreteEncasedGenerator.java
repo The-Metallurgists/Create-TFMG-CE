@@ -1,7 +1,6 @@
 package com.drmangotea.tfmg.content.decoration.concrete;
 
 import com.drmangotea.tfmg.base.dyes.OptionalDye;
-import com.drmangotea.tfmg.registry.TFMGBlocks;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import net.minecraft.world.level.block.Block;
@@ -26,8 +25,7 @@ public class ConcreteEncasedGenerator {
 				.with(CONCRETE_COLOR, dye);
 			if (seen.add(partialState)) {
 				variant.setModels(partialState, new ConfiguredModel(p.cubeAll(
-					dye.asOptional().map(TFMGBlocks.COLORED_CONCRETE::get)
-						.orElse(TFMGBlocks.CONCRETE).get().get()
+					ConcreteloggedBlock.getMaterial(dye).get().get()
 				)));
 			}
 		}

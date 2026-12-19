@@ -159,14 +159,12 @@ dependencies {
     localRuntime("maven.modrinth:rpl:hZ6B2Z0x") //RPL, so CBC can run
 
     localRuntime("me.djtheredstoner:DevAuth-neoforge:1.2.1")
-    localRuntime("maven.modrinth:createaddition:neoforge-1.21.1-1.6.0")
+    //localRuntime("maven.modrinth:createaddition:neoforge-1.21.1-1.6.0")
     localRuntime("maven.modrinth:spark:1.10.124-neoforge-1.21.1")
-    localRuntime("maven.modrinth:lhGA9TYQ:1IiqEQGl") //architectury, for CPG
+    //localRuntime("maven.modrinth:lhGA9TYQ:1IiqEQGl") //architectury, for CPG
     //localRuntime("maven.modrinth:power-grid:jCkPHjmP") //Create: Power Grid 0.6.2
     //!!Don't uncomment this during datagen, it will add external stuff to tags!!
-    //if (!runDataGen) {
-        //runtimeOnly("maven.modrinth:dye-depot:2.1.2")
-    //}
+	localRuntime("maven.modrinth:dye-depot:CLaWmYU6") //2.1.3-1.21.1 neoforge
 }
 
 val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {

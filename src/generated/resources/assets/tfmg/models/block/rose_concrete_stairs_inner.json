@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "tfmg:block/concrete/rose",
+    "side": "tfmg:block/concrete/rose",
+    "top": "tfmg:block/concrete/rose"
+  }
+}

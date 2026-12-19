@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "tfmg:block/mint_rebar_concrete"
+    }
+  }
+}

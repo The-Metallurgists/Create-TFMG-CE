@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "tfmg:block/concrete/verdant",
+    "side": "tfmg:block/concrete/verdant",
+    "top": "tfmg:block/concrete/verdant"
+  }
+}

@@ -33,6 +33,7 @@ import org.joml.Vector3f;
 import java.util.function.Supplier;
 
 import static com.drmangotea.tfmg.TFMG.REGISTRATE;
+import static com.drmangotea.tfmg.base.TFMGBuilderTransformers.maybeOptional;
 import static com.drmangotea.tfmg.base.TFMGUtils.fromId;
 
 public class TFMGFluids {
@@ -70,9 +71,11 @@ public class TFMGFluids {
 
     public static final DyedFluidList<BaseFlowingFluid.Flowing> COLOURED_CONCRETE = new DyedFluidList<>(colour -> {
         String colourName = colour.getSerializedName();
+		boolean optional = colour.getId() > 15;
         return REGISTRATE.fluid("liquid_" + colourName + "_concrete", getLocation("concrete/" + colourName), getLocationFlow("concrete/" + colourName),
                         SolidRenderedPlaceableFluidType.create(TFMGUtils.blendColours(new Color(colour.getFireworkColor()), new Color(0x5B5B59)).getRGB(), () -> 1f / 32f))
                 .lang(fromId("liquid_" + colourName + "_concrete"))
+				.transform(b -> maybeOptional(b,optional))
                 .properties(b -> b.viscosity(5000).density(2500))
                 .fluidProperties(p -> p.levelDecreasePerBlock(1)
                         .tickRate(99999)
@@ -80,6 +83,7 @@ public class TFMGFluids {
                         .explosionResistance(1000f))
                 .source((p) -> new ConcreteFluid.Source(p).withColour(colour))
                 .bucket()
+				.transform(b -> maybeOptional(b,optional))
                 .model((ctx, prov) -> prov.generated(ctx::get, TFMG.asResource("item/concrete_bucket/" + colourName)))
                 .tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "buckets/liquid_" + colourName + "_concrete")))
                 .build()

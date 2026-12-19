@@ -67,6 +67,7 @@ import net.neoforged.neoforge.common.conditions.ICondition;
 
 import java.util.Arrays;
 
+import static com.drmangotea.tfmg.base.TFMGBuilderTransformers.maybeOptional;
 import static com.drmangotea.tfmg.content.items.weapons.explosives.thermite_grenades.ThermiteGrenade.ChemicalColor.*;
 import static com.simibubi.create.AllTags.AllItemTags.CREATE_INGOTS;
 import static com.simibubi.create.AllTags.AllItemTags.PLATES;
@@ -379,6 +380,7 @@ public class TFMGItems {
         boolean optional = colour.getId() > 15;
 		ICondition[] conditions = optional ? new ICondition[]{new TagFilledCondition(colour.getTag())} : new ICondition[]{};
         return REGISTRATE.item(colourName + "_multimeter", p -> new MultimeterItem(p, colour.getTextureDiffuseColor()))
+				.transform(b -> maybeOptional(b,optional))
                 .tag(Items.MULTIMETERS.tag, Items.CURIOS_BELT.tag)
                 .onRegister(item -> ItemDescription.referKey(item, () -> MULTIMETER))
                 .model((ctx, prov) -> prov.generated(ctx::get, TFMG.asResource("item/multimeter/" + colourName)))

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "tfmg:block/concrete/coral",
+    "side": "tfmg:block/concrete/coral",
+    "top": "tfmg:block/concrete/coral"
+  }
+}

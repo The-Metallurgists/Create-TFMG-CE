@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "tfmg:block/concrete/olive",
+    "side": "tfmg:block/concrete/olive",
+    "top": "tfmg:block/concrete/olive"
+  }
+}

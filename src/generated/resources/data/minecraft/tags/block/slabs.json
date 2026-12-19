@@ -18,6 +18,70 @@
     "tfmg:green_concrete_slab",
     "tfmg:red_concrete_slab",
     "tfmg:black_concrete_slab",
+    {
+      "id": "tfmg:maroon_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_concrete_slab",
+      "required": false
+    },
     "tfmg:white_rebar_concrete_slab",
     "tfmg:orange_rebar_concrete_slab",
     "tfmg:magenta_rebar_concrete_slab",
@@ -34,6 +98,70 @@
     "tfmg:green_rebar_concrete_slab",
     "tfmg:red_rebar_concrete_slab",
     "tfmg:black_rebar_concrete_slab",
+    {
+      "id": "tfmg:maroon_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_rebar_concrete_slab",
+      "required": false
+    },
     "tfmg:asphalt_slab",
     "tfmg:cut_bauxite_slab",
     "tfmg:polished_cut_bauxite_slab",

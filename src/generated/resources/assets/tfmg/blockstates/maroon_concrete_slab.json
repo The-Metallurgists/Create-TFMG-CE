@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "tfmg:block/maroon_concrete_bottom"
+    },
+    "type=double": {
+      "model": "tfmg:block/maroon_concrete"
+    },
+    "type=top": {
+      "model": "tfmg:block/maroon_concrete_top"
+    }
+  }
+}

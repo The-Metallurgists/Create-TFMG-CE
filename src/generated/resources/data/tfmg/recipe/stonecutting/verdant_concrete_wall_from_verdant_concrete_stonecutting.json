@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tfmg:tag_filled",
+      "tag": "c:dyes/verdant"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "tfmg:verdant_concrete"
+  },
+  "result": {
+    "count": 1,
+    "id": "tfmg:verdant_concrete_wall"
+  }
+}

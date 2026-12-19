@@ -18,6 +18,70 @@
     "tfmg:green_concrete",
     "tfmg:red_concrete",
     "tfmg:black_concrete",
+    {
+      "id": "tfmg:maroon_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_concrete",
+      "required": false
+    },
     "tfmg:white_rebar_concrete",
     "tfmg:orange_rebar_concrete",
     "tfmg:magenta_rebar_concrete",
@@ -33,6 +97,70 @@
     "tfmg:brown_rebar_concrete",
     "tfmg:green_rebar_concrete",
     "tfmg:red_rebar_concrete",
-    "tfmg:black_rebar_concrete"
+    "tfmg:black_rebar_concrete",
+    {
+      "id": "tfmg:maroon_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_rebar_concrete",
+      "required": false
+    }
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "tfmg:block/ginger_rebar_concrete"
+    }
+  }
+}

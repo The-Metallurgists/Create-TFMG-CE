@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tfmg:tag_filled",
+      "tag": "c:dyes/aqua"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "tfmg:aqua_rebar_concrete"
+  },
+  "result": {
+    "count": 1,
+    "id": "tfmg:aqua_rebar_concrete_stairs"
+  }
+}

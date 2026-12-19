@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tfmg:tag_filled",
+      "tag": "c:dyes/coral"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "tfmg:coral_concrete"
+  },
+  "result": {
+    "count": 1,
+    "id": "tfmg:coral_concrete_wall"
+  }
+}

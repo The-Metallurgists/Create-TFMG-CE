@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "tfmg:block/mint_concrete_bottom"
+    },
+    "type=double": {
+      "model": "tfmg:block/mint_concrete"
+    },
+    "type=top": {
+      "model": "tfmg:block/mint_concrete_top"
+    }
+  }
+}

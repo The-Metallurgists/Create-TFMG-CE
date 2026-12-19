@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "tfmg:block/concrete/indigo",
+    "side": "tfmg:block/concrete/indigo",
+    "top": "tfmg:block/concrete/indigo"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tfmg:tag_filled",
+      "tag": "c:dyes/teal"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "tfmg:teal_concrete"
+  },
+  "result": {
+    "count": 2,
+    "id": "tfmg:teal_concrete_slab"
+  }
+}

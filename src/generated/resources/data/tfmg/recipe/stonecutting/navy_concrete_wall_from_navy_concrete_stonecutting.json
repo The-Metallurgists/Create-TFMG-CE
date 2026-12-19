@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tfmg:tag_filled",
+      "tag": "c:dyes/navy"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "tfmg:navy_concrete"
+  },
+  "result": {
+    "count": 1,
+    "id": "tfmg:navy_concrete_wall"
+  }
+}

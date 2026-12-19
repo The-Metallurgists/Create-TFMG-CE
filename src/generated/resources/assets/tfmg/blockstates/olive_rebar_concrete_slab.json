@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "tfmg:block/olive_concrete_bottom"
+    },
+    "type=double": {
+      "model": "tfmg:block/olive_concrete"
+    },
+    "type=top": {
+      "model": "tfmg:block/olive_concrete_top"
+    }
+  }
+}

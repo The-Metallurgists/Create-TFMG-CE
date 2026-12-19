@@ -151,6 +151,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.SingleItemRecipeBuilder;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -1933,28 +1934,34 @@ public class TFMGBlocks {
     //------------------CAUTION_BLOCKS------------------//
     public static final DyedBlockList<TFMGHorizontalDirectionalBlock> CAUTION_BLOCKS = new DyedBlockList<>(colour -> {
         String colourName = colour.getSerializedName();
+		boolean optional = colour.getId() > 15;
         return REGISTRATE.block(colourName + "_caution_block", TFMGHorizontalDirectionalBlock::new)
+				.transform(b -> maybeOptional(b,optional))
                 .initialProperties(() -> Blocks.COPPER_BLOCK)
                 .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
                 .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
                 .transform(pickaxeOnly())
-                .blockstate((c, p) -> p.horizontalBlock(c.get(), p.models()
+                .blockstate((c, p) -> p
+					.horizontalBlock(c.get(), p.models()
                         .withExistingParent(c.getName(), p.modLoc("block/caution_block"))
                         .texture("0", p.modLoc("block/caution_block/" + colourName))
                         .texture("particle", p.modLoc("block/caution_block/" + colourName))
                 ))
                 .tag(BlockTags.NEEDS_STONE_TOOL)
                 .recipe((c, p) -> {
-                    p.stonecutting(DataIngredient.tag(CommonMetal.ALUMINUM.ingots), RecipeCategory.BUILDING_BLOCKS, c, 2);
-                    boolean optional = colour.getId() > 15;
-					ICondition[] conditions = optional ? new ICondition[]{new TagFilledCondition(colour.getTag())} : new ICondition[]{};
+					var out = !optional ? p : p.withConditions(new TagFilledCondition(colour.getTag()));
+					SingleItemRecipeBuilder
+						.stonecutting(Ingredient.of(CommonMetal.ALUMINUM.ingots), RecipeCategory.DECORATIONS, c.get(), 2)
+						.unlockedBy("has_aluminum", RegistrateRecipeProvider.has(CommonMetal.ALUMINUM.ingots))
+						.save(out, c.getId() + "_from_ingots_aluminum_stonecutting");
                     ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, c.get())
                             .requires(colour.getTag())
                             .requires(Items.CAUTION_BLOCKS.tag)
                             .unlockedBy("has_caution_block", RegistrateRecipeProvider.has(Items.CAUTION_BLOCKS.tag))
-							.save(p.withConditions(conditions), TFMG.asResource("crafting/materials/" + c.getName() + "_from_other_caution_block"));
+							.save(out, TFMG.asResource("crafting/materials/" + c.getName() + "_from_other_caution_block"));
                 })
                 .item()
+				.transform(b -> maybeOptional(b,optional))
                 .tag(Items.CAUTION_BLOCKS.tag)
                 .build()
                 .register();

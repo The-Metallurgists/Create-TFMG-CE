@@ -12,6 +12,7 @@ import com.drmangotea.tfmg.base.pressure.Pressure;
 import com.drmangotea.tfmg.content.machinery.vat.base.registry.operations.VatOperation;
 import com.drmangotea.tfmg.content.machinery.vat.base.registry.types.VatType;
 import com.drmangotea.tfmg.datagen.recipes.builder.VatRecipeGen;
+import com.drmangotea.tfmg.recipes.condition.TagFilledCondition;
 import com.drmangotea.tfmg.registry.TFMGFluids;
 import com.drmangotea.tfmg.registry.TFMGItems;
 import com.drmangotea.tfmg.registry.TFMGTags;
@@ -54,14 +55,16 @@ public class TFMGVatRecipeGen extends VatRecipeGen {
 	
 	GeneratedRecipe[] CONCRETE_DYEING =
 		Arrays.stream(DyeColor.values())
-		.map(colour -> create("dyeing_" + colour.getSerializedName() + "_concrete", b -> b
-			.require(colour.getTag())
-			.require(TFMGFluids.LIQUID_CONCRETE.getSource(), 8000)
-			.output(TFMGFluids.COLOURED_CONCRETE.getSource(colour), 8000)
-			.mixing()
-			.duration(100)
-			.allowAllVatTypes()
-		)).toArray(GeneratedRecipe[]::new);
+		.map(colour -> create("dyeing_" + colour.getSerializedName() + "_concrete", b -> {
+			if (colour.getId() > 15) b = b.withCondition(new TagFilledCondition(colour.getTag()));
+			return b
+				.require(colour.getTag())
+				.require(TFMGFluids.LIQUID_CONCRETE.getSource(), 8000)
+				.output(TFMGFluids.COLOURED_CONCRETE.getSource(colour), 8000)
+				.mixing()
+				.duration(100)
+				.allowAllVatTypes();
+		})).toArray(GeneratedRecipe[]::new);
 	
 	GeneratedRecipe
     ARC_FURNACE_STEEL = create("arc_furnace_steel", b -> b

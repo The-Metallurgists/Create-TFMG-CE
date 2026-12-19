@@ -18,6 +18,70 @@
     "tfmg:green_concrete_stairs",
     "tfmg:red_concrete_stairs",
     "tfmg:black_concrete_stairs",
+    {
+      "id": "tfmg:maroon_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_concrete_stairs",
+      "required": false
+    },
     "tfmg:white_rebar_concrete_stairs",
     "tfmg:orange_rebar_concrete_stairs",
     "tfmg:magenta_rebar_concrete_stairs",
@@ -34,6 +98,70 @@
     "tfmg:green_rebar_concrete_stairs",
     "tfmg:red_rebar_concrete_stairs",
     "tfmg:black_rebar_concrete_stairs",
+    {
+      "id": "tfmg:maroon_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_rebar_concrete_stairs",
+      "required": false
+    },
     "tfmg:asphalt_stairs",
     "tfmg:cut_bauxite_stairs",
     "tfmg:polished_cut_bauxite_stairs",

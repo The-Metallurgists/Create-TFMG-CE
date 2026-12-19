@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "tfmg:block/concrete/navy",
+    "side": "tfmg:block/concrete/navy",
+    "top": "tfmg:block/concrete/navy"
+  }
+}
