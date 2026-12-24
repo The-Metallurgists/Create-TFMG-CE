@@ -1,5 +1,6 @@
 package com.drmangotea.tfmg.content.decoration.concrete;
 
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import com.drmangotea.tfmg.registry.TFMGBlocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SlabBlock;
@@ -8,6 +9,7 @@ import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
+@NothingNullByDefault
 public abstract class ReinforcedBlocks {
     public static Block simple(boolean rebar, BlockBehaviour.Properties p) {
         return rebar ? new SimpleReinforcedBlock(p) : new Block(p);

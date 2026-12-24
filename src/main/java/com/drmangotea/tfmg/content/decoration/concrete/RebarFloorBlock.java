@@ -7,8 +7,6 @@
 
 package com.drmangotea.tfmg.content.decoration.concrete;
 
-import com.drmangotea.tfmg.registry.TFMGBlocks;
-import com.drmangotea.tfmg.base.TFMGShapes;
 import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,7 +56,8 @@ public class RebarFloorBlock extends SlabBlock implements ConcreteloggedBlock {
 
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource) {
-        tickDrying(level, state, TFMGBlocks.REBAR_CONCRETE.slab.getDefaultState().setValue(TYPE, state.getValue(TYPE)), pos, randomSource);
+        tickDrying(level, state, ConcreteloggedBlock.getRebarMaterial(state.getValue(CONCRETE_COLOR))
+			.slab.getDefaultState().setValue(TYPE, state.getValue(TYPE)), pos, randomSource);
     }
 
     @Override
@@ -69,6 +68,6 @@ public class RebarFloorBlock extends SlabBlock implements ConcreteloggedBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(CONCRETELOGGED);
+        builder.add(CONCRETELOGGED, CONCRETE_COLOR);
     }
 }

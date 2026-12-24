@@ -3,6 +3,57 @@
   "pools": [
     {
       "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "tfmg:broken_by_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:all_of",
+                  "terms": [
+                    {
+                      "condition": "minecraft:inverted",
+                      "term": {
+                        "block": "tfmg:light_gray_rebar_concrete_slab",
+                        "condition": "minecraft:block_state_property",
+                        "properties": {
+                          "type": "double"
+                        }
+                      }
+                    },
+                    {
+                      "chance": 0.5,
+                      "condition": "minecraft:random_chance"
+                    }
+                  ]
+                }
+              ],
+              "count": 0.0,
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "tfmg:concrete_mixture"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "tfmg:broken_by_explosion"
+          }
+        }
+      ],
       "entries": [
         {
           "type": "minecraft:item",
@@ -20,9 +71,6 @@
               ],
               "count": 2.0,
               "function": "minecraft:set_count"
-            },
-            {
-              "function": "minecraft:explosion_decay"
             }
           ],
           "name": "tfmg:light_gray_rebar_concrete_slab"

@@ -58,7 +58,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -422,7 +421,6 @@ public class TFMGBuilderTransformers {
                     .build()
                     .register();
 
-
             set.wall=REGISTRATE.block(colourName + name + "_wall", p -> ReinforcedBlocks.wall(rebar, p))
                     .transform(concrete(rebar))
 					.transform(b -> maybeOptional(b,optional))
@@ -445,8 +443,6 @@ public class TFMGBuilderTransformers {
 					.transform(b -> maybeOptional(b,optional))
                     .transform(customItemModel(colourName + "_concrete_stairs"))
                     .register();
-
-
 
             set.slab=REGISTRATE.block(colourName + name + "_slab", p -> ReinforcedBlocks.slab(rebar, p))
                     .transform(concrete(rebar))
