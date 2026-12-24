@@ -1,8 +1,13 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.electricity.display_link;
 
-import com.drmangotea.tfmg.base.TFMGUtils;
-import com.drmangotea.tfmg.content.electricity.base.IElectric;
-import com.drmangotea.tfmg.content.electricity.utilities.voltage_observer.ObservedElectricBehaviour;
+import com.drmangotea.tfmg.content.electricity.IElectric;
 import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
 import com.simibubi.create.content.redstone.displayLink.source.SingleLineDisplaySource;
 import com.simibubi.create.content.redstone.displayLink.target.DisplayTargetStats;
@@ -20,14 +25,14 @@ public class CurrentDisplaySource extends SingleLineDisplaySource {
         if (!(smart instanceof IElectric electric))
             return EMPTY_LINE;
 
-        float current = electric.getCurrent();
-
-        if (smart.getBehaviour(ObservedElectricBehaviour.TYPE) != null) {
-            IElectric observed = smart.getBehaviour(ObservedElectricBehaviour.TYPE).getObservedElectric();
-            if (observed != null) current = observed.getCurrent();
-        }
-
-        return Component.literal(TFMGUtils.formatUnits(current, "A"));
+        //float current = electric.getCurrent();
+//
+        //if (smart.getBehaviour(ObservedElectricBehaviour.TYPE) != null) {
+        //    IRealisticElectric observed = smart.getBehaviour(ObservedElectricBehaviour.TYPE).getObservedElectric();
+        //    if (observed != null) current = observed.getCurrent();
+        //}
+        return Component.empty();
+  //      return Component.literal(TFMGUtils.formatUnits(current, "A"));
     }
 
     @Override

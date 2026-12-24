@@ -1,15 +1,24 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.registry;
 
-
+import com.drmangotea.tfmg.TFMG;
 import com.drmangotea.tfmg.base.*;
 import com.drmangotea.tfmg.base.blocks.TFMGDirectionalBlock;
+import com.drmangotea.tfmg.base.blocks.TFMGHorizontalDirectionalBlock;
 import com.drmangotea.tfmg.base.blocks.TFMGVanillaBlockStates;
+import com.drmangotea.tfmg.base.dyes.DyedMaterialSetList;
 import com.drmangotea.tfmg.config.server.TFMGStress;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.wires.CableConnectorGenerator;
 import com.drmangotea.tfmg.content.decoration.*;
 import com.drmangotea.tfmg.content.decoration.concrete.*;
 import com.drmangotea.tfmg.content.decoration.doors.TFMGSlidingDoorBlock;
 import com.drmangotea.tfmg.content.decoration.kinetics.cogs.TFMGCogWheelBlock;
-import com.drmangotea.tfmg.content.decoration.kinetics.cogs.TFMGCogwheelBlockItem;
 import com.drmangotea.tfmg.content.decoration.kinetics.flywheels.TFMGFlywheelBlock;
 import com.drmangotea.tfmg.content.decoration.kinetics.gearbox.SteelGearboxBlock;
 import com.drmangotea.tfmg.content.decoration.tanks.TFMGTankGenerator;
@@ -22,48 +31,43 @@ import com.drmangotea.tfmg.content.decoration.tanks.cast_iron.CastIronTankItem;
 import com.drmangotea.tfmg.content.decoration.tanks.steel.SteelFluidTankModel;
 import com.drmangotea.tfmg.content.decoration.tanks.steel.SteelTankBlock;
 import com.drmangotea.tfmg.content.decoration.tanks.steel.SteelTankItem;
-import com.drmangotea.tfmg.content.electricity.connection.CableHubBlock;
-import com.drmangotea.tfmg.content.electricity.connection.cables.CableConnectorBlock;
-import com.drmangotea.tfmg.content.electricity.connection.cables.CableConnectorGenerator;
-import com.drmangotea.tfmg.content.electricity.connection.copycat_cable.CopycatCableBlock;
-import com.drmangotea.tfmg.content.electricity.connection.copycat_cable.CopycatCableBlockModel;
-import com.drmangotea.tfmg.content.electricity.connection.diagonal.DiagonalCableBlock;
-import com.drmangotea.tfmg.content.electricity.connection.diagonal.DiagonalCableGenerator;
-import com.drmangotea.tfmg.content.electricity.connection.tube.CableTubeBlock;
-import com.drmangotea.tfmg.content.electricity.generators.GeneratorBlock;
-import com.drmangotea.tfmg.content.electricity.generators.creative_generator.CreativeGeneratorBlock;
-import com.drmangotea.tfmg.content.electricity.generators.large_generator.RotorBlock;
-import com.drmangotea.tfmg.content.electricity.generators.large_generator.StatorBlock;
-import com.drmangotea.tfmg.content.electricity.generators.large_generator.StatorGenerator;
-import com.drmangotea.tfmg.content.electricity.lights.LampGenerator;
-import com.drmangotea.tfmg.content.electricity.lights.LightBulbBlock;
-import com.drmangotea.tfmg.content.electricity.lights.neon_tube.NeonTubeBlock;
-import com.drmangotea.tfmg.content.electricity.measurement.VoltMeterBlock;
-import com.drmangotea.tfmg.content.electricity.network.diode.ElectricDiodeBlock;
-import com.drmangotea.tfmg.content.electricity.network.diode.EncasedDiodeBlock;
-import com.drmangotea.tfmg.content.electricity.network.electric_switch.ElectricSwitchBlock;
-import com.drmangotea.tfmg.content.electricity.network.large_switch.LargeSwitchBlock;
-import com.drmangotea.tfmg.content.electricity.network.large_switch.LargeSwitchGenerator;
-import com.drmangotea.tfmg.content.electricity.network.potentiometer.EncasedPotentiometerBlock;
-import com.drmangotea.tfmg.content.electricity.network.potentiometer.PotentiometerBlock;
-import com.drmangotea.tfmg.content.electricity.network.transformer.large.LargeCoilBlock;
-import com.drmangotea.tfmg.content.electricity.network.transformer.large.LargeElectromagneticCoilItem;
-import com.drmangotea.tfmg.content.electricity.network.transformer.large.LargeTransformerBlock;
-import com.drmangotea.tfmg.content.electricity.network.transformer.large.LargeTransformerGenerator;
-import com.drmangotea.tfmg.content.electricity.network.transformer.small.TransformerBlock;
-import com.drmangotea.tfmg.content.electricity.storage.AccumulatorBlock;
-import com.drmangotea.tfmg.content.electricity.storage.AccumulatorItem;
-import com.drmangotea.tfmg.content.electricity.storage.CapacitorCTBehavior;
-import com.drmangotea.tfmg.content.electricity.utilities.electric_motor.ElectricMotorBlock;
-import com.drmangotea.tfmg.content.electricity.utilities.electric_pump.ElectricPumpBlock;
-import com.drmangotea.tfmg.content.electricity.utilities.polarizer.PolarizerBlock;
-import com.drmangotea.tfmg.content.electricity.utilities.resistor.ResistorBlock;
-import com.drmangotea.tfmg.content.electricity.utilities.resistor.ResistorBlockItem;
-import com.drmangotea.tfmg.content.electricity.utilities.segmented_display.SegmentedDisplayBlock;
-import com.drmangotea.tfmg.content.electricity.utilities.segmented_display.SegmentedDisplayCTBehavior;
-import com.drmangotea.tfmg.content.electricity.utilities.traffic_light.TrafficLightBlock;
-import com.drmangotea.tfmg.content.electricity.utilities.voltage_observer.VoltageObserverBlock;
-import com.drmangotea.tfmg.content.electricity.utilities.voltage_observer.VoltageObserverGenerator;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.cables.DiagonalCableBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.cables.DiagonalCableGenerator;
+import com.drmangotea.tfmg.content.electricity.content.devices.segmented_display.SegmentedDisplayBlock;
+import com.drmangotea.tfmg.content.electricity.content.devices.segmented_display.SegmentedDisplayCTBehavior;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.cables.cable_hubs.CableHubBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.cables.copycat_cable.CopycatCableBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.cables.copycat_cable.CopycatCableBlockModel;
+import com.drmangotea.tfmg.content.electricity.content.devices.generators.three_phase_generator.ThreePhaseGeneratorBlock;
+import com.drmangotea.tfmg.content.electricity.content.devices.resistor.DebugResistorBlock;
+import com.drmangotea.tfmg.content.electricity.content.devices.electric_motor.ElectricMotorBlock;
+import com.drmangotea.tfmg.content.electricity.content.lights.ElectricLightBlock;
+import com.drmangotea.tfmg.content.electricity.content.lights.LampGenerator;
+import com.drmangotea.tfmg.content.electricity.content.measuring_instruments.VoltMeterBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.adapters.ElectricAdapterBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.cables.CableBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.energy_storage.accumulator_control_unit.AccumulatorControlUnitBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.energy_storage.accumulator_rack.AccumulatorRackBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.transformers.large.LargeCoilBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.transformers.large.LargeElectromagneticCoilItem;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.transformers.large.LargeTransformerBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.transformers.large.LargeTransformerGenerator;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.transformers.small.TransformerBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.wires.RealConnectorBlock;
+import com.drmangotea.tfmg.content.electricity.content.devices.generators.creative_generator.CreativeGeneratorBlock;
+import com.drmangotea.tfmg.content.electricity.content.devices.generators.large_generator.RotorBlock;
+import com.drmangotea.tfmg.content.electricity.content.devices.generators.large_generator.StatorBlock;
+import com.drmangotea.tfmg.content.electricity.content.devices.generators.large_generator.StatorGenerator;
+import com.drmangotea.tfmg.content.electricity.content.lights.neon_tube.NeonTubeBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.switches.electric_switch.ElectricSwitchBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.switches.large_switch.LargeSwitchBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.switches.large_switch.LargeSwitchGenerator;
+
+import com.drmangotea.tfmg.content.electricity.content.devices.electric_pump.ElectricPumpBlock;
+import com.drmangotea.tfmg.content.electricity.content.devices.polarizer.PolarizerBlock;
+
+import com.drmangotea.tfmg.content.electricity.content.devices.voltage_observer.VoltageObserverBlock;
+import com.drmangotea.tfmg.content.electricity.content.devices.voltage_observer.VoltageObserverGenerator;
 import com.drmangotea.tfmg.content.engines.base.EngineCTBehavior;
 import com.drmangotea.tfmg.content.engines.base.EngineGenerator;
 import com.drmangotea.tfmg.content.engines.engine_gearbox.EngineGearboxBlock;
@@ -72,6 +76,7 @@ import com.drmangotea.tfmg.content.engines.types.radial_engine.RadialEngineBlock
 import com.drmangotea.tfmg.content.engines.types.regular_engine.RegularEngineBlock;
 import com.drmangotea.tfmg.content.engines.types.turbine_engine.TurbineEngineBlock;
 import com.drmangotea.tfmg.content.engines.types.turbine_engine.TurbineEngineGenerator;
+import com.drmangotea.tfmg.content.engines.upgrades.base.EngineUpgrade;
 import com.drmangotea.tfmg.content.items.weapons.explosives.napalm.NapalmBombBlock;
 import com.drmangotea.tfmg.content.machinery.metallurgy.blast_furnace.BlastFurnaceHatchBlock;
 import com.drmangotea.tfmg.content.machinery.metallurgy.blast_furnace.BlastFurnaceOutputBlock;
@@ -89,6 +94,7 @@ import com.drmangotea.tfmg.content.machinery.misc.air_intake.AirIntakeGenerator;
 import com.drmangotea.tfmg.content.machinery.misc.concrete_hose.ConcreteHoseBlock;
 import com.drmangotea.tfmg.content.machinery.misc.exhaust.ExhaustBlock;
 import com.drmangotea.tfmg.content.machinery.misc.firebox.FireboxBlock;
+import com.drmangotea.tfmg.content.machinery.misc.firebox.FireboxGenerator;
 import com.drmangotea.tfmg.content.machinery.misc.flarestack.FlarestackBlock;
 import com.drmangotea.tfmg.content.machinery.misc.flarestack.FlarestackGenerator;
 import com.drmangotea.tfmg.content.machinery.misc.gas_lamp.GasLampBlock;
@@ -118,6 +124,8 @@ import com.drmangotea.tfmg.content.machinery.vat.compressor.CompressorBlock;
 import com.drmangotea.tfmg.content.machinery.vat.electrode_holder.ElectrodeHolderBlock;
 import com.drmangotea.tfmg.content.machinery.vat.freezer.FreezerBlock;
 import com.drmangotea.tfmg.content.machinery.vat.industrial_mixer.IndustrialMixerBlock;
+import com.drmangotea.tfmg.content.world.resevoir.OilDepositBlock;
+import com.drmangotea.tfmg.recipes.condition.TagFilledCondition;
 import com.simibubi.create.AllTags;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.content.contraptions.bearing.StabilizedBearingMovementBehaviour;
@@ -126,32 +134,39 @@ import com.simibubi.create.content.decoration.MetalScaffoldingBlock;
 import com.simibubi.create.content.decoration.TrainTrapdoorBlock;
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
-import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankMovementBehavior;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorGenerator;
-import com.simibubi.create.content.kinetics.simpleRelays.BracketedKineticBlockModel;
+import com.simibubi.create.foundation.block.DyedBlockList;
 import com.simibubi.create.foundation.block.connected.HorizontalCTBehaviour;
 import com.simibubi.create.foundation.data.*;
 import com.simibubi.create.foundation.data.recipe.CommonMetal;
+import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.SingleItemRecipeBuilder;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ColorRGBA;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.conditions.ICondition;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -159,10 +174,10 @@ import java.util.Map;
 
 import static com.drmangotea.tfmg.TFMG.REGISTRATE;
 import static com.drmangotea.tfmg.base.TFMGBuilderTransformers.*;
-import static com.drmangotea.tfmg.content.electricity.lights.LightBulbBlock.LIGHT;
-import static com.drmangotea.tfmg.registry.TFMGTags.Blocks;
+import static com.drmangotea.tfmg.content.electricity.content.lights.ElectricLightBlock.LIGHT;
 import static com.drmangotea.tfmg.registry.TFMGTags.Items;
 import static com.simibubi.create.api.behaviour.display.DisplaySource.displaySource;
+import static com.simibubi.create.api.behaviour.display.DisplayTarget.displayTarget;
 import static com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
 import static com.simibubi.create.api.contraption.storage.fluid.MountedFluidStorageType.mountedFluidStorage;
 import static com.simibubi.create.foundation.data.BlockStateGen.axisBlock;
@@ -174,17 +189,260 @@ import static com.simibubi.create.foundation.data.TagGen.*;
 
 @SuppressWarnings({"unused","removal"})
 public class TFMGBlocks {
-    // I see no reason for this here
-    @Deprecated(since = "1.2.6", forRemoval = true)
-    public static final String[] TFMG_DECOR_METALS = {"steel", "aluminum", "lead", "cast_iron"};
-
     static {
         REGISTRATE.setCreativeTab(TFMGCreativeTabs.TFMG_MAIN);
     }
 
+    public static final BlockEntry<LargeTransformerBlock> LARGE_TRANSFORMER =
+            REGISTRATE.block("large_transformer", LargeTransformerBlock::new)
+                    .initialProperties(SharedProperties::softMetal)
+                    .blockstate(new LargeTransformerGenerator()::generate)
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .tag(AllTags.AllBlockTags.NON_MOVABLE.tag)
+                    .transform(pickaxeOnly())
+                    .addLayer(() -> RenderType::cutoutMipped)
+                    .item()
+                    .transform(customItemModel())
+                    .register();
+
+    public static final BlockEntry<VoltMeterBlock> VOLTMETER =
+            REGISTRATE.block("voltmeter", p->new VoltMeterBlock(p,true))
+                    .initialProperties(SharedProperties::softMetal)
+                    .transform(pickaxeOnly())
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .blockstate(BlockStateGen.directionalBlockProvider(true))
+                    .item()
+                    .transform(customItemModel())
+                    .register();
+
+    public static final BlockEntry<AccumulatorControlUnitBlock> ACCUMULATOR_CONTROL_UNIT =
+            REGISTRATE.block("accumulator_control_unit", AccumulatorControlUnitBlock::new)
+                    .initialProperties(SharedProperties::softMetal)
+                    .transform(pickaxeOnly())
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .blockstate(BlockStateGen.horizontalBlockProvider(true))
+                    .addLayer(() -> RenderType::cutoutMipped)
+                    .item()
+                    .transform(customItemModel())
+                    .register();
+
+    public static final BlockEntry<AccumulatorRackBlock> ACCUMULATOR_RACK =
+            REGISTRATE.block("accumulator_rack", AccumulatorRackBlock::new)
+                    .initialProperties(SharedProperties::softMetal)
+                    .transform(pickaxeOnly())
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .blockstate(BlockStateGen.directionalBlockProvider(true))
+                    .addLayer(() -> RenderType::cutoutMipped)
+                    .item()
+                    .transform(customItemModel())
+                    .register();
+
+    public static final BlockEntry<VoltageObserverBlock> VOLTAGE_OBSERVER =
+            REGISTRATE.block("voltage_observer", VoltageObserverBlock::new)
+                    .initialProperties(SharedProperties::softMetal)
+                    .transform(pickaxeOnly())
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .blockstate(new VoltageObserverGenerator()::generate)
+                    .transform(displaySource(TFMGDisplaySources.CURRENT))
+                    .transform(displaySource(TFMGDisplaySources.POWER_USAGE))
+                    .transform(displaySource(TFMGDisplaySources.RESISTANCE))
+                    .transform(displaySource(TFMGDisplaySources.VOLTAGE))
+                    .transform(displaySource(TFMGDisplaySources.POWER_GENERATION))
+                    .transform(displaySource(TFMGDisplaySources.VOLTAGE_GENERATION))
+                    .transform(displaySource(TFMGDisplaySources.NETWORK_CONSUMPTION))
+                    .transform(displaySource(TFMGDisplaySources.NETWORK_GENERATION))
+                    .transform(displaySource(TFMGDisplaySources.NETWORK_ID))
+                    .transform(displaySource(TFMGDisplaySources.NETWORK_RESISTANCE))
+                    .item()
+                    .transform(customItemModel())
+                    .register();
+
+
+    public static final BlockEntry<VoltMeterBlock> AMMETER =
+            REGISTRATE.block("ammeter", p->new VoltMeterBlock(p,false))
+                    .initialProperties(SharedProperties::softMetal)
+                    .transform(pickaxeOnly())
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .blockstate(BlockStateGen.directionalBlockProvider(true))
+                    .item()
+                    .transform(customItemModel())
+                    .register();
+
+    public static final BlockEntry<ElectricPumpBlock> ELECTRIC_PUMP =
+            REGISTRATE.block("electric_pump", ElectricPumpBlock::new)
+                    .initialProperties(SharedProperties::softMetal)
+                    .transform(pickaxeOnly())
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .blockstate(BlockStateGen.directionalBlockProvider(true))
+                    .item()
+                    .transform(customItemModel())
+                    .register();
+
+    public static final BlockEntry<PolarizerBlock> POLARIZER =
+            REGISTRATE.block("polarizer", PolarizerBlock::new)
+                    .initialProperties(SharedProperties::softMetal)
+                    .transform(pickaxeOnly())
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .addLayer(() -> RenderType::cutoutMipped)
+                    .blockstate(BlockStateGen.directionalBlockProvider(true))
+                    .item()
+                    .transform(customItemModel())
+                    .register();
+
+    public static final BlockEntry<ThreePhaseGeneratorBlock> THREE_PHASE_GENERATOR =
+            REGISTRATE.block("three_phase_generator", ThreePhaseGeneratorBlock::new)
+                    .initialProperties(SharedProperties::softMetal)
+                    .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .blockstate(BlockStateGen.directionalBlockProvider(true))
+                    .transform(TFMGStress.setImpact(50.0f))
+                    .addLayer(() -> RenderType::cutoutMipped)
+                    .item()
+					.properties(p -> p.component(TFMGDataComponents.ENGINE_UPGRADE, new EngineUpgrade.Stored(TFMGEngineUpgrades.GENERATOR)))
+                    .transform(customItemModel())
+                    .register();
+
+    public static final BlockEntry<ElectricLightBlock> LIGHT_BULB =
+            REGISTRATE.block("light_bulb", p -> new ElectricLightBlock(p, TFMGBlockEntities.ELECTRIC_LIGHT, TFMGShapes.LIGHT_BULB))
+                    .initialProperties(SharedProperties::softMetal)
+                    .properties(p -> p.lightLevel(s -> s.getValue(LIGHT)))
+                    .transform(pickaxeOnly())
+                    .addLayer(() -> RenderType::cutoutMipped)
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .blockstate(BlockStateGen.directionalBlockProvider(true))
+                    .item()
+                    .transform(customItemModel())
+                    .register();
+
+    public static final BlockEntry<ElectricLightBlock> CIRCULAR_LIGHT =
+            REGISTRATE.block("circular_light", p -> new ElectricLightBlock(p, TFMGBlockEntities.CIRCULAR_LIGHT, TFMGShapes.CIRCULAR_LIGHT))
+                    .initialProperties(SharedProperties::softMetal)
+                    .properties(p -> p.lightLevel(s -> s.getValue(LIGHT)))
+                    .transform(pickaxeOnly())
+                    .addLayer(() -> RenderType::cutoutMipped)
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .blockstate(new LampGenerator()::generate)
+                    .lang("Circular Lamp")
+                    .item()
+                    .transform(customItemModel())
+                    .register();
+    public static final BlockEntry<ElectricLightBlock> MODERN_LIGHT =
+            REGISTRATE.block("modern_light", p -> new ElectricLightBlock(p, TFMGBlockEntities.MODERN_LIGHT, TFMGShapes.MODERN_LIGHT))
+                    .initialProperties(SharedProperties::softMetal)
+                    .properties(p -> p.lightLevel(s -> s.getValue(LIGHT)))
+                    .transform(pickaxeOnly())
+                    .addLayer(() -> RenderType::cutoutMipped)
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .blockstate(new LampGenerator()::generate)
+                    .lang("Light Panel")
+                    .item()
+                    .transform(customItemModel())
+                    .register();
+    public static final BlockEntry<ElectricLightBlock> ALUMINUM_LAMP =
+            REGISTRATE.block("aluminum_lamp", p -> new ElectricLightBlock(p, TFMGBlockEntities.ALUMINUM_LAMP, TFMGShapes.ALUMINUM_LAMP))
+                    .initialProperties(SharedProperties::softMetal)
+                    .properties(p -> p.lightLevel(s -> s.getValue(LIGHT)))
+                    .transform(pickaxeOnly())
+                    .addLayer(() -> RenderType::cutoutMipped)
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .blockstate(new LampGenerator()::generate)
+                    .lang("Aluminum Lamp")
+                    .item()
+                    .transform(customItemModel())
+                    .register();
+
+    public static final BlockEntry<RealConnectorBlock> CABLE_CONNECTOR = REGISTRATE.block("cable_connector", RealConnectorBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
+            .properties(BlockBehaviour.Properties::noOcclusion)
+            .blockstate(new CableConnectorGenerator()::generate)
+            .addLayer(() -> RenderType::cutoutMipped)
+            .item()
+            //    .lang("Ceramic Insulator")
+            .transform(customItemModel())
+            .register();
+
+    public static final BlockEntry<CopycatCableBlock> COPYCAT_CABLE_BLOCK =
+            REGISTRATE.block("copycat_cable_block", CopycatCableBlock::new)
+                    .transform(TFMGBuilderTransformers.copycatCable())
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .onRegister(CreateRegistrate.blockModel(() -> CopycatCableBlockModel::new))
+                    .item()
+                    .transform(customItemModel())
+                    .register();
+
+    public static final BlockEntry<RealConnectorBlock> GLASS_CABLE_CONNECTOR = REGISTRATE.block("glass_cable_connector", RealConnectorBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
+            .properties(BlockBehaviour.Properties::noOcclusion)
+            .blockstate(new CableConnectorGenerator()::generate)
+            .addLayer(() -> RenderType::cutoutMipped)
+            .item()
+            //  .lang("Glass Insulator")
+            .transform(customItemModel())
+            .register();
+
+    public static final BlockEntry<ElectricAdapterBlock> TWO_SLOT_ADAPTER = REGISTRATE.block("two_slot_cable_adapter", p -> new ElectricAdapterBlock(p, 2))
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
+            .properties(BlockBehaviour.Properties::noOcclusion)
+            .blockstate(BlockStateGen.directionalBlockProvider(true))
+            .addLayer(() -> RenderType::cutoutMipped)
+            .item()
+            .transform(customItemModel())
+            .register();
+
+    public static final BlockEntry<ElectricAdapterBlock> FOUR_SLOT_ADAPTER = REGISTRATE.block("four_slot_cable_adapter", p -> new ElectricAdapterBlock(p, 4))
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
+            .blockstate(BlockStateGen.directionalBlockProvider(true))
+            .properties(BlockBehaviour.Properties::noOcclusion)
+            .addLayer(() -> RenderType::cutoutMipped)
+            .item()
+            .transform(customItemModel())
+            .register();
+
+    public static final BlockEntry<DebugResistorBlock> RESISTOR = REGISTRATE.block("resistor", DebugResistorBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
+            .properties(BlockBehaviour.Properties::noOcclusion)
+            .addLayer(() -> RenderType::cutoutMipped)
+            .blockstate(new CreativeMotorGenerator()::generate)
+            //.item(ResistorBlockItem::new)
+            .item()
+            .transform(customItemModel())
+            .register();
+
+    public static final BlockEntry<CableBlock> CABLE = REGISTRATE.block("universal_cable", p -> new CableBlock(p, false))
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
+            .properties(BlockBehaviour.Properties::noOcclusion)
+            .addLayer(() -> RenderType::cutoutMipped)
+            .blockstate((c,p) -> {
+				var model = AssetLookup.standardModel(c, p);
+				p.getVariantBuilder(c.getEntry())
+					.forAllStatesExcept(state -> {
+						Direction.Axis axis = state.getValue(BlockStateProperties.AXIS);
+						return ConfiguredModel.builder()
+							.modelFile(model)
+							.uvLock(false)
+							.rotationX(axis == Direction.Axis.Y ? 0 : 90)
+							.rotationY(axis == Direction.Axis.X ? 90 : axis == Direction.Axis.Z ? 180 : 0)
+							.build();
+					}, BlockStateProperties.WATERLOGGED, ConcreteloggedBlock.CONCRETELOGGED, ConcreteloggedBlock.CONCRETE_COLOR);
+            })
+            .item().build()
+            .register();
+	
+	public static final BlockEntry<CableBlock> CONCRETE_ENCASED_CABLE =
+		REGISTRATE.block("concrete_encased_universal_cable", p -> new CableBlock(p, true))
+			.initialProperties(() -> Blocks.STONE)
+			.blockstate(ConcreteEncasedGenerator::generate)
+			.transform(pickaxeOnly())
+			.loot((lt, block) -> lt.dropOther(block, CABLE.asItem()))
+			.register();
 
     //------------------ENGINES------------------//
-
     public static final BlockEntry<TurbineEngineBlock> TURBINE_ENGINE = REGISTRATE.block("turbine_engine", TurbineEngineBlock::new)
             .initialProperties(SharedProperties::softMetal)
             .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops())
@@ -218,25 +476,23 @@ public class TFMGBlocks {
             .item()
             .transform(customItemModel())
             .register();
-    public static final BlockEntry<LargeEngineBlock> LARGE_ENGINE = REGISTRATE.block("large_engine", LargeEngineBlock::new)
+    public static final BlockEntry<LargeEngineBlock> LARGE_ENGINE = REGISTRATE.block("large_engine", p -> new LargeEngineBlock(p, TFMGTags.EngineFuel.LARGE_ENGINE.tag))
             .initialProperties(SharedProperties::softMetal)
             .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops())
             .properties(BlockBehaviour.Properties::noOcclusion)
             .transform(TFMGStress.setCapacity(55))
             .transform(pickaxeOnly())
-            .blockstate((c, p) -> p.horizontalFaceBlock(c.get(), AssetLookup.partialBaseModel(c, p)))
-            .item()
-            .transform(customItemModel())
+            .blockstate((c, p) -> p.directionalBlock(c.get(), AssetLookup.partialBaseModel(c, p)))
+            .item().transform(customItemModel())
             .register();
-    public static final BlockEntry<LargeEngineBlock> SIMPLE_LARGE_ENGINE = REGISTRATE.block("simple_large_engine", LargeEngineBlock::new)
+    public static final BlockEntry<LargeEngineBlock> SIMPLE_LARGE_ENGINE = REGISTRATE.block("simple_large_engine", p -> new LargeEngineBlock(p, TFMGTags.EngineFuel.SIMPLE_LARGE_ENGINE.tag))
             .initialProperties(SharedProperties::softMetal)
             .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops())
             .properties(BlockBehaviour.Properties::noOcclusion)
             .transform(TFMGStress.setCapacity(40))
             .transform(pickaxeOnly())
-            .blockstate((c, p) -> p.horizontalFaceBlock(c.get(), AssetLookup.partialBaseModel(c, p)))
-            .item()
-            .transform(customItemModel())
+            .blockstate((c, p) -> p.directionalBlock(c.get(), AssetLookup.partialBaseModel(c, p)))
+            .item().transform(customItemModel())
             .register();
 
     public static final BlockEntry<EngineGearboxBlock> ENGINE_GEARBOX = REGISTRATE.block("engine_gearbox", EngineGearboxBlock::new)
@@ -245,8 +501,7 @@ public class TFMGBlocks {
             .properties(BlockBehaviour.Properties::noOcclusion)
             .blockstate(BlockStateGen.horizontalBlockProvider(true))
             .transform(pickaxeOnly())
-            .item()
-            .transform(customItemModel())
+            .item().transform(customItemModel())
             .register();
 
 
@@ -326,10 +581,12 @@ public class TFMGBlocks {
             .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
             .properties(p -> p.sound(SoundType.STONE))
             .transform(pickaxeOnly())
-            .tag(Blocks.INDUSTRIAL_PIPE.tag)
+            .tag(TFMGTags.Blocks.INDUSTRIAL_PIPE.tag)
             .recipe((c, p) -> p.stonecutting(DataIngredient.tag(CommonMetal.STEEL.ingots), RecipeCategory.BUILDING_BLOCKS, c, 8))
             .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry(), AssetLookup.partialBaseModel(ctx, prov)))
-            .simpleItem()
+            .item()
+            .properties(p -> p.component(TFMGDataComponents.ENGINE_UPGRADE, new EngineUpgrade.Stored(TFMGEngineUpgrades.PIPING)))
+            .build()
             .register();
     public static final BlockEntry<Block> CONCRETE_ENCASED_INDUSTRIAL_PIPE = REGISTRATE.block("concrete_encased_industrial_pipe", Block::new)
             .initialProperties(SharedProperties::softMetal)
@@ -337,7 +594,7 @@ public class TFMGBlocks {
             .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
             .transform(pickaxeOnly())
             .loot((lt, block) -> lt.dropOther(block, TFMGBlocks.INDUSTRIAL_PIPE.get().asItem()))
-            .tag(Blocks.INDUSTRIAL_PIPE.tag)
+            .tag(TFMGTags.Blocks.INDUSTRIAL_PIPE.tag)
             .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry(), AssetLookup.partialBaseModel(ctx, prov)))
             .register();
 
@@ -372,7 +629,7 @@ public class TFMGBlocks {
             .transform(pickaxeOnly())
             .properties(BlockBehaviour.Properties::noOcclusion)
             .blockstate(BlockStateGen.horizontalBlockProvider(false))
-            .tag(Blocks.PUMPJACK_SMALL_PART.tag)
+            .tag(TFMGTags.Blocks.PUMPJACK_SMALL_PART.tag)
             .recipe((c, p) -> p.stonecutting(DataIngredient.tag(CommonMetal.STEEL.storageBlocks.items()),
                     RecipeCategory.DECORATIONS, c, 2))
             .simpleItem()
@@ -382,7 +639,7 @@ public class TFMGBlocks {
             .transform(pickaxeOnly())
             .properties(BlockBehaviour.Properties::noOcclusion)
             .blockstate(BlockStateGen.horizontalBlockProvider(false))
-            .tag(Blocks.PUMPJACK_HEAD.tag)
+            .tag(TFMGTags.Blocks.PUMPJACK_HEAD.tag)
             .simpleItem()
             .register();
 
@@ -391,14 +648,14 @@ public class TFMGBlocks {
             .transform(pickaxeOnly())
             .properties(BlockBehaviour.Properties::noOcclusion)
             .blockstate(BlockStateGen.horizontalBlockProvider(false))
-            .tag(Blocks.PUMPJACK_CONNECTOR.tag)
+            .tag(TFMGTags.Blocks.PUMPJACK_CONNECTOR.tag)
             .simpleItem()
             .register();
     public static final BlockEntry<LargePumpjackHammerPartBlock> LARGE_PUMPJACK_HAMMER_PART = REGISTRATE.block("large_pumpjack_hammer_part", LargePumpjackHammerPartBlock::new)
             .initialProperties(SharedProperties::softMetal)
             .transform(pickaxeOnly())
             .blockstate(BlockStateGen.horizontalBlockProvider(false))
-            .tag(Blocks.PUMPJACK_PART.tag)
+            .tag(TFMGTags.Blocks.PUMPJACK_PART.tag)
             .recipe((c, p) -> p.stonecutting(DataIngredient.tag(CommonMetal.STEEL.storageBlocks.items()),
                     RecipeCategory.DECORATIONS, c, 2))
             .simpleItem()
@@ -408,28 +665,28 @@ public class TFMGBlocks {
             .initialProperties(SharedProperties::softMetal)
             .transform(pickaxeOnly())
             .blockstate(BlockStateGen.horizontalBlockProvider(false))
-            .tag(Blocks.PUMPJACK_HEAD.tag)
+            .tag(TFMGTags.Blocks.PUMPJACK_HEAD.tag)
             .simpleItem()
             .register();
     public static final BlockEntry<LargePumpjackHammerConnectorBlock> LARGE_PUMPJACK_HAMMER_CONNECTOR = REGISTRATE.block("large_pumpjack_hammer_connector", LargePumpjackHammerConnectorBlock::new)
             .initialProperties(SharedProperties::softMetal)
             .transform(pickaxeOnly())
             .blockstate(BlockStateGen.horizontalBlockProvider(false))
-            .tag(Blocks.PUMPJACK_CONNECTOR.tag)
+            .tag(TFMGTags.Blocks.PUMPJACK_CONNECTOR.tag)
             .simpleItem()
             .register();
     public static final BlockEntry<PumpjackBaseBlock> PUMPJACK_BASE = REGISTRATE.block("pumpjack_base", PumpjackBaseBlock::new)
             .initialProperties(SharedProperties::softMetal)
             .transform(pickaxeOnly())
             .properties(BlockBehaviour.Properties::noOcclusion)
-            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry(), AssetLookup.partialBaseModel(ctx, prov)))
+            .blockstate(BlockStateGen.horizontalBlockProvider(false))
             .simpleItem()
             .register();
-    public static final BlockEntry<Block> OIL_DEPOSIT = REGISTRATE.block("oil_deposit", Block::new)
+    public static final BlockEntry<OilDepositBlock> OIL_DEPOSIT = REGISTRATE.block("oil_deposit", OilDepositBlock::new)
             .initialProperties(() -> net.minecraft.world.level.block.Blocks.BEDROCK)
             .properties(p -> p)
             .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
-            .tag(Blocks.SURFACE_SCANNER_FINDABLE.tag)
+            .tag(TFMGTags.Blocks.SURFACE_SCANNER_FINDABLE.tag)
             .tag(BlockTags.WITHER_IMMUNE, BlockTags.DRAGON_IMMUNE)
             .tag(BlockTags.INFINIBURN_OVERWORLD, BlockTags.BLOCKS_WIND_CHARGE_EXPLOSIONS)
             .tag(BlockTags.FEATURES_CANNOT_REPLACE, BlockTags.GEODE_INVALID_BLOCKS)
@@ -626,7 +883,7 @@ public class TFMGBlocks {
             .tag(BlockTags.NEEDS_STONE_TOOL)
             .transform(tagBlockAndItem(Map.of(
                     Tags.Blocks.ORES, Tags.Items.ORES,
-                    Blocks.ORES_LITHIUM.tag, Items.ORES_LITHIUM.tag,
+                    TFMGTags.Blocks.ORES_LITHIUM.tag, Items.ORES_LITHIUM.tag,
                     Tags.Blocks.ORES_IN_GROUND_STONE, Tags.Items.ORES_IN_GROUND_STONE
             )))
             .build()
@@ -649,7 +906,7 @@ public class TFMGBlocks {
             .tag(BlockTags.NEEDS_STONE_TOOL)
             .transform(tagBlockAndItem(Map.of(
                     Tags.Blocks.ORES, Tags.Items.ORES,
-                    Blocks.ORES_LITHIUM.tag, Items.ORES_LITHIUM.tag,
+                    TFMGTags.Blocks.ORES_LITHIUM.tag, Items.ORES_LITHIUM.tag,
                     Tags.Blocks.ORES_IN_GROUND_DEEPSLATE, Tags.Items.ORES_IN_GROUND_DEEPSLATE
             )))
             .build()
@@ -721,7 +978,7 @@ public class TFMGBlocks {
             .tag(BlockTags.NEEDS_IRON_TOOL)
             .transform(tagBlockAndItem(Map.of(
                     Tags.Blocks.STORAGE_BLOCKS, Tags.Items.STORAGE_BLOCKS,
-                    Blocks.STORAGE_BLOCKS_RAW_LITHIUM.tag, Items.STORAGE_BLOCKS_RAW_LITHIUM.tag
+                    TFMGTags.Blocks.STORAGE_BLOCKS_RAW_LITHIUM.tag, Items.STORAGE_BLOCKS_RAW_LITHIUM.tag
             )))
             .build()
             .register();
@@ -739,10 +996,11 @@ public class TFMGBlocks {
     public static final BlockEntry<FireboxBlock> FIREBOX =
             REGISTRATE.block("firebox", FireboxBlock::new)
                     .initialProperties(SharedProperties::stone)
-                    .properties(p -> p.sound(SoundType.NETHER_BRICKS))
+                    .properties(p -> p.sound(SoundType.NETHER_BRICKS)
+                            .lightLevel(FireboxBlock::getLight))
                     .transform(pickaxeOnly())
                     .onRegister(CreateRegistrate.connectedTextures(() -> new MultiblockCTBehavior(null, TFMGSpriteShifts.FIREBOX_TOP)))
-                    .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry(), AssetLookup.partialBaseModel(ctx, prov)))
+                    .blockstate(new FireboxGenerator()::generate)
                     .item(SteelTankItem::new)
                     .build()
                     .register();
@@ -804,8 +1062,8 @@ public class TFMGBlocks {
             .initialProperties(() -> net.minecraft.world.level.block.Blocks.NETHER_BRICKS)
             .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
             .transform(pickaxeOnly())
-            .tag(Blocks.BLAST_FURNACE_WALL.tag)
-            .tag(Blocks.REINFORCED_BLAST_FURNACE_WALL.tag)
+            .tag(TFMGTags.Blocks.BLAST_FURNACE_WALL.tag)
+            .tag(TFMGTags.Blocks.REINFORCED_BLAST_FURNACE_WALL.tag)
             .tag(BlockTags.NEEDS_STONE_TOOL)
             .simpleItem()
             .register();
@@ -813,7 +1071,7 @@ public class TFMGBlocks {
             .initialProperties(() -> net.minecraft.world.level.block.Blocks.NETHER_BRICKS)
             .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
             .transform(pickaxeOnly())
-            .tag(Blocks.BLAST_FURNACE_WALL.tag)
+            .tag(TFMGTags.Blocks.BLAST_FURNACE_WALL.tag)
             .tag(BlockTags.NEEDS_STONE_TOOL)
             .simpleItem()
             .register();
@@ -822,7 +1080,7 @@ public class TFMGBlocks {
             .initialProperties(() -> net.minecraft.world.level.block.Blocks.NETHER_BRICKS)
             .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
             .transform(pickaxeOnly())
-            .tag(Blocks.REINFORCED_BLAST_FURNACE_WALL.tag)
+            .tag(TFMGTags.Blocks.REINFORCED_BLAST_FURNACE_WALL.tag)
             .tag(BlockTags.NEEDS_STONE_TOOL)
             .blockstate(simpleCubeAll("fireproof_bricks"))
             .loot((lt, block) -> lt.dropOther(block, TFMGBlocks.FIREPROOF_BRICKS.get().asItem()))
@@ -833,7 +1091,7 @@ public class TFMGBlocks {
             .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
             .transform(pickaxeOnly())
             .onRegister(connectedTextures(() -> new HorizontalCTBehaviour(TFMGSpriteShifts.BLAST_FURNACE_REINFORCEMENT)))
-            .tag(Blocks.REINFORCED_BLAST_FURNACE_SUPPORT.tag)
+            .tag(TFMGTags.Blocks.REINFORCED_BLAST_FURNACE_SUPPORT.tag)
             .tag(BlockTags.NEEDS_STONE_TOOL)
             .item(BlastFurnaceReinforcementBlockItem::new)
             .build()
@@ -845,7 +1103,7 @@ public class TFMGBlocks {
             .transform(pickaxeOnly())
             .properties(BlockBehaviour.Properties::noOcclusion)
             .onRegister(connectedTextures(() -> new HorizontalCTBehaviour(TFMGSpriteShifts.BLAST_FURNACE_REINFORCEMENT)))
-            .tag(BlockTags.NEEDS_STONE_TOOL, Blocks.NON_DIAGONAL_WALLS.tag)
+            .tag(BlockTags.NEEDS_STONE_TOOL, TFMGTags.Blocks.NON_DIAGONAL_WALLS.tag)
             .blockstate(BlockStateGen.horizontalBlockProvider(false))
             .loot((lt, block) -> lt.dropOther(block, TFMGBlocks.BLAST_FURNACE_REINFORCEMENT.get().asItem()))
             .register();
@@ -855,7 +1113,7 @@ public class TFMGBlocks {
             .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
             .transform(pickaxeOnly())
             .onRegister(connectedTextures(() -> new HorizontalCTBehaviour(TFMGSpriteShifts.RUSTED_BLAST_FURNACE_REINFORCEMENT)))
-            .tag(Blocks.REINFORCED_BLAST_FURNACE_SUPPORT.tag)
+            .tag(TFMGTags.Blocks.REINFORCED_BLAST_FURNACE_SUPPORT.tag)
             .tag(BlockTags.NEEDS_STONE_TOOL)
             .item(BlastFurnaceReinforcementBlockItem::new)
             .build()
@@ -878,7 +1136,7 @@ public class TFMGBlocks {
             .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
             .transform(pickaxeOnly())
             .tag(BlockTags.WALLS)
-            .tag(Blocks.BLAST_FURNACE_SUPPORT.tag)
+            .tag(TFMGTags.Blocks.BLAST_FURNACE_SUPPORT.tag)
             .blockstate((c, p) -> TFMGVanillaBlockStates.generateWallBlockState(c, p, "fireproof_brick_reinforcement"))
             .item()
             .transform(b -> TFMGVanillaBlockStates.transformWallItem(b, "fireproof_brick_reinforcement"))
@@ -926,62 +1184,71 @@ public class TFMGBlocks {
             .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry(), AssetLookup.partialBaseModel(ctx, prov)))
             .simpleItem()
             .register();
+	
+	//------------------CASINGS------------------//
+	
+	public static final BlockEntry<CasingBlock> STEEL_CASING = REGISTRATE.block("steel_casing", CasingBlock::new)
+		.transform(BuilderTransformers.casing(() -> TFMGSpriteShifts.STEEL_CASING))
+		.register();
+	public static final BlockEntry<CasingBlock> HEAVY_MACHINERY_CASING = REGISTRATE.block("heavy_machinery_casing", CasingBlock::new)
+		.tag(TFMGTags.Blocks.SURFACE_SCANNER_FINDABLE.tag)
+		.transform(BuilderTransformers.casing(() -> TFMGSpriteShifts.HEAVY_MACHINERY_CASING))
+		.properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
+		.register();
+	public static final BlockEntry<CasingBlock> ALUMINUM_CASING = REGISTRATE.block("industrial_aluminum_casing", CasingBlock::new)
+		.transform(BuilderTransformers.casing(() -> TFMGSpriteShifts.INDUSTRIAL_ALUMINUM_CASING))
+		.properties(p -> p.sound(SoundType.COPPER))
+		.lang("Aluminum Casing")
+		.register();
 
     //------------------ELECTRICITY------------------//
 
-    public static final BlockEntry<GeneratorBlock> GENERATOR =
-            REGISTRATE.block("generator", GeneratorBlock::new)
-                    .initialProperties(SharedProperties::softMetal)
-                    .transform(pickaxeOnly())
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .transform(TFMGStress.setImpact(50.0f))
-                    .blockstate(BlockStateGen.directionalBlockProvider(true))
-                    .item()
-                    .transform(customItemModel())
-                    .register();
+    //public static final BlockEntry<GeneratorBlock> GENERATOR =
+    //        REGISTRATE.block("generator", GeneratorBlock::new)
+    //                .initialProperties(SharedProperties::softMetal)
+    //                .transform(pickaxeOnly())
+    //                .properties(BlockBehaviour.Properties::noOcclusion)
+    //                .transform(TFMGStress.setImpact(50.0f))
+    //                .blockstate(BlockStateGen.directionalBlockProvider(true))
+    //                .item()
+    //                .transform(customItemModel())
+    //                .register();
 
-    public static final BlockEntry<CableConnectorBlock> CABLE_CONNECTOR =
-            REGISTRATE.block("cable_connector", CableConnectorBlock::new)
-                    .initialProperties(() -> net.minecraft.world.level.block.Blocks.TERRACOTTA)
-                    .transform(pickaxeOnly())
-                    .addLayer(() -> RenderType::cutoutMipped)
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .blockstate(new CableConnectorGenerator()::generate)
-                    .lang("Cable Insulator")
-                    .item()
-                    .transform(customItemModel())
-                    .register();
+    //public static final BlockEntry<CableConnectorBlock> CABLE_CONNECTOR =
+    //        REGISTRATE.block("cable_connector", CableConnectorBlock::new)
+    //                .initialProperties(() -> Blocks.TERRACOTTA)
+    //                .transform(pickaxeOnly())
+    //                .addLayer(() -> RenderType::cutoutMipped)
+    //                .properties(BlockBehaviour.Properties::noOcclusion)
+    //                .blockstate(new CableConnectorGenerator()::generate)
+    //                .lang("Cable Insulator")
+    //                .item()
+    //                .transform(customItemModel())
+    //                .register();
+//
+    //public static final BlockEntry<CableConnectorBlock> GLASS_CABLE_CONNECTOR =
+    //        REGISTRATE.block("glass_cable_insulator", CableConnectorBlock::new)
+    //                .initialProperties(() -> Blocks.TERRACOTTA)
+    //                .transform(pickaxeOnly())
+    //                .properties(BlockBehaviour.Properties::noOcclusion)
+    //                .addLayer(() -> RenderType::translucent)
+    //                .blockstate(new CableConnectorGenerator()::generate)
+    //                .lang("Glass Cable Insulator")
+    //                .item()
+    //                .transform(customItemModel())
+    //                .register();
 
-    public static final BlockEntry<CableConnectorBlock> GLASS_CABLE_CONNECTOR =
-            REGISTRATE.block("glass_cable_insulator", CableConnectorBlock::new)
-                    .initialProperties(() -> net.minecraft.world.level.block.Blocks.TERRACOTTA)
-                    .transform(pickaxeOnly())
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .addLayer(() -> RenderType::translucent)
-                    .blockstate(new CableConnectorGenerator()::generate)
-                    .lang("Glass Cable Insulator")
-                    .item()
-                    .transform(customItemModel())
-                    .register();
+    //public static final BlockEntry<ResistorBlock> RESISTOR =
+    //        REGISTRATE.block("resistor", ResistorBlock::new)
+    //                .initialProperties(SharedProperties::softMetal)
+    //                .transform(pickaxeOnly())
+    //                .properties(BlockBehaviour.Properties::noOcclusion)
+    //                .addLayer(() -> RenderType::cutoutMipped)
+    //                .blockstate(BlockStateGen.directionalBlockProvider(true))
+    //                .item(ResistorBlockItem::new)
+    //                .transform(customItemModel())
+    //                .register();
 
-    public static final BlockEntry<ResistorBlock> RESISTOR =
-            REGISTRATE.block("resistor", ResistorBlock::new)
-                    .initialProperties(SharedProperties::softMetal)
-                    .transform(pickaxeOnly())
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .addLayer(() -> RenderType::cutoutMipped)
-                    .blockstate(BlockStateGen.directionalBlockProvider(true))
-                    .item(ResistorBlockItem::new)
-                    .transform(customItemModel())
-                    .register();
-    public static final BlockEntry<CopycatCableBlock> COPYCAT_CABLE_BLOCK =
-            REGISTRATE.block("copycat_cable_block", CopycatCableBlock::new)
-                    .transform(TFMGBuilderTransformers.copycatCable())
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .onRegister(CreateRegistrate.blockModel(() -> CopycatCableBlockModel::new))
-                    .item()
-                    .transform(customItemModel())
-                    .register();
 
     public static final BlockEntry<Block> COPYCAT_CABLE_BASE = REGISTRATE.block("copycat_cable_base", Block::new)
             .initialProperties(SharedProperties::softMetal)
@@ -991,86 +1258,55 @@ public class TFMGBlocks {
             .blockstate((c, p) -> p.simpleBlock(c.get(), AssetLookup.partialBaseModel(c, p)))
             .register();
     public static final BlockEntry<CableHubBlock> BRASS_CABLE_HUB =
-            REGISTRATE.block("brass_cable_hub", p -> new CableHubBlock(p, 50))
+            REGISTRATE.block("brass_cable_hub", CableHubBlock::new)
                     .initialProperties(SharedProperties::softMetal)
                     .transform(pickaxeOnly())
                     .item()
                     .build()
                     .register();
     public static final BlockEntry<CableHubBlock> COPPER_CABLE_HUB =
-            REGISTRATE.block("copper_cable_hub", p -> new CableHubBlock(p, 16))
-                    .initialProperties(() -> net.minecraft.world.level.block.Blocks.COPPER_BLOCK)
+            REGISTRATE.block("copper_cable_hub", CableHubBlock::new)
+                    .initialProperties(() -> Blocks.COPPER_BLOCK)
                     .properties(p -> p.sound(SoundType.COPPER))
                     .transform(pickaxeOnly())
                     .item()
                     .build()
                     .register();
     public static final BlockEntry<CableHubBlock> STEEL_CABLE_HUB =
-            REGISTRATE.block("steel_cable_hub", p -> new CableHubBlock(p, 250))
+            REGISTRATE.block("steel_cable_hub", CableHubBlock::new)
                     .initialProperties(SharedProperties::softMetal)
                     .transform(pickaxeOnly())
                     .item()
                     .build()
                     .register();
     public static final BlockEntry<CableHubBlock> ALUMINUM_CABLE_HUB =
-            REGISTRATE.block("aluminum_cable_hub", p -> new CableHubBlock(p, 80))
+            REGISTRATE.block("aluminum_cable_hub", p -> new CableHubBlock(p, ALUMINUM_CASING::get))
                     .initialProperties(SharedProperties::softMetal)
                     .transform(pickaxeOnly())
-                    .item()
-                    .build()
+                    .onRegister(connectedTextures(() -> new EncasedCTBehaviour(TFMGSpriteShifts.ALUMINUM_CASING_CABLE_HUB)))
+                    .onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, TFMGSpriteShifts.INDUSTRIAL_ALUMINUM_CASING)))
+                    .simpleItem()
                     .register();
     public static final BlockEntry<CableHubBlock> STEEL_CASING_CABLE_HUB =
-            REGISTRATE.block("steel_casing_cable_hub", p -> new CableHubBlock(p, 100))
+            REGISTRATE.block("steel_casing_cable_hub", p -> new CableHubBlock(p, STEEL_CASING::get))
                     .initialProperties(SharedProperties::softMetal)
                     .transform(pickaxeOnly())
-                    .item()
-                    .build()
+                    .onRegister(connectedTextures(() -> new EncasedCTBehaviour(TFMGSpriteShifts.STEEL_CASING_CABLE_HUB)))
+                    .onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, TFMGSpriteShifts.STEEL_CASING)))
+                    .simpleItem()
                     .register();
     public static final BlockEntry<CableHubBlock> HEAVY_CABLE_HUB =
-            REGISTRATE.block("heavy_cable_hub", p -> new CableHubBlock(p, 100))
+            REGISTRATE.block("heavy_cable_hub", p -> new CableHubBlock(p, HEAVY_MACHINERY_CASING::get))
                     .initialProperties(SharedProperties::softMetal)
                     .transform(pickaxeOnly())
-                    .item()
-                    .build()
-                    .register();
+                    .onRegister(connectedTextures(() -> new EncasedCTBehaviour(TFMGSpriteShifts.HEAVY_MACHINERY_CASING_CABLE_HUB)))
 
-    public static final BlockEntry<CableTubeBlock> CABLE_TUBE =
-            REGISTRATE.block("cable_tube", p -> new CableTubeBlock(p, false))
-                    .initialProperties(SharedProperties::softMetal)
-                    .transform(pickaxeOnly())
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .blockstate(BlockStateGen.axisBlockProvider(false))
-                    .item()
-                    .build()
-                    .register();
-
-    public static final BlockEntry<CableTubeBlock> CONCRETE_ENCASED_CABLE_TUBE =
-            REGISTRATE.block("concrete_encased_cable_tube", p -> new CableTubeBlock(p, true))
-                    .initialProperties(() -> net.minecraft.world.level.block.Blocks.STONE)
-                    .blockstate(BlockStateGen.axisBlockProvider(false))
-                    .transform(pickaxeOnly())
-                    .loot((lt, block) -> lt.dropOther(block, TFMGBlocks.CABLE_TUBE.get().asItem()))
-                    .register();
-
-    public static final BlockEntry<CableTubeBlock> ELECTRIC_POST =
-            REGISTRATE.block("electric_post", p -> new CableTubeBlock(p, false))
-                    .initialProperties(SharedProperties::softMetal)
-                    .blockstate(BlockStateGen.axisBlockProvider(false))
-                    .transform(pickaxeOnly())
-                    .item()
-                    .build()
-                    .register();
-
-    public static final BlockEntry<CableTubeBlock> CONCRETE_ENCASED_ELECTRIC_POST =
-            REGISTRATE.block("concrete_encased_electric_post", p -> new CableTubeBlock(p, true))
-                    .initialProperties(() -> net.minecraft.world.level.block.Blocks.STONE)
-                    .blockstate(BlockStateGen.axisBlockProvider(false))
-                    .transform(pickaxeOnly())
-                    .loot((lt, block) -> lt.dropOther(block, TFMGBlocks.ELECTRIC_POST.get().asItem()))
+                    .onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, TFMGSpriteShifts.HEAVY_MACHINERY_CASING)))
+					.simpleItem()
                     .register();
 
     public static final BlockEntry<DiagonalCableBlock> DIAGONAL_CABLE_BLOCK =
-            REGISTRATE.block("diagonal_cable_block", DiagonalCableBlock::new)
+            REGISTRATE.block("diagonal_cable_block", p -> new DiagonalCableBlock(p, false))
                     .initialProperties(SharedProperties::softMetal)
                     .transform(pickaxeOnly())
                     .addLayer(() -> RenderType::cutoutMipped)
@@ -1079,6 +1315,13 @@ public class TFMGBlocks {
                     .item()
                     .transform(customItemModel())
                     .register();
+	
+	public static final BlockEntry<DiagonalCableBlock> CONCRETE_ENCASED_DIAGONAL_CABLE_BLOCK =
+		REGISTRATE.block("concrete_encased_diagonal_cable_block", p -> new DiagonalCableBlock(p, true))
+			.initialProperties(SharedProperties::softMetal)
+			.transform(pickaxeOnly())
+			.blockstate(ConcreteEncasedGenerator::generate)
+			.register();
 
     public static final BlockEntry<ElectricMotorBlock> ELECTRIC_MOTOR =
             REGISTRATE.block("electric_motor", ElectricMotorBlock::new)
@@ -1111,63 +1354,7 @@ public class TFMGBlocks {
             .simpleItem()
             .register();
 
-    public static final BlockEntry<AccumulatorBlock> ACCUMULATOR =
-            REGISTRATE.block("accumulator", AccumulatorBlock::new)
-                    .initialProperties(SharedProperties::softMetal)
-                    .transform(pickaxeOnly())
-                    .onRegister(connectedTextures(() -> new CapacitorCTBehavior(TFMGSpriteShifts.ACCUMULATOR)))
-                    .blockstate(BlockStateGen.directionalBlockProvider(true))
-                    .item(AccumulatorItem::new)
-                    .build()
-                    .register();
-    
-    public static final BlockEntry<LightBulbBlock> LIGHT_BULB =
-            REGISTRATE.block("light_bulb", p -> new LightBulbBlock(p, TFMGBlockEntities.LIGHT_BULB, TFMGShapes.LIGHT_BULB))
-                    .initialProperties(SharedProperties::softMetal)
-                    .properties(p -> p.lightLevel(s -> s.getValue(LIGHT)))
-                    .transform(pickaxeOnly())
-                    .addLayer(() -> RenderType::cutoutMipped)
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .blockstate(BlockStateGen.directionalBlockProvider(true))
-                    .item()
-                    .transform(customItemModel())
-                    .register();
-    public static final BlockEntry<LightBulbBlock> CIRCULAR_LIGHT =
-            REGISTRATE.block("circular_light", p -> new LightBulbBlock(p, TFMGBlockEntities.CIRCULAR_LIGHT, TFMGShapes.CIRCULAR_LIGHT))
-                    .initialProperties(SharedProperties::softMetal)
-                    .properties(p -> p.lightLevel(s -> s.getValue(LIGHT)))
-                    .transform(pickaxeOnly())
-                    .addLayer(() -> RenderType::cutoutMipped)
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .blockstate(new LampGenerator()::generate)
-                    .lang("Circular Lamp")
-                    .item()
-                    .transform(customItemModel())
-                    .register();
-    public static final BlockEntry<LightBulbBlock> MODERN_LIGHT =
-            REGISTRATE.block("modern_light", p -> new LightBulbBlock(p, TFMGBlockEntities.MODERN_LIGHT, TFMGShapes.MODERN_LIGHT))
-                    .initialProperties(SharedProperties::softMetal)
-                    .properties(p -> p.lightLevel(s -> s.getValue(LIGHT)))
-                    .transform(pickaxeOnly())
-                    .addLayer(() -> RenderType::cutoutMipped)
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .blockstate(new LampGenerator()::generate)
-                    .lang("Light Panel")
-                    .item()
-                    .transform(customItemModel())
-                    .register();
-    public static final BlockEntry<LightBulbBlock> ALUMINUM_LAMP =
-            REGISTRATE.block("aluminum_lamp", p -> new LightBulbBlock(p, TFMGBlockEntities.ALUMINUM_LAMP, TFMGShapes.ALUMINUM_LAMP))
-                    .initialProperties(SharedProperties::softMetal)
-                    .properties(p -> p.lightLevel(s -> s.getValue(LIGHT)))
-                    .transform(pickaxeOnly())
-                    .addLayer(() -> RenderType::cutoutMipped)
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .blockstate(new LampGenerator()::generate)
-                    .lang("Aluminum Lamp")
-                    .item()
-                    .transform(customItemModel())
-                    .register();
+
 
     public static final BlockEntry<NeonTubeBlock> NEON_TUBE =
             REGISTRATE.block("neon_tube", NeonTubeBlock::new)
@@ -1181,33 +1368,6 @@ public class TFMGBlocks {
                     .transform(customItemModel())
                     .register();
 
-    public static final BlockEntry<ElectricDiodeBlock> DIODE =
-            REGISTRATE.block("electric_diode", ElectricDiodeBlock::new)
-                    .initialProperties(SharedProperties::softMetal)
-                    .transform(pickaxeOnly())
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .blockstate(new CreativeMotorGenerator()::generate)
-                    .lang("Diode")
-                    .item()
-                    .transform(customItemModel())
-                    .register();
-    public static final BlockEntry<EncasedDiodeBlock> ENCASED_DIODE =
-            REGISTRATE.block("encased_diode", EncasedDiodeBlock::new)
-                    .initialProperties(SharedProperties::softMetal)
-                    .transform(pickaxeOnly())
-                    .transform(EncasingRegistry.addVariantTo(DIODE))
-                    .blockstate(BlockStateGen.directionalBlockProvider(false))
-                    .register();
-
-    public static final BlockEntry<PotentiometerBlock> POTENTIOMETER =
-            REGISTRATE.block("potentiometer", PotentiometerBlock::new)
-                    .initialProperties(SharedProperties::softMetal)
-                    .transform(pickaxeOnly())
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .blockstate(new CreativeMotorGenerator()::generate)
-                    .item()
-                    .transform(customItemModel())
-                    .register();
     public static final BlockEntry<ElectricSwitchBlock> ELECTRICAL_SWITCH =
             REGISTRATE.block("electrical_switch", ElectricSwitchBlock::new)
                     .initialProperties(SharedProperties::softMetal)
@@ -1228,73 +1388,11 @@ public class TFMGBlocks {
                     .item()
                     .transform(customItemModel())
                     .register();
-    public static final BlockEntry<EncasedPotentiometerBlock> ENCASED_POTENTIOMETER =
-            REGISTRATE.block("encased_potentiometer", EncasedPotentiometerBlock::new)
-                    .initialProperties(SharedProperties::softMetal)
-                    .transform(pickaxeOnly())
-                    .transform(EncasingRegistry.addVariantTo(POTENTIOMETER))
-                    .blockstate(BlockStateGen.directionalBlockProvider(false))
-                    .register();
-    public static final BlockEntry<ElectricPumpBlock> ELECTRIC_PUMP =
-            REGISTRATE.block("electric_pump", ElectricPumpBlock::new)
-                    .initialProperties(SharedProperties::softMetal)
-                    .transform(pickaxeOnly())
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .blockstate(BlockStateGen.directionalBlockProvider(true))
-                    .item()
-                    .transform(customItemModel())
-                    .register();
-    public static final BlockEntry<VoltageObserverBlock> VOLTAGE_OBSERVER =
-            REGISTRATE.block("voltage_observer", VoltageObserverBlock::new)
-                    .initialProperties(SharedProperties::softMetal)
-                    .transform(pickaxeOnly())
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .blockstate(new VoltageObserverGenerator()::generate)
-                    .transform(displaySource(TFMGDisplaySources.CURRENT))
-                    .transform(displaySource(TFMGDisplaySources.POWER_USAGE))
-                    .transform(displaySource(TFMGDisplaySources.RESISTANCE))
-                    .transform(displaySource(TFMGDisplaySources.VOLTAGE))
-                    .transform(displaySource(TFMGDisplaySources.POWER_GENERATION))
-                    .transform(displaySource(TFMGDisplaySources.VOLTAGE_GENERATION))
-                    .transform(displaySource(TFMGDisplaySources.NETWORK_CONSUMPTION))
-                    .transform(displaySource(TFMGDisplaySources.NETWORK_GENERATION))
-                    .transform(displaySource(TFMGDisplaySources.NETWORK_ID))
-                    .transform(displaySource(TFMGDisplaySources.NETWORK_RESISTANCE))
-                    .item()
-                    .transform(customItemModel())
-                    .register();
-    public static final BlockEntry<VoltMeterBlock> VOLTMETER =
-            REGISTRATE.block("voltmeter", VoltMeterBlock::new)
-                    .initialProperties(SharedProperties::softMetal)
-                    .transform(pickaxeOnly())
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .blockstate(BlockStateGen.horizontalBlockProvider(true))
-                    .lang("Electric Gauge")
-                    .item()
-                    .transform(customItemModel())
-                    .register();
 
-    public static final BlockEntry<VoltMeterBlock> ELECTRIC_MEASUREMENT_BLOCK =
-            REGISTRATE.block("electric_measurement_block", VoltMeterBlock::new)
-                    .initialProperties(SharedProperties::softMetal)
-                    .transform(pickaxeOnly())
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .addLayer(() -> RenderType::cutoutMipped)
-                    .blockstate(BlockStateGen.horizontalBlockProvider(true))
-                    .item()
-                    .transform(customItemModel())
-                    .register();
 
-    public static final BlockEntry<PolarizerBlock> POLARIZER =
-            REGISTRATE.block("polarizer", PolarizerBlock::new)
-                    .initialProperties(SharedProperties::softMetal)
-                    .transform(pickaxeOnly())
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .addLayer(() -> RenderType::cutoutMipped)
-                    .blockstate(BlockStateGen.horizontalBlockProvider(true))
-                    .item()
-                    .transform(customItemModel())
-                    .register();
+
+
+
     public static final BlockEntry<RotorBlock> ROTOR =
             REGISTRATE.block("rotor", RotorBlock::new)
                     .initialProperties(SharedProperties::softMetal)
@@ -1316,7 +1414,7 @@ public class TFMGBlocks {
                     .item()
                     .transform(customItemModel())
                     .register();
-    public static final BlockEntry<TrafficLightBlock> TRAFFIC_LIGHT =
+    /*public static final BlockEntry<TrafficLightBlock> TRAFFIC_LIGHT =
             REGISTRATE.block("traffic_light", TrafficLightBlock::new)
                     .initialProperties(SharedProperties::softMetal)
                     .transform(pickaxeOnly())
@@ -1325,15 +1423,20 @@ public class TFMGBlocks {
                     .blockstate(BlockStateGen.horizontalBlockProvider(true))
                     .item()
                     .transform(customItemModel())
-                    .register();
+                    .register();*/
     public static final BlockEntry<SegmentedDisplayBlock> SEGMENTED_DISPLAY =
             REGISTRATE.block("segmented_display", SegmentedDisplayBlock::new)
                     .initialProperties(SharedProperties::softMetal)
                     .transform(pickaxeOnly())
                     .onRegister(connectedTextures(SegmentedDisplayCTBehavior::new))
+					.onRegister(casingConnectivity((b,cc) -> cc.make(
+						b, TFMGSpriteShifts.HEAVY_MACHINERY_CASING,
+						(s, f) -> s.getValue(SegmentedDisplayBlock.FACING) != f
+					)))
                     .blockstate(BlockStateGen.horizontalBlockProvider(true))
-                    .item()
-                    .transform(customItemModel())
+					.transform(displaySource(TFMGDisplaySources.SEGMENTED_DISPLAY))
+					.transform(displayTarget(TFMGDisplayTargets.SEGMENTED_DISPLAY))
+                    .item().transform(customItemModel())
                     .register();
 
     public static final BlockEntry<TransformerBlock> TRANSFORMER =
@@ -1346,15 +1449,7 @@ public class TFMGBlocks {
                     .transform(customItemModel())
                     .register();
 
-    public static final BlockEntry<LargeTransformerBlock> LARGE_TRANSFORMER =
-            REGISTRATE.block("large_transformer", LargeTransformerBlock::new)
-                    .initialProperties(SharedProperties::softMetal)
-                    .blockstate(new LargeTransformerGenerator()::generate)
-                    .properties(BlockBehaviour.Properties::noOcclusion)
-                    .tag(AllTags.AllBlockTags.NON_MOVABLE.tag)
-                    .transform(pickaxeOnly())
-                    .addLayer(() -> RenderType::cutoutMipped)
-                    .register();
+
 
     public static final BlockEntry<LargeCoilBlock> LARGE_COIL =
             REGISTRATE.block("large_coil", LargeCoilBlock::new)
@@ -1363,6 +1458,7 @@ public class TFMGBlocks {
                     .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry(), AssetLookup.partialBaseModel(ctx, prov)))
                     .properties(BlockBehaviour.Properties::noOcclusion)
                     .item(LargeElectromagneticCoilItem::new)
+					.tag(Items.WINDABLE.tag)
                     .transform(customItemModel())
                     .register();
 
@@ -1437,71 +1533,16 @@ public class TFMGBlocks {
 
     //------------------COGWHEELS------------------//
 
-    public static final BlockEntry<TFMGCogWheelBlock> STEEL_COGWHEEL =
-            REGISTRATE.block("steel_cogwheel", TFMGCogWheelBlock::small)
-                    .initialProperties(SharedProperties::stone)
-                    .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
-                    .transform(TFMGStress.setNoImpact())
-                    .transform(axeOrPickaxe())
-                    .blockstate(BlockStateGen.axisBlockProvider(false))
-                    .onRegister(CreateRegistrate.blockModel(() -> BracketedKineticBlockModel::new))
-                    .item(TFMGCogwheelBlockItem::new)
-                    .build()
-                    .register();
-
-    public static final BlockEntry<TFMGCogWheelBlock> LARGE_STEEL_COGWHEEL =
-            REGISTRATE.block("large_steel_cogwheel", TFMGCogWheelBlock::large)
-                    .initialProperties(SharedProperties::stone)
-                    .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
-                    .transform(axeOrPickaxe())
-                    .transform(TFMGStress.setNoImpact())
-                    .blockstate(BlockStateGen.axisBlockProvider(false))
-                    .onRegister(CreateRegistrate.blockModel(() -> BracketedKineticBlockModel::new))
-                    .item(TFMGCogwheelBlockItem::new)
-                    .build()
-                    .register();
-    //
-    public static final BlockEntry<TFMGCogWheelBlock> ALUMINUM_COGWHEEL =
-            REGISTRATE.block("aluminum_cogwheel", TFMGCogWheelBlock::small)
-                    .initialProperties(SharedProperties::stone)
-                    .properties(p -> p.sound(SoundType.COPPER))
-                    .addLayer(() -> RenderType::cutoutMipped)
-                    .transform(TFMGStress.setNoImpact())
-                    .transform(axeOrPickaxe())
-                    .blockstate(BlockStateGen.axisBlockProvider(false))
-                    .onRegister(CreateRegistrate.blockModel(() -> BracketedKineticBlockModel::new))
-                    .item(TFMGCogwheelBlockItem::new)
-                    .build()
-                    .register();
-
-    public static final BlockEntry<TFMGCogWheelBlock> LARGE_ALUMINUM_COGWHEEL =
-            REGISTRATE.block("large_aluminum_cogwheel", TFMGCogWheelBlock::large)
-                    .initialProperties(SharedProperties::stone)
-                    .properties(p -> p.sound(SoundType.COPPER))
-                    .addLayer(() -> RenderType::cutoutMipped)
-                    .transform(axeOrPickaxe())
-                    .transform(TFMGStress.setNoImpact())
-                    .blockstate(BlockStateGen.axisBlockProvider(false))
-                    .onRegister(CreateRegistrate.blockModel(() -> BracketedKineticBlockModel::new))
-                    .item(TFMGCogwheelBlockItem::new)
-                    .build()
-                    .register();
-
-    //------------------CASINGS------------------//
-
-    public static final BlockEntry<CasingBlock> STEEL_CASING = REGISTRATE.block("steel_casing", CasingBlock::new)
-            .transform(BuilderTransformers.casing(() -> TFMGSpriteShifts.STEEL_CASING))
-            .register();
-    public static final BlockEntry<CasingBlock> HEAVY_MACHINERY_CASING = REGISTRATE.block("heavy_machinery_casing", CasingBlock::new)
-            .tag(Blocks.SURFACE_SCANNER_FINDABLE.tag)
-            .transform(BuilderTransformers.casing(() -> TFMGSpriteShifts.HEAVY_MACHINERY_CASING))
-            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
-            .register();
-    public static final BlockEntry<CasingBlock> ALUMINUM_CASING = REGISTRATE.block("industrial_aluminum_casing", CasingBlock::new)
-            .transform(BuilderTransformers.casing(() -> TFMGSpriteShifts.INDUSTRIAL_ALUMINUM_CASING))
-            .properties(p -> p.sound(SoundType.COPPER))
-            .lang("Aluminum Casing")
-            .register();
+    public static final BlockEntry<TFMGCogWheelBlock>
+		STEEL_COGWHEEL = cogwheel("steel_cogwheel", false, CommonMetal.STEEL.ingots)
+			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK)).register(),
+		LARGE_STEEL_COGWHEEL = cogwheel("large_steel_cogwheel", true, CommonMetal.STEEL.ingots)
+			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK)).register(),
+		ALUMINUM_COGWHEEL = cogwheel("aluminum_cogwheel", false, CommonMetal.ALUMINUM.ingots)
+			.properties(p -> p.sound(SoundType.COPPER)).addLayer(() -> RenderType::cutoutMipped).register(),
+		LARGE_ALUMINUM_COGWHEEL = cogwheel("large_aluminum_cogwheel", true, CommonMetal.ALUMINUM.ingots)
+			.properties(p -> p.sound(SoundType.COPPER)).addLayer(() -> RenderType::cutoutMipped).register();
+	
     //------------------STORAGE_BLOCKS------------------//
     public static final BlockEntry<Block> STEEL_BLOCK = REGISTRATE.block("steel_block", Block::new)
             .initialProperties(SharedProperties::softMetal)
@@ -1512,8 +1553,8 @@ public class TFMGBlocks {
             .transform(pickaxeOnly())
             .blockstate(simpleCubeAll("steel_block"))
             .tag(BlockTags.NEEDS_IRON_TOOL)
-            .tag(Blocks.REINFORCED_BLAST_FURNACE_WALL.tag)
-            .tag(Blocks.REINFORCED_BLAST_FURNACE_SUPPORT.tag)
+            .tag(TFMGTags.Blocks.REINFORCED_BLAST_FURNACE_WALL.tag)
+            .tag(TFMGTags.Blocks.REINFORCED_BLAST_FURNACE_SUPPORT.tag)
             .tag(BlockTags.BEACON_BASE_BLOCKS)
             .transform(tagBlockAndItem(Map.of(
                     Tags.Blocks.STORAGE_BLOCKS, Tags.Items.STORAGE_BLOCKS,
@@ -1534,7 +1575,7 @@ public class TFMGBlocks {
             .tag(BlockTags.BEACON_BASE_BLOCKS)
             .transform(tagBlockAndItem(Map.of(
                     Tags.Blocks.STORAGE_BLOCKS, Tags.Items.STORAGE_BLOCKS,
-                    Blocks.STORAGE_BLOCKS_CAST_IRON.tag, Items.STORAGE_BLOCKS_CAST_IRON.tag
+                    TFMGTags.Blocks.STORAGE_BLOCKS_CAST_IRON.tag, Items.STORAGE_BLOCKS_CAST_IRON.tag
             )))
             .build()
             .lang("Block of Cast Iron")
@@ -1542,10 +1583,7 @@ public class TFMGBlocks {
 
     public static final BlockEntry<Block> ALUMINUM_BLOCK = REGISTRATE.block("aluminum_block", Block::new)
             .initialProperties(SharedProperties::softMetal)
-
             .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
-            .onRegister(connectedTextures(() -> new EncasedCTBehaviour(TFMGSpriteShifts.CAST_IRON_BLOCK)))
-            .onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, TFMGSpriteShifts.CAST_IRON_BLOCK)))
             .transform(pickaxeOnly())
             .blockstate(simpleCubeAll("aluminum_block"))
             .tag(BlockTags.NEEDS_IRON_TOOL)
@@ -1566,7 +1604,7 @@ public class TFMGBlocks {
             .tag(BlockTags.NEEDS_STONE_TOOL)
             .transform(tagBlockAndItem(Map.of(
                     Tags.Blocks.STORAGE_BLOCKS, Tags.Items.STORAGE_BLOCKS,
-                    Blocks.STORAGE_BLOCKS_PLASTIC.tag, Items.STORAGE_BLOCKS_PLASTIC.tag
+                    TFMGTags.Blocks.STORAGE_BLOCKS_PLASTIC.tag, Items.STORAGE_BLOCKS_PLASTIC.tag
             )))
             .build()
             .lang("Block of Plastic")
@@ -1607,6 +1645,8 @@ public class TFMGBlocks {
     public static final BlockEntry<Block> NICKEL_BLOCK = REGISTRATE.block("nickel_block", Block::new)
             .initialProperties(SharedProperties::softMetal)
             .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
+            .onRegister(connectedTextures(() -> new EncasedCTBehaviour(TFMGSpriteShifts.NICKEL_BLOCK)))
+            .onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, TFMGSpriteShifts.NICKEL_BLOCK)))
             .transform(pickaxeOnly())
             .tag(BlockTags.NEEDS_IRON_TOOL)
             .tag(BlockTags.BEACON_BASE_BLOCKS)
@@ -1627,7 +1667,7 @@ public class TFMGBlocks {
             .tag(BlockTags.BEACON_BASE_BLOCKS)
             .transform(tagBlockAndItem(Map.of(
                     Tags.Blocks.STORAGE_BLOCKS, Tags.Items.STORAGE_BLOCKS,
-                    Blocks.STORAGE_BLOCKS_LITHIUM.tag, Items.STORAGE_BLOCKS_LITHIUM.tag
+                    TFMGTags.Blocks.STORAGE_BLOCKS_LITHIUM.tag, Items.STORAGE_BLOCKS_LITHIUM.tag
             )))
             .build()
             .lang("Block of Lithium")
@@ -1641,7 +1681,7 @@ public class TFMGBlocks {
             .blockstate(simpleCubeAll("coal_coke_block"))
             .tag(BlockTags.NEEDS_STONE_TOOL)
             .tag(Tags.Blocks.STORAGE_BLOCKS)
-            .tag(Blocks.STORAGE_BLOCKS_COAL_COKE.tag)
+            .tag(TFMGTags.Blocks.STORAGE_BLOCKS_COAL_COKE.tag)
             .item()
             .tag(Tags.Items.STORAGE_BLOCKS)
             .tag(Items.STORAGE_BLOCKS_COAL_COKE.tag)
@@ -1656,8 +1696,12 @@ public class TFMGBlocks {
             .tag(BlockTags.BEACON_BASE_BLOCKS)
             .blockstate(simpleCubeAll("laminated_magnetic_alloy_block"))
             .tag(BlockTags.NEEDS_IRON_TOOL)
-            .item()
-            .build()
+            .item().build()
+			.recipe((ctx, p) -> p.square(
+				DataIngredient.ingredient(Ingredient.of(TFMGItems.MAGNETIC_ALLOY_SHEET), TFMGItems.MAGNETIC_ALLOY_SHEET),
+				RecipeCategory.MISC,
+				ctx, false
+			))
             .register();
 
     public static final BlockEntry<ColoredFallingBlock> CEMENT = REGISTRATE.block("cement", p -> new ColoredFallingBlock(new ColorRGBA(-8356741), p))
@@ -1849,14 +1893,12 @@ public class TFMGBlocks {
     // public static final MaterialSet FACTORY_FLOOR_SET = makeVariants(FACTORY_FLOOR, true);
 
     public static final BlockEntry<Block> HARDENED_PLANKS =
-            REGISTRATE.block("hardened_planks", Block::new)
-                    .initialProperties(() -> net.minecraft.world.level.block.Blocks.OAK_PLANKS)
-                    .properties(p -> p
-                            .strength(2.0F)
-                            .sound(SoundType.CHERRY_WOOD))
-                    .transform(axeOnly())
-                    .simpleItem()
-                    .register();
+		REGISTRATE.block("hardened_planks", Block::new)
+			.initialProperties(() -> net.minecraft.world.level.block.Blocks.OAK_PLANKS)
+			.properties(p -> p.strength(2.0F).sound(SoundType.CHERRY_WOOD))
+			.transform(axeOnly())
+			.simpleItem()
+			.register();
 
     //  public static final MaterialSet HARDENED_PLANKS_SET = makeVariants(HARDENED_PLANKS, true);
 
@@ -1871,11 +1913,11 @@ public class TFMGBlocks {
 
     //------------------FLYWHEELS------------------//
     public static final BlockEntry<TFMGFlywheelBlock>
-            STEEL_FLYWHEEL = flywheel("steel", TFMGFlywheelBlock::steel),
-            LEAD_FLYWHEEL = flywheel("lead", TFMGFlywheelBlock::lead),
-            CAST_IRON_FLYWHEEL = flywheel("cast_iron", TFMGFlywheelBlock::cast_iron),
-            ALUMINUM_FLYWHEEL = flywheel("aluminum", TFMGFlywheelBlock::aluminum),
-            NICKEL_FLYWHEEL = flywheel("nickel", TFMGFlywheelBlock::nickel);
+            STEEL_FLYWHEEL = flywheel("steel", CommonMetal.STEEL.ingots, TFMGFlywheelBlock::steel),
+            LEAD_FLYWHEEL = flywheel("lead", CommonMetal.LEAD.ingots, TFMGFlywheelBlock::lead),
+            CAST_IRON_FLYWHEEL = flywheel("cast_iron", TFMGTags.Items.INGOTS_CAST_IRON.tag, TFMGFlywheelBlock::cast_iron),
+            ALUMINUM_FLYWHEEL = flywheel("aluminum", CommonMetal.ALUMINUM.ingots, TFMGFlywheelBlock::aluminum),
+            NICKEL_FLYWHEEL = flywheel("nickel", CommonMetal.NICKEL.ingots, TFMGFlywheelBlock::nickel);
 
     public static String[] DECOR_METALS = {"steel", "aluminum", "cast_iron", "lead", "nickel", "constantan", "copper", "zinc", "brass"};
 
@@ -1885,14 +1927,46 @@ public class TFMGBlocks {
     static {
         //------------------TRUSSES------------------//
         for (String metal : DECOR_METALS) {
-
             TRUSSES.add(truss(metal));
             FRAMES.add(frame(metal));
         }
-        //------------------CAUTION_BLOCKS------------------//
-        generateCautionBlocks();
     }
 
+    //------------------CAUTION_BLOCKS------------------//
+    public static final DyedBlockList<TFMGHorizontalDirectionalBlock> CAUTION_BLOCKS = new DyedBlockList<>(colour -> {
+        String colourName = colour.getSerializedName();
+		boolean optional = colour.getId() > 15;
+        return REGISTRATE.block(colourName + "_caution_block", TFMGHorizontalDirectionalBlock::new)
+				.transform(b -> maybeOptional(b,optional))
+                .initialProperties(() -> Blocks.COPPER_BLOCK)
+                .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
+                .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
+                .transform(pickaxeOnly())
+                .blockstate((c, p) -> p
+					.horizontalBlock(c.get(), p.models()
+                        .withExistingParent(c.getName(), p.modLoc("block/caution_block"))
+                        .texture("0", p.modLoc("block/caution_block/" + colourName))
+                        .texture("particle", p.modLoc("block/caution_block/" + colourName))
+                ))
+                .tag(BlockTags.NEEDS_STONE_TOOL)
+                .recipe((c, p) -> {
+					var out = !optional ? p : p.withConditions(new TagFilledCondition(colour.getTag()));
+					SingleItemRecipeBuilder
+						.stonecutting(Ingredient.of(CommonMetal.ALUMINUM.ingots), RecipeCategory.DECORATIONS, c.get(), 2)
+						.unlockedBy("has_aluminum", RegistrateRecipeProvider.has(CommonMetal.ALUMINUM.ingots))
+						.save(out, c.getId() + "_from_ingots_aluminum_stonecutting");
+                    ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, c.get())
+                            .requires(colour.getTag())
+                            .requires(Items.CAUTION_BLOCKS.tag)
+                            .unlockedBy("has_caution_block", RegistrateRecipeProvider.has(Items.CAUTION_BLOCKS.tag))
+							.save(out, TFMG.asResource("crafting/materials/" + c.getName() + "_from_other_caution_block"));
+                })
+                .item()
+				.transform(b -> maybeOptional(b,optional))
+                .tag(Items.CAUTION_BLOCKS.tag)
+                .build()
+                .register();
+    });
 
     //------------------CONCRETE------------------//
     public static final BlockEntry<SimpleConcreteloggedBlock> REBAR_BLOCK =
@@ -1959,7 +2033,6 @@ public class TFMGBlocks {
                     .item()
                     .transform(customItemModel())
                     .register();
-
     public static final BlockEntry<RebarPillarBlock> REBAR_PILLAR =
             REGISTRATE.block("rebar_pillar", RebarPillarBlock::new)
                     .initialProperties(SharedProperties::softMetal)
@@ -1968,7 +2041,7 @@ public class TFMGBlocks {
                     .transform(pickaxeOnly())
                     .tag(BlockTags.NEEDS_IRON_TOOL)
                     .addLayer(() -> RenderType::cutoutMipped)
-                    .blockstate(BlockStateGen.directionalBlockProvider(true))
+                    .blockstate(RebarPillarGenerator::generate)
                     .item()
                     .transform(customItemModel())
                     .register();
@@ -1978,8 +2051,8 @@ public class TFMGBlocks {
     public static final MaterialSet REBAR_CONCRETE = generateConcrete(true);
 
 
-    public static final Map<String, MaterialSet> COLORED_CONCRETE = generateColoredConcrete(false);
-    public static final Map<String, MaterialSet> COLORED_REBAR_CONCRETE = generateColoredConcrete(true);
+    public static final DyedMaterialSetList COLORED_CONCRETE = generateColoredConcrete(false);
+    public static final DyedMaterialSetList COLORED_REBAR_CONCRETE = generateColoredConcrete(true);
 
 
     public static final BlockEntry<Block> ASPHALT = REGISTRATE.block("asphalt", Block::new)

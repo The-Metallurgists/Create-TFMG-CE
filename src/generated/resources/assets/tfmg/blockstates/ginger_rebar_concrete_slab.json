@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "tfmg:block/ginger_concrete_bottom"
+    },
+    "type=double": {
+      "model": "tfmg:block/ginger_concrete"
+    },
+    "type=top": {
+      "model": "tfmg:block/ginger_concrete_top"
+    }
+  }
+}

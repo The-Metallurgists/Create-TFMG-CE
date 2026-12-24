@@ -1,5 +1,13 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.machinery.misc.winding_machine;
 
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import com.drmangotea.tfmg.base.lang.TFMGLang;
 import com.drmangotea.tfmg.base.lang.TFMGTexts;
 import com.drmangotea.tfmg.recipes.WindingRecipe;
@@ -9,13 +17,11 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.item.SmartInventory;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -53,7 +59,7 @@ public class WindingMachineBlockEntity extends KineticBlockEntity implements IHa
     public int amountWinded = 0;
     public boolean update = false;
 
-    protected ScrollValueBehaviour turnPercentage;
+    protected SpoolScrollValueBehaviour turnsAmount;
 
     public WindingMachineBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
         super(typeIn, pos, state);
@@ -93,12 +99,10 @@ public class WindingMachineBlockEntity extends KineticBlockEntity implements IHa
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         super.addBehaviours(behaviours);
-        int max = 100;
-        turnPercentage = new ScrollValueBehaviour(TFMGLang.translateDirect("winding_machine.turn_percentage"),
+        turnsAmount = new SpoolScrollValueBehaviour(TFMGLang.translateDirect("winding_machine.turn_count"),
                 this, new WindingMachineValueBox());
-        turnPercentage.between(1, max);
-        turnPercentage.value = 20;
-        behaviours.add(turnPercentage);
+        turnsAmount.setValue(200);
+        behaviours.add(turnsAmount);
     }
 
     public void onContentsChanged() {
@@ -140,12 +144,10 @@ public class WindingMachineBlockEntity extends KineticBlockEntity implements IHa
     }
 
     public boolean isWindingIngredient(ItemStack stack) {
-        // This may work?
+        // should it just be the tag? #todo
         return stack.has(TFMGDataComponents.COIL_TURNS)
                 || stack.has(TFMGDataComponents.SPOOL_AMOUNT)
-                || stack.is(TFMGItems.ELECTROMAGNETIC_COIL)
-                || stack.is(TFMGBlocks.LARGE_COIL.asItem())
-                || stack.is(TFMGBlocks.RESISTOR.asItem());
+                || stack.is(TFMGTags.Items.WINDABLE.tag);
     }
 
     protected void depleteSpool() {
@@ -275,17 +277,14 @@ public class WindingMachineBlockEntity extends KineticBlockEntity implements IHa
 
         SpoolItem specialRecipeSpool = null;
         DataComponentType<Integer> specialRecipeComponent = null;
-        if (input.is(TFMGItems.ELECTROMAGNETIC_COIL.get()) || input.is(TFMGBlocks.LARGE_COIL.get().asItem())) {
-            specialRecipeSpool = TFMGItems.COPPER_SPOOL.get();
-            specialRecipeComponent = TFMGDataComponents.COIL_TURNS;
-        } else if (input.is(TFMGBlocks.RESISTOR.asItem())) {
-            specialRecipeSpool = TFMGItems.CONSTANTAN_SPOOL.get();
-            specialRecipeComponent = TFMGDataComponents.RESISTANCE;
-        }
+		if (input.is(TFMGTags.Items.WINDABLE.tag) && input.getItem() instanceof WindableItem i) {
+			specialRecipeSpool = i.getSpool();
+			specialRecipeComponent = i.getComponent();
+		}
         
         if (specialRecipeSpool != null && getSpool().is(specialRecipeSpool)) {
             int amount = input.getOrDefault(specialRecipeComponent, 0);
-            if (amount >= turnPercentage.getValue() * 10) {
+            if (amount >= turnsAmount.getValue()) {
                 finishRecipe(input);
             } else {
                 input.set(specialRecipeComponent, amount + 1);
@@ -413,8 +412,7 @@ public class WindingMachineBlockEntity extends KineticBlockEntity implements IHa
         }
     }
 
-    @MethodsReturnNonnullByDefault
-    @ParametersAreNonnullByDefault
+    @NothingNullByDefault
     private record SpoolSlotHandler(WindingMachineBlockEntity be) implements IItemHandlerModifiable {
 
         @Override

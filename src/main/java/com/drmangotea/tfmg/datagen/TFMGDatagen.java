@@ -1,9 +1,17 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.datagen;
 
 import com.drmangotea.tfmg.TFMG;
 import com.drmangotea.tfmg.TFMGRegistries;
 import com.drmangotea.tfmg.content.engines.types.EngineType;
-import com.drmangotea.tfmg.datagen.integration.TFMGReburnedProvider;
+import com.drmangotea.tfmg.content.engines.upgrades.base.EngineUpgrade;
+import com.drmangotea.tfmg.datagen.integration.*;
 import com.drmangotea.tfmg.datagen.recipes.TFMGRecipeProvider;
 import com.drmangotea.tfmg.datagen.recipes.values.TFMGStandardRecipeGen;
 import com.drmangotea.tfmg.datagen.recipes.values.create.TFMGMechanicalCraftingRecipeGen;
@@ -14,6 +22,7 @@ import com.drmangotea.tfmg.datagen.tags.TFMGRegistrateTags;
 import com.drmangotea.tfmg.ponder.TFMGPonderPlugin;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.simibubi.create.compat.Mods;
 import com.simibubi.create.foundation.utility.FilesHelper;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
@@ -22,6 +31,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.neoforged.fml.loading.LoadingModList;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import java.util.Map;
@@ -32,6 +42,7 @@ import static com.drmangotea.tfmg.TFMG.REGISTRATE;
 
 public class TFMGDatagen {
     public static final ProviderType<RegistrateTagsProvider.IntrinsicImpl<EngineType>> ENGINE_TAGS = ProviderType.registerIntrinsicTag("tags/engine_type", "engine_type", TFMGRegistries.ENGINE_TYPE, engineType -> engineType.builtInRegistryHolder().getKey());
+    public static final ProviderType<RegistrateTagsProvider.IntrinsicImpl<EngineUpgrade>> ENGINE_UPGRADE_TAGS = ProviderType.registerIntrinsicTag("tags/engine_upgrade", "engine_upgrade", TFMGRegistries.ENGINE_UPGRADE, engineUpgrade -> engineUpgrade.builtInRegistryHolder().getKey());
 
     //public static final ProviderType<RegistrateTagsProvider.Impl<EngineFuelType>> ENGINE_FUEL_TAGS = ProviderType.registerDynamicTag("tags/engine_fuel_type", "tfmg/fuel_type/engine", TFMGRegistries.ENGINE_FUEL_TYPE);
 
@@ -44,16 +55,17 @@ public class TFMGDatagen {
         DataGenerator generator = event.getGenerator();
         PackOutput output = generator.getPackOutput();
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+		ExistingFileHelper fileHelper = event.getExistingFileHelper();
 
         TFMGGeneratedEntriesProvider generatedEntriesProvider = new TFMGGeneratedEntriesProvider(output, lookupProvider);
         lookupProvider = generatedEntriesProvider.getRegistryProvider();
         generator.addProvider(event.includeServer(), generatedEntriesProvider);
 
-        generator.addProvider(event.includeServer(), new TFMGEngineFuelTags(output, lookupProvider, event.getExistingFileHelper()));
-        generator.addProvider(event.includeServer(), new TFMGFlamethrowerFuelTags(output, lookupProvider, event.getExistingFileHelper()));
+        generator.addProvider(event.includeServer(), new TFMGEngineFuelTags(output, lookupProvider, fileHelper));
+        generator.addProvider(event.includeServer(), new TFMGFlamethrowerFuelTags(output, lookupProvider, fileHelper));
 
-        generator.addProvider(event.includeServer(),new TFMGDataMapProvider(output, lookupProvider));
-        generator.addProvider(event.includeServer(),new TFMGStandardRecipeGen(output, lookupProvider));
+        generator.addProvider(event.includeServer(), new TFMGDataMapProvider(output, lookupProvider));
+        generator.addProvider(event.includeServer(), new TFMGStandardRecipeGen(output, lookupProvider));
         generator.addProvider(event.includeServer(), new TFMGMechanicalCraftingRecipeGen(output, lookupProvider));
         generator.addProvider(event.includeServer(), new TFMGSequencedAssemblyRecipeGen(output, lookupProvider));
 
@@ -61,6 +73,19 @@ public class TFMGDatagen {
         if (LoadingModList.get().getModFileById("createliquidfuel") != null) {
             generator.addProvider(event.includeServer(), new TFMGReburnedProvider(output));
         }
+        if (LoadingModList.get().getModFileById("rutile") != null) {
+            generator.addProvider(event.includeServer(), new TFMGRutileProvider.Item(output, lookupProvider));
+            generator.addProvider(event.includeServer(), new TFMGRutileProvider.Fluid(output, lookupProvider));
+        }
+        if (LoadingModList.get().getModFileById("createbigcannons") != null) {
+            generator.addProvider(event.includeServer(), new TFMGBigCannonsProvider.Melting(output, lookupProvider));
+        }
+		if (LoadingModList.get().getModFileById("sable") != null) {
+			generator.addProvider(event.includeServer(), new TFMGSableProvider(output, lookupProvider));
+		}
+		if (Mods.CURIOS.isLoaded()) {
+			generator.addProvider(event.includeServer(), new TFMGCuriosProvider(output, lookupProvider, fileHelper));
+		}
 
         if (event.includeServer()) {
             TFMGRecipeProvider.registerAllProcessing(generator, output, lookupProvider);

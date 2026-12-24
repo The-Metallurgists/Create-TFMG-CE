@@ -1,6 +1,13 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.integration.jei.render;
 
-import com.drmangotea.tfmg.content.electricity.utilities.polarizer.PolarizerBlock;
+import com.drmangotea.tfmg.content.electricity.content.devices.polarizer.PolarizerBlock;
 import com.drmangotea.tfmg.registry.TFMGBlocks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.compat.jei.category.animations.AnimatedKinetics;

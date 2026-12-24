@@ -1,0 +1,84 @@
+{
+  "values": [
+    "tfmg:white_caution_block",
+    "tfmg:orange_caution_block",
+    "tfmg:magenta_caution_block",
+    "tfmg:light_blue_caution_block",
+    "tfmg:yellow_caution_block",
+    "tfmg:lime_caution_block",
+    "tfmg:pink_caution_block",
+    "tfmg:gray_caution_block",
+    "tfmg:light_gray_caution_block",
+    "tfmg:cyan_caution_block",
+    "tfmg:purple_caution_block",
+    "tfmg:blue_caution_block",
+    "tfmg:brown_caution_block",
+    "tfmg:green_caution_block",
+    "tfmg:red_caution_block",
+    "tfmg:black_caution_block",
+    {
+      "id": "tfmg:maroon_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_caution_block",
+      "required": false
+    }
+  ]
+}

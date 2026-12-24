@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.config.common;
 
 
@@ -46,14 +53,6 @@ public class MachineConfig extends ConfigBase {
     public final ConfigGroup surfaceScanner = group(1, "surface_scanner", "Surface Scanner");
     public final ConfigInt surfaceScannerMinimumRPM = i(64, 1, "surfaceScannerMinimumRPM", Comments.surfaceScannerMinimumRPM);
 
-    public final ConfigGroup polarizer = group(1, "polarizer", "Polarizer");
-
-    /**
-     * @deprecated Polarizer charging rate is now defined by the recipe.
-     */
-    @Deprecated(forRemoval = true, since = "1.2.5")
-    public final ConfigInt polarizerItemChargingRate = i(1000, 1, "polarizerItemChargingRate", Comments.polarizerItemChargingRate);
-
     public final ConfigGroup cokeOven = group(1, "coke_oven", "Coke Oven");
     public final ConfigInt cokeOvenMaxSize = i(5, 1, "cokeOvenMaxSize", Comments.cokeOvenMaxSize);
 
@@ -85,11 +84,6 @@ public class MachineConfig extends ConfigBase {
         static String enginePower = "Modifier of engine stress capacity in %.";
         static String engineElectricPower = "Modifier of engine power generation in %.";
         static String FEtoWattTickConversionRate = "How much Forge Energy is in one watt-tick.";
-        /**
-         * @deprecated Polarizer charging rate is now defined by the recipe.
-         */
-        @Deprecated(forRemoval = true, since = "1.2.5")
-        static String polarizerItemChargingRate = "How much FE can polarizer charge per tick.";
         static String engineLoudness = "Changes the volume of engines.";
         static String forgeEnergyConversionVoltage = "What voltage is created when FE is converted.";
 

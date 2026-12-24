@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.recipes;
 
 import com.drmangotea.tfmg.base.lang.TFMGLang;
@@ -56,7 +63,7 @@ public class WindingRecipe extends StandardProcessingRecipe<RecipeWrapper> imple
 		if (matchingStacks.length == 0) {
 			return Component.literal("Invalid");
 		}
-		return TFMGLang.translateDirect("recipe.assembly.winding", Component.translatable(matchingStacks[0].getDescriptionId()).getString());
+		return TFMGLang.translateDirect("recipe.assembly.winding.count", Component.translatable(matchingStacks[0].getDescriptionId()).getString());
 	}
 
 	@Override

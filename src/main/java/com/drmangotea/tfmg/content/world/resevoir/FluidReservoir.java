@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.world.resevoir;
 
 import com.drmangotea.tfmg.config.TFMGConfigs;
@@ -89,7 +96,6 @@ public class FluidReservoir {
 
     public void removeEmptyDeposits(Level level) {
         if (!this.isEmpty()) return; //just in case
-		
 		this.deposits.forEach((pos) -> level.setBlockAndUpdate(pos, Blocks.BEDROCK.defaultBlockState()));
 	}
 }

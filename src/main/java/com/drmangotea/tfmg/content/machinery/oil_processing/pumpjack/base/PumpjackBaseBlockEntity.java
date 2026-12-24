@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.machinery.oil_processing.pumpjack.base;
 
 import com.drmangotea.tfmg.base.TFMGUtils;
@@ -50,7 +57,12 @@ public class PumpjackBaseBlockEntity extends SmartBlockEntity implements IHaveGo
         event.registerBlockEntity(
                 Capabilities.FluidHandler.BLOCK,
                 TFMGBlockEntities.PUMPJACK_BASE.get(),
-                (be, context) -> be.fluidCapability
+                (be, context) -> {
+                    if (context == be.getBlockState().getValue(PumpjackBaseBlock.FACING)) {
+                        return be.fluidCapability;
+                    }
+                    return null;
+                }
         );
     }
 
@@ -106,13 +118,17 @@ public class PumpjackBaseBlockEntity extends SmartBlockEntity implements IHaveGo
     }
 
     public void findDeposit() {
-        for (int i = 0; i < this.getBlockPos().getY() + 64; i++) {
-            BlockPos checkedPos = new BlockPos(this.getBlockPos().getX(), (this.getBlockPos().getY() - 1) - i, this.getBlockPos().getZ());
-            if (level.getBlockState(new BlockPos(checkedPos)).is(TFMGBlocks.OIL_DEPOSIT.get())) {
+        if (level == null) return;
+
+        for (int y = getBlockPos().getY() - 1; y >= level.getMinBuildHeight(); y--) {
+            BlockPos checkedPos = new BlockPos(getBlockPos().getX(), y, getBlockPos().getZ());
+            BlockState state = level.getBlockState(checkedPos);
+
+            if (state.is(TFMGBlocks.OIL_DEPOSIT.get())) {
                 deposit = checkedPos;
                 return;
             }
-            if (!(level.getBlockState(new BlockPos(checkedPos)).is(TFMGTags.Blocks.INDUSTRIAL_PIPE.tag))) {
+            if (!state.is(TFMGTags.Blocks.INDUSTRIAL_PIPE.tag)) {
                 deposit = null;
                 return;
             }
@@ -127,13 +143,9 @@ public class PumpjackBaseBlockEntity extends SmartBlockEntity implements IHaveGo
             return;
 
         // Old chunks wouldn't have a proper reservoir
-        if (!level.getChunkAt(deposit).hasData(TFMGDataAttachments.FLUID_RESERVOIR)) {
-            if (level.getBlockState(deposit).is(TFMGBlocks.OIL_DEPOSIT.get())) {
-                FluidReservoir.createReservoir(level.getChunkAt(deposit), deposit, level.getRandom());
-            }
+        FluidReservoir reservoir = level.getChunkAt(deposit).getExistingDataOrNull(TFMGDataAttachments.FLUID_RESERVOIR);
+        if (reservoir == null)
             return;
-        }
-        FluidReservoir reservoir = level.getChunkAt(deposit).getData(TFMGDataAttachments.FLUID_RESERVOIR);
 
         if (tank.getFluidAmount() + miningRate > tank.getCapacity())
             return;

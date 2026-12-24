@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "tfmg:block/navy_concrete_bottom"
+    },
+    "type=double": {
+      "model": "tfmg:block/navy_concrete"
+    },
+    "type=top": {
+      "model": "tfmg:block/navy_concrete_top"
+    }
+  }
+}

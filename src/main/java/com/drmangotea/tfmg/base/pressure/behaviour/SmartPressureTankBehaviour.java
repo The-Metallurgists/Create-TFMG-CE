@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.base.pressure.behaviour;
 
 import com.drmangotea.tfmg.base.capabilities.pressure.IPressureHandler;
@@ -18,8 +25,8 @@ import java.util.function.Consumer;
 
 public class SmartPressureTankBehaviour extends BlockEntityBehaviour {
     public static final BehaviourType<SmartPressureTankBehaviour> TYPE = new BehaviourType<>(),
-            INPUT = new BehaviourType<>("Input"),
-            OUTPUT = new BehaviourType<>("Output");
+            INPUT = new BehaviourType<>("PressureInput"),
+            OUTPUT = new BehaviourType<>("PressureOutput");
 
     private static final int SYNC_RATE = 8;
 

@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tfmg:tag_filled",
+      "tag": "c:dyes/aqua"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_aqua_concrete": {
+      "conditions": {
+        "items": [
+          {
+            "items": "tfmg:aqua_concrete"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "tfmg:stonecutting/aqua_concrete_stairs_from_aqua_concrete_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_aqua_concrete"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "tfmg:stonecutting/aqua_concrete_stairs_from_aqua_concrete_stonecutting"
+    ]
+  }
+}

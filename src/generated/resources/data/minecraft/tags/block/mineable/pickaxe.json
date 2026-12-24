@@ -1,5 +1,19 @@
 {
   "values": [
+    "tfmg:large_transformer",
+    "tfmg:voltmeter",
+    "tfmg:accumulator_control_unit",
+    "tfmg:accumulator_rack",
+    "tfmg:voltage_observer",
+    "tfmg:ammeter",
+    "tfmg:electric_pump",
+    "tfmg:polarizer",
+    "tfmg:light_bulb",
+    "tfmg:circular_light",
+    "tfmg:modern_light",
+    "tfmg:aluminum_lamp",
+    "tfmg:copycat_cable_block",
+    "tfmg:concrete_encased_universal_cable",
     "tfmg:turbine_engine",
     "tfmg:regular_engine",
     "tfmg:radial_engine",
@@ -61,11 +75,9 @@
     "tfmg:blast_stove",
     "tfmg:casting_basin",
     "tfmg:napalm_bomb",
-    "tfmg:generator",
-    "tfmg:cable_connector",
-    "tfmg:glass_cable_insulator",
-    "tfmg:resistor",
-    "tfmg:copycat_cable_block",
+    "tfmg:steel_casing",
+    "tfmg:heavy_machinery_casing",
+    "tfmg:industrial_aluminum_casing",
     "tfmg:copycat_cable_base",
     "tfmg:brass_cable_hub",
     "tfmg:copper_cable_hub",
@@ -73,37 +85,18 @@
     "tfmg:aluminum_cable_hub",
     "tfmg:steel_casing_cable_hub",
     "tfmg:heavy_cable_hub",
-    "tfmg:cable_tube",
-    "tfmg:concrete_encased_cable_tube",
-    "tfmg:electric_post",
-    "tfmg:concrete_encased_electric_post",
     "tfmg:diagonal_cable_block",
+    "tfmg:concrete_encased_diagonal_cable_block",
     "tfmg:electric_motor",
     "tfmg:heavy_electric_motor",
     "tfmg:creative_generator",
-    "tfmg:accumulator",
-    "tfmg:light_bulb",
-    "tfmg:circular_light",
-    "tfmg:modern_light",
-    "tfmg:aluminum_lamp",
     "tfmg:neon_tube",
-    "tfmg:electric_diode",
-    "tfmg:encased_diode",
-    "tfmg:potentiometer",
     "tfmg:electrical_switch",
     "tfmg:large_switch",
-    "tfmg:encased_potentiometer",
-    "tfmg:electric_pump",
-    "tfmg:voltage_observer",
-    "tfmg:voltmeter",
-    "tfmg:electric_measurement_block",
-    "tfmg:polarizer",
     "tfmg:rotor",
     "tfmg:stator",
-    "tfmg:traffic_light",
     "tfmg:segmented_display",
     "tfmg:transformer",
-    "tfmg:large_transformer",
     "tfmg:large_coil",
     "tfmg:brick_smokestack",
     "tfmg:metal_smokestack",
@@ -115,9 +108,6 @@
     "tfmg:large_steel_cogwheel",
     "tfmg:aluminum_cogwheel",
     "tfmg:large_aluminum_cogwheel",
-    "tfmg:steel_casing",
-    "tfmg:heavy_machinery_casing",
-    "tfmg:industrial_aluminum_casing",
     "tfmg:steel_block",
     "tfmg:cast_iron_block",
     "tfmg:aluminum_block",
@@ -175,20 +165,85 @@
     "tfmg:brass_truss",
     "tfmg:brass_frame",
     "tfmg:white_caution_block",
-    "tfmg:blue_caution_block",
+    "tfmg:orange_caution_block",
+    "tfmg:magenta_caution_block",
     "tfmg:light_blue_caution_block",
-    "tfmg:red_caution_block",
-    "tfmg:green_caution_block",
+    "tfmg:yellow_caution_block",
     "tfmg:lime_caution_block",
     "tfmg:pink_caution_block",
-    "tfmg:magenta_caution_block",
-    "tfmg:yellow_caution_block",
     "tfmg:gray_caution_block",
     "tfmg:light_gray_caution_block",
-    "tfmg:brown_caution_block",
     "tfmg:cyan_caution_block",
     "tfmg:purple_caution_block",
-    "tfmg:orange_caution_block",
+    "tfmg:blue_caution_block",
+    "tfmg:brown_caution_block",
+    "tfmg:green_caution_block",
+    "tfmg:red_caution_block",
+    "tfmg:black_caution_block",
+    {
+      "id": "tfmg:maroon_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_caution_block",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_caution_block",
+      "required": false
+    },
     "tfmg:rebar_block",
     "tfmg:rebar_floor",
     "tfmg:rebar_wall",
@@ -207,22 +262,22 @@
     "tfmg:white_concrete_wall",
     "tfmg:white_concrete_stairs",
     "tfmg:white_concrete_slab",
-    "tfmg:blue_concrete",
-    "tfmg:blue_concrete_wall",
-    "tfmg:blue_concrete_stairs",
-    "tfmg:blue_concrete_slab",
+    "tfmg:orange_concrete",
+    "tfmg:orange_concrete_wall",
+    "tfmg:orange_concrete_stairs",
+    "tfmg:orange_concrete_slab",
+    "tfmg:magenta_concrete",
+    "tfmg:magenta_concrete_wall",
+    "tfmg:magenta_concrete_stairs",
+    "tfmg:magenta_concrete_slab",
     "tfmg:light_blue_concrete",
     "tfmg:light_blue_concrete_wall",
     "tfmg:light_blue_concrete_stairs",
     "tfmg:light_blue_concrete_slab",
-    "tfmg:red_concrete",
-    "tfmg:red_concrete_wall",
-    "tfmg:red_concrete_stairs",
-    "tfmg:red_concrete_slab",
-    "tfmg:green_concrete",
-    "tfmg:green_concrete_wall",
-    "tfmg:green_concrete_stairs",
-    "tfmg:green_concrete_slab",
+    "tfmg:yellow_concrete",
+    "tfmg:yellow_concrete_wall",
+    "tfmg:yellow_concrete_stairs",
+    "tfmg:yellow_concrete_slab",
     "tfmg:lime_concrete",
     "tfmg:lime_concrete_wall",
     "tfmg:lime_concrete_stairs",
@@ -231,14 +286,6 @@
     "tfmg:pink_concrete_wall",
     "tfmg:pink_concrete_stairs",
     "tfmg:pink_concrete_slab",
-    "tfmg:magenta_concrete",
-    "tfmg:magenta_concrete_wall",
-    "tfmg:magenta_concrete_stairs",
-    "tfmg:magenta_concrete_slab",
-    "tfmg:yellow_concrete",
-    "tfmg:yellow_concrete_wall",
-    "tfmg:yellow_concrete_stairs",
-    "tfmg:yellow_concrete_slab",
     "tfmg:gray_concrete",
     "tfmg:gray_concrete_wall",
     "tfmg:gray_concrete_stairs",
@@ -247,10 +294,6 @@
     "tfmg:light_gray_concrete_wall",
     "tfmg:light_gray_concrete_stairs",
     "tfmg:light_gray_concrete_slab",
-    "tfmg:brown_concrete",
-    "tfmg:brown_concrete_wall",
-    "tfmg:brown_concrete_stairs",
-    "tfmg:brown_concrete_slab",
     "tfmg:cyan_concrete",
     "tfmg:cyan_concrete_wall",
     "tfmg:cyan_concrete_stairs",
@@ -259,34 +302,302 @@
     "tfmg:purple_concrete_wall",
     "tfmg:purple_concrete_stairs",
     "tfmg:purple_concrete_slab",
-    "tfmg:orange_concrete",
-    "tfmg:orange_concrete_wall",
-    "tfmg:orange_concrete_stairs",
-    "tfmg:orange_concrete_slab",
+    "tfmg:blue_concrete",
+    "tfmg:blue_concrete_wall",
+    "tfmg:blue_concrete_stairs",
+    "tfmg:blue_concrete_slab",
+    "tfmg:brown_concrete",
+    "tfmg:brown_concrete_wall",
+    "tfmg:brown_concrete_stairs",
+    "tfmg:brown_concrete_slab",
+    "tfmg:green_concrete",
+    "tfmg:green_concrete_wall",
+    "tfmg:green_concrete_stairs",
+    "tfmg:green_concrete_slab",
+    "tfmg:red_concrete",
+    "tfmg:red_concrete_wall",
+    "tfmg:red_concrete_stairs",
+    "tfmg:red_concrete_slab",
     "tfmg:black_concrete",
     "tfmg:black_concrete_wall",
     "tfmg:black_concrete_stairs",
     "tfmg:black_concrete_slab",
+    {
+      "id": "tfmg:maroon_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:maroon_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:maroon_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:maroon_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_concrete_slab",
+      "required": false
+    },
     "tfmg:white_rebar_concrete",
     "tfmg:white_rebar_concrete_wall",
     "tfmg:white_rebar_concrete_stairs",
     "tfmg:white_rebar_concrete_slab",
-    "tfmg:blue_rebar_concrete",
-    "tfmg:blue_rebar_concrete_wall",
-    "tfmg:blue_rebar_concrete_stairs",
-    "tfmg:blue_rebar_concrete_slab",
+    "tfmg:orange_rebar_concrete",
+    "tfmg:orange_rebar_concrete_wall",
+    "tfmg:orange_rebar_concrete_stairs",
+    "tfmg:orange_rebar_concrete_slab",
+    "tfmg:magenta_rebar_concrete",
+    "tfmg:magenta_rebar_concrete_wall",
+    "tfmg:magenta_rebar_concrete_stairs",
+    "tfmg:magenta_rebar_concrete_slab",
     "tfmg:light_blue_rebar_concrete",
     "tfmg:light_blue_rebar_concrete_wall",
     "tfmg:light_blue_rebar_concrete_stairs",
     "tfmg:light_blue_rebar_concrete_slab",
-    "tfmg:red_rebar_concrete",
-    "tfmg:red_rebar_concrete_wall",
-    "tfmg:red_rebar_concrete_stairs",
-    "tfmg:red_rebar_concrete_slab",
-    "tfmg:green_rebar_concrete",
-    "tfmg:green_rebar_concrete_wall",
-    "tfmg:green_rebar_concrete_stairs",
-    "tfmg:green_rebar_concrete_slab",
+    "tfmg:yellow_rebar_concrete",
+    "tfmg:yellow_rebar_concrete_wall",
+    "tfmg:yellow_rebar_concrete_stairs",
+    "tfmg:yellow_rebar_concrete_slab",
     "tfmg:lime_rebar_concrete",
     "tfmg:lime_rebar_concrete_wall",
     "tfmg:lime_rebar_concrete_stairs",
@@ -295,14 +606,6 @@
     "tfmg:pink_rebar_concrete_wall",
     "tfmg:pink_rebar_concrete_stairs",
     "tfmg:pink_rebar_concrete_slab",
-    "tfmg:magenta_rebar_concrete",
-    "tfmg:magenta_rebar_concrete_wall",
-    "tfmg:magenta_rebar_concrete_stairs",
-    "tfmg:magenta_rebar_concrete_slab",
-    "tfmg:yellow_rebar_concrete",
-    "tfmg:yellow_rebar_concrete_wall",
-    "tfmg:yellow_rebar_concrete_stairs",
-    "tfmg:yellow_rebar_concrete_slab",
     "tfmg:gray_rebar_concrete",
     "tfmg:gray_rebar_concrete_wall",
     "tfmg:gray_rebar_concrete_stairs",
@@ -311,10 +614,6 @@
     "tfmg:light_gray_rebar_concrete_wall",
     "tfmg:light_gray_rebar_concrete_stairs",
     "tfmg:light_gray_rebar_concrete_slab",
-    "tfmg:brown_rebar_concrete",
-    "tfmg:brown_rebar_concrete_wall",
-    "tfmg:brown_rebar_concrete_stairs",
-    "tfmg:brown_rebar_concrete_slab",
     "tfmg:cyan_rebar_concrete",
     "tfmg:cyan_rebar_concrete_wall",
     "tfmg:cyan_rebar_concrete_stairs",
@@ -323,14 +622,282 @@
     "tfmg:purple_rebar_concrete_wall",
     "tfmg:purple_rebar_concrete_stairs",
     "tfmg:purple_rebar_concrete_slab",
-    "tfmg:orange_rebar_concrete",
-    "tfmg:orange_rebar_concrete_wall",
-    "tfmg:orange_rebar_concrete_stairs",
-    "tfmg:orange_rebar_concrete_slab",
+    "tfmg:blue_rebar_concrete",
+    "tfmg:blue_rebar_concrete_wall",
+    "tfmg:blue_rebar_concrete_stairs",
+    "tfmg:blue_rebar_concrete_slab",
+    "tfmg:brown_rebar_concrete",
+    "tfmg:brown_rebar_concrete_wall",
+    "tfmg:brown_rebar_concrete_stairs",
+    "tfmg:brown_rebar_concrete_slab",
+    "tfmg:green_rebar_concrete",
+    "tfmg:green_rebar_concrete_wall",
+    "tfmg:green_rebar_concrete_stairs",
+    "tfmg:green_rebar_concrete_slab",
+    "tfmg:red_rebar_concrete",
+    "tfmg:red_rebar_concrete_wall",
+    "tfmg:red_rebar_concrete_stairs",
+    "tfmg:red_rebar_concrete_slab",
     "tfmg:black_rebar_concrete",
     "tfmg:black_rebar_concrete_wall",
     "tfmg:black_rebar_concrete_stairs",
     "tfmg:black_rebar_concrete_slab",
+    {
+      "id": "tfmg:maroon_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:maroon_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:maroon_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:maroon_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:rose_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:coral_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:indigo_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:navy_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:slate_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:olive_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:amber_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:beige_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:teal_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:mint_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:aqua_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:verdant_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:forest_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:ginger_rebar_concrete_slab",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_rebar_concrete",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_rebar_concrete_wall",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_rebar_concrete_stairs",
+      "required": false
+    },
+    {
+      "id": "tfmg:tan_rebar_concrete_slab",
+      "required": false
+    },
     "tfmg:asphalt",
     "tfmg:asphalt_wall",
     "tfmg:asphalt_slab",

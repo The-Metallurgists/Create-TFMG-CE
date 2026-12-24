@@ -1,7 +1,15 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.registry;
 
 import com.drmangotea.tfmg.TFMG;
 import com.drmangotea.tfmg.base.data_storage.CylinderFuels;
+import com.drmangotea.tfmg.content.engines.upgrades.base.EngineUpgrade;
 import com.drmangotea.tfmg.content.items.weapons.fire_extinguisher.FireExtinguisherFuel;
 import com.drmangotea.tfmg.content.items.weapons.flamethrover.FlamethrowerFuel;
 import com.drmangotea.tfmg.content.machinery.vat.electrode_holder.electrode.Electrode;
@@ -35,11 +43,14 @@ public class TFMGDataComponents {
 	public static final DataComponentType<Integer> RESISTANCE = register("resistance", Codec.INT, ByteBufCodecs.VAR_INT);
 	public static final DataComponentType<Integer> AMOUNT = register("amount", Codec.INT, ByteBufCodecs.VAR_INT);
 	public static final DataComponentType<BlockPos> POSITION = register("position", BlockPos.CODEC, BlockPos.STREAM_CODEC);
+	
+	public static final DataComponentType<Integer> CONNECTOR_ID = register("connector_id", Codec.INT, ByteBufCodecs.VAR_INT);
 
 	public static final DataComponentType<CylinderFuels> ENGINE_CYLINDER = register("engine_cylinder", CylinderFuels.CODEC, CylinderFuels.STREAM_CODEC);
 
 	public static final DataComponentType<MixerMode.Stored> MIXER_MODE = register("mixer_mode", MixerMode.Stored.CODEC, MixerMode.Stored.STREAM_CODEC);
 	public static final DataComponentType<Electrode.Stored> ELECTRODE = register("electrode", Electrode.Stored.CODEC, Electrode.Stored.STREAM_CODEC);
+	public static final DataComponentType<EngineUpgrade.Stored> ENGINE_UPGRADE = register("engine_upgrade", EngineUpgrade.Stored.CODEC, EngineUpgrade.Stored.STREAM_CODEC);
 
 	/**
 	 * @deprecated Use {@link com.drmangotea.tfmg.registry.TFMGDataComponents#FLAMETHROWER}.
@@ -51,12 +62,6 @@ public class TFMGDataComponents {
 	 */
 	@Deprecated(since = "1.2.4", forRemoval = true)
 	public static final DataComponentType<CompoundTag> FUELS = register("fuels", CompoundTag.CODEC, ByteBufCodecs.COMPOUND_TAG);
-	/**
-	 * This exists purely so Chemica can function as it applies this component to its engine cylinders when it builds the creative tab.
-	 * @deprecated Use {@link com.drmangotea.tfmg.registry.TFMGDataComponents#ENGINE_CYLINDER}.
-	 */
-	@Deprecated(since = "1.2.4", forRemoval = true)
-	public static final DataComponentType<CompoundTag> FUEL_TAGS = register("fuel_tags", CompoundTag.CODEC, ByteBufCodecs.COMPOUND_TAG);
 
 	private static <T> DataComponentType<T> register(String name, Codec<T> persistent, StreamCodec<? super RegistryFriendlyByteBuf, T> network) {
 		DataComponentType<T> type = new DataComponentType.Builder<T>().persistent(persistent).networkSynchronized(network).build();

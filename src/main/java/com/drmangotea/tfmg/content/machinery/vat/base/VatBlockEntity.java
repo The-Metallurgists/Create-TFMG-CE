@@ -1,10 +1,16 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.machinery.vat.base;
 
 import com.drmangotea.tfmg.base.TFMGBlockConnectivityHandler;
 import com.drmangotea.tfmg.base.TFMGUtils;
 import com.drmangotea.tfmg.base.capabilities.TFMGCapabilities;
 import com.drmangotea.tfmg.base.capabilities.pressure.IPressureHandler;
-import com.drmangotea.tfmg.base.lang.TFMGLang;
 import com.drmangotea.tfmg.base.lang.TFMGTexts;
 import com.drmangotea.tfmg.base.pressure.Pressure;
 import com.drmangotea.tfmg.base.pressure.behaviour.SmartPressureTankBehaviour;
@@ -25,6 +31,8 @@ import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.fluid.CombinedTankWrapper;
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
@@ -38,6 +46,7 @@ import joptsimple.internal.Strings;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.data.Couple;
 import net.createmod.catnip.lang.LangBuilder;
+import net.createmod.catnip.math.VecHelper;
 import net.createmod.catnip.platform.CatnipServices;
 import net.createmod.ponder.api.level.PonderLevel;
 import net.minecraft.ChatFormatting;
@@ -59,6 +68,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -93,9 +103,10 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
     protected IFluidHandler fluidCapability;
     protected IItemHandlerModifiable itemCapability;
     protected IPressureHandler pressureCapability;
+    // comment here
+    protected FilteringBehaviour filteringBehaviour;
     //rendering
     protected boolean forceFluidLevelUpdate;
-    public LerpedFloat[] fluidLevel = new LerpedFloat[8];
     public LerpedFloat visualSpeed = LerpedFloat.linear();
     public float spinningAngle;
     protected int luminosity;
@@ -128,9 +139,6 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
     public VatBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
         setLazyTickRate(10);
-        for (int i = 0; i < 8; i++) {
-            fluidLevel[i] = LerpedFloat.linear();
-        }
         window = false;
         inputInventory = new VatInventory(4, this);
         outputInventory = new VatInventory(4, this);
@@ -177,9 +185,11 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
         pressureTank = new SmartPressureTankBehaviour(SmartPressureTankBehaviour.INPUT, this, 1, MAX_PRESSURE)
                 .whenPressureUpdates(this::onInventoryChanged)
                 .forbidExtraction();
+        filteringBehaviour = new FilteringBehaviour(this, new VatValueBox()).forRecipes();
         behaviours.add(inputTank);
         behaviours.add(outputTank);
         behaviours.add(pressureTank);
+        behaviours.add(filteringBehaviour);
 
         pressureCapability = pressureTank.getCapability();
         fluidCapability = new CombinedTankWrapper(inputTank.getCapability(), outputTank.getCapability());
@@ -196,10 +206,6 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
         TFMGBlockConnectivityHandler.formMulti(this);
     }
 
-    public int getProgressPercentage() {
-        return recipeDuration <= 0 ? -1 : Math.min(100, (int) (100f * timer / recipeDuration));
-    }
-
     public int getRecipeDuration() {
         return recipeDuration;
     }
@@ -211,13 +217,6 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
 
     public MutableComponent getPressureComponent(boolean forGoggles) {
         return componentHelper("pressure", pressure.getValue(), forGoggles);
-    }
-
-    public MutableComponent getProgressComponent() {
-        int progress = getProgressPercentage();
-        if (progress == -1)
-            return null;
-        return TFMGLang.translateDirect("goggles.progress", Component.literal(getProgressPercentage() + "%").withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.GRAY);
     }
 
     private MutableComponent componentHelper(String label, int level, boolean forGoggles, ChatFormatting... styles) {
@@ -281,22 +280,14 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
         revalidateMachines();
         updateTemperature();
         if (level != null && level.isClientSide && !(level instanceof PonderLevel)) {
-            int tankNumber = 0;
-            for (int i = 0; i < 8; i++) {
-                IFluidHandler fluidHandler = fluidCapability;
-                if (fluidHandler != null) {
-                    fluidLevel[i].chase((double) (fluidHandler.getFluidInTank(tankNumber).getAmount()) / inputTank.getPrimaryHandler().getCapacity(), .5f, LerpedFloat.Chaser.EXP);
-                    getFillState();
-                    tankNumber++;
-                }
-            }
+            updateFluidLevel();
 
             float targetSpeed = 0;
             for (BlockPos pos : machineMap.keySet()) {
                 if (!operationalMachinesMap.getOrDefault(pos, true))
                     continue;
                 if (level.getBlockEntity(pos) instanceof IndustrialMixerBlockEntity mixer) {
-                    if (mixer.getOperationId().is(TFMGVatOperations.MIXING.get()) || mixer.getOperationId().is(TFMGVatOperations.CENTRIFUGE.get())) {
+                    if (mixer.getOperationId().is(TFMGVatOperations.MIXER.get()) || mixer.getOperationId().is(TFMGVatOperations.CENTRIFUGE.get())) {
                         targetSpeed += Math.abs(mixer.getSpeed());
                     }
                 }
@@ -304,6 +295,14 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
             // Cap speed at 64 rpm so people can actually see items
             visualSpeed.chase(Math.min(targetSpeed, 64f) * .09f, .2f, LerpedFloat.Chaser.EXP);
         }
+    }
+
+    public void updateFluidLevel () {
+        for (SmartFluidTankBehaviour tank : tanks) { tank.forEach(s -> {
+            SmartFluidTank ft = ((TankSegmentAccessor) s).tfmg$tank();
+            double percentage = (double) ft.getFluidAmount() / ft.getCapacity();
+            s.getFluidLevel().chase(percentage, .5f, LerpedFloat.Chaser.EXP);
+        }); }
     }
 
     public void updateTemperature() {
@@ -391,12 +390,14 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
      * finds a recipe with matching inputs and machines connected
      */
     public VatMachineRecipe getMatchingRecipe() {
-        List<RecipeHolder<? extends Recipe<?>>> list = RecipeFinder.get(getRecipeCacheKey(), level, RecipeConditions.isOfType(TFMGRecipeTypes.VAT_MACHINE_RECIPE.getType()));
+        List<RecipeHolder<? extends Recipe<?>>> list = RecipeFinder.get(getRecipeCacheKey(), level, RecipeConditions.isOfType(TFMGRecipeTypes.VAT.getType()));
 
         for (RecipeHolder<? extends Recipe<?>> recipe1 : list) {
             VatMachineRecipe testedRecipe = (VatMachineRecipe) recipe1.value();
-            if (getTotalTankSize() < testedRecipe.minSize)
+            if (getTotalTankSize() < testedRecipe.minSize || !matchesFilter(testedRecipe)) {
                 continue;
+            }
+
             boolean doesntMatch = false;
 
             List<VatOperation> activeMachines = new ArrayList<>(machineMap.values());
@@ -472,6 +473,19 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
         return null;
     }
 
+    private boolean matchesFilter(VatMachineRecipe recipe) {
+        if (filteringBehaviour == null || filteringBehaviour.getFilter().isEmpty())
+            return true;
+
+        for (ProcessingOutput output : recipe.getRollableResults()) {
+            if (filteringBehaviour.test(output.getStack())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -525,9 +539,7 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
         }
         if (updateConnectivity)
             updateConnectivity();
-        for (int i = 0; i < 8; i++) {
-            fluidLevel[i].tickChaser();
-        }
+        if (forceFluidLevelUpdate) updateFluidLevel();
         visualSpeed.tickChaser();
 
     }
@@ -850,12 +862,8 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
                 }
             }
         }
-
-        if (!level.isClientSide) {
-            setChanged();
-            sendData();
-        }
-
+        setChanged();
+        sendData();
     }
 
     protected void setLuminosity(int luminosity) {
@@ -1219,10 +1227,7 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
 
         TFMGTexts.header("vat").style(ChatFormatting.GRAY).forGoggles(tooltip);
 
-        MutableComponent progressComp = getProgressComponent();
-        if (progressComp != null) {
-            CreateLang.builder().add(getProgressComponent()).forGoggles(tooltip, 1);
-        }
+        TFMGTexts.progress(timer, recipeDuration).forGoggles(tooltip, 1);
 
         CreateLang.builder().add(getPressureComponent(true)).forGoggles(tooltip, 1);
         CreateLang.builder().add(getHeatComponent(true)).forGoggles(tooltip, 1);
@@ -1239,7 +1244,7 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
         addMachineTooltip(countedMachines, tooltip);
 
         TFMGUtils.createFluidTooltip(tooltip, fluidCapability);
-		TFMGUtils.createItemTooltip(tooltip, itemCapability);
+        TFMGUtils.createItemTooltip(tooltip, itemCapability);
         return true;
     }
 
@@ -1280,8 +1285,6 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
             });
             inputInventory.deserializeNBT(registries, compound.getCompound("InputItems"));
             outputInventory.deserializeNBT(registries, compound.getCompound("OutputItems"));
-            inputTank.read(compound.getCompound("InputTanks"), registries, clientPacket);
-            outputTank.read(compound.getCompound("OutputTanks"), registries, clientPacket);
             timer = compound.getInt("Timer");
             heatLevel = compound.getInt("HeatLevel");
             recipeDuration = compound.getInt("RecipeDuration");
@@ -1310,13 +1313,15 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
     }
 
     public float getFillState() {
-        IFluidHandler fluidHandler = fluidCapability;
-        for (int i = 0; i < fluidHandler.getTanks(); i++)
-            if (!fluidHandler.getFluidInTank(i).isEmpty())
-                return (float) fluidHandler.getFluidInTank(i).getAmount() / fluidHandler.getTankCapacity(0);
-
-        return 0;
-
+        int tVol = 0, tCap = 0;
+        for (SmartFluidTankBehaviour behaviour : tanks) {
+            for (SmartFluidTankBehaviour.TankSegment segment : behaviour.getTanks()) {
+                SmartFluidTank tank = ((TankSegmentAccessor) segment).tfmg$tank();
+                tVol += tank.getFluidAmount();
+                tCap += tank.getCapacity();
+            }
+        }
+        return (float) tVol / tCap;
     }
 
     @Override
@@ -1336,13 +1341,6 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
             compound.putInt("HeatLevel", heatLevel);
             compound.putInt("RecipeDuration", recipe != null ? recipe.getProcessingDuration() : 0);
             pressure.save(compound);
-            CompoundTag inputTankData = new CompoundTag();
-            inputTank.write(inputTankData, registries, clientPacket);
-            compound.put("InputTanks", inputTankData);
-
-            CompoundTag outputTankData = new CompoundTag();
-            outputTank.write(outputTankData, registries, clientPacket);
-            compound.put("OutputTanks", outputTankData);
         } else {
             compound.put("Controller", NbtUtils.writeBlockPos(controller));
         }
@@ -1357,6 +1355,7 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
     @Override
     public void invalidate() {
         super.invalidate();
+        invalidateCapabilities();
     }
 
 
@@ -1475,5 +1474,26 @@ public class VatBlockEntity extends SmartBlockEntity implements IHaveGoggleInfor
     public void clearContent() {
         inputInventory.clearContent();
         outputInventory.clearContent();
+        pressure.setPressure(0);
+
+        filteringBehaviour.setFilter(ItemStack.EMPTY);
+    }
+
+    class VatValueBox extends ValueBoxTransform.Sided {
+        @Override
+        protected Vec3 getSouthLocation() {
+			Direction facing = getSide();
+			return VecHelper.voxelSpace(8, 12, 16.05)
+				.add(
+					0.5 * (facing.get2DDataValue() > 1 ? 1 - width : width - 1),
+					0,
+					facing.getAxisDirection() == Direction.AxisDirection.POSITIVE? width - 1 : 0
+				);
+        }
+
+        @Override
+        protected boolean isSideActive(BlockState state, Direction direction) {
+            return isController() && direction.getAxis().isHorizontal();
+        }
     }
 }

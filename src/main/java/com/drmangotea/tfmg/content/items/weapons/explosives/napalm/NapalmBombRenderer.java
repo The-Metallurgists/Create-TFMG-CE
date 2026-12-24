@@ -1,5 +1,13 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.items.weapons.explosives.napalm;
 
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import com.drmangotea.tfmg.registry.TFMGBlocks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -8,14 +16,14 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.TntMinecartRenderer;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-
 @OnlyIn(Dist.CLIENT)
+@NothingNullByDefault
 public class NapalmBombRenderer extends EntityRenderer<NapalmBombEntity> {
     private final BlockRenderDispatcher blockRenderer;
         public NapalmBombRenderer(EntityRendererProvider.Context p_174426_) {
@@ -46,6 +54,6 @@ public class NapalmBombRenderer extends EntityRenderer<NapalmBombEntity> {
         }
 
         public ResourceLocation getTextureLocation(NapalmBombEntity p_116175_) {
-            return TextureAtlas.LOCATION_BLOCKS;
+            return InventoryMenu.BLOCK_ATLAS;
         }
     }

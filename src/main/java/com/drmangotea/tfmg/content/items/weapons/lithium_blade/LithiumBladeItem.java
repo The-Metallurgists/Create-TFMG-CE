@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.items.weapons.lithium_blade;
 
 import com.drmangotea.tfmg.base.TFMGTiers;
@@ -65,7 +72,7 @@ public class LithiumBladeItem extends SwordItem {
                 LithiumSpark spark = TFMGEntityTypes.LITHIUM_SPARK.create(pLevel);
                 if (spark == null) continue;
                 spark.setPos(player.getX(), player.getY() + 1.3, player.getZ());
-                spark.burst(player.getLookAngle().x, player.getLookAngle().y, player.getLookAngle().z, 1, 30);
+                spark.burst(player.getLookAngle(), 1, 30);
                 pLevel.addFreshEntity(spark);
             }
             player.getCooldowns().addCooldown(TFMGItems.LITHIUM_BLADE.get(), 60);

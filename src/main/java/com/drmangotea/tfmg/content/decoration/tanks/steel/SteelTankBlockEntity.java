@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.decoration.tanks.steel;
 
 import com.drmangotea.tfmg.content.decoration.tanks.TFMGFluidTankBlockEntity;
@@ -204,7 +211,8 @@ public class SteelTankBlockEntity extends TFMGFluidTankBlockEntity implements IH
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         SteelTankBlockEntity controllerBE = getControllerBE();
-        if (level == null || isDistillationTower || controllerBE == null || controllerBE.isDistillationTower)
+		if (controllerBE == null) controllerBE = this;
+        if (level == null || controllerBE.isDistillationTower)
             return false;
 
         return containedFluidTooltip(tooltip, isPlayerSneaking,

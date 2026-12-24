@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.machinery.oil_processing.surface_scanner;
 
 import com.drmangotea.tfmg.base.TFMGShapes;
@@ -6,19 +13,13 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.SignalGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
@@ -47,7 +48,6 @@ public class SurfaceScannerBlock extends Block implements IBE<SurfaceScannerBloc
         return InteractionResult.PASS;
     }
 
-    //TODO: Make the redstone work
 	@Override
     public boolean isSignalSource(BlockState state) {
         return true;
@@ -55,11 +55,15 @@ public class SurfaceScannerBlock extends Block implements IBE<SurfaceScannerBloc
 
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
-        final SurfaceScannerBlockEntity be = this.getBlockEntity(level, pos);
-        if (be == null || side.getAxis().isVertical())
-            return 0;
+		if (!(level.getBlockEntity(pos) instanceof SurfaceScannerBlockEntity be))
+			return 0;
         return be.getDirectionalSignal(side);
     }
+	
+	@Override
+	public int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+		return this.getSignal(state, level, pos, direction);
+	}
 	
 	@Override
 	public boolean shouldCheckWeakPower(final BlockState state, final SignalGetter level, final BlockPos pos, final Direction side) {

@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tfmg:tag_filled",
+      "tag": "c:dyes/coral"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_coral_concrete": {
+      "conditions": {
+        "items": [
+          {
+            "items": "tfmg:coral_concrete"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "tfmg:stonecutting/coral_concrete_stairs_from_coral_concrete_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_coral_concrete"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "tfmg:stonecutting/coral_concrete_stairs_from_coral_concrete_stonecutting"
+    ]
+  }
+}

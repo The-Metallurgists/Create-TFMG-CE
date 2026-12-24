@@ -1,8 +1,13 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.config;
 
-import com.drmangotea.tfmg.config.server.TFMGResistivity;
 import com.drmangotea.tfmg.config.server.TFMGStress;
-import com.drmangotea.tfmg.content.electricity.connection.cable_type.ResistivityValues;
 import com.simibubi.create.api.stress.BlockStressValues;
 
 import net.createmod.catnip.config.ConfigBase;
@@ -64,8 +69,6 @@ public class TFMGConfigs {
 		TFMGStress stress = TFMGConfigs.server().stressValues;
 		BlockStressValues.IMPACTS.registerProvider(stress::getImpact);
 		BlockStressValues.CAPACITIES.registerProvider(stress::getCapacity);
-		TFMGResistivity resistivity = server().resistivityValues;
-		ResistivityValues.RESISTIVITIES.registerProvider(resistivity::getResistivity);
 	}
 
 	@SubscribeEvent

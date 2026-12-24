@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "tfmg:block/tan_rebar_concrete"
+    }
+  }
+}

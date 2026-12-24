@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "tfmg:block/concrete/amber",
+    "side": "tfmg:block/concrete/amber",
+    "top": "tfmg:block/concrete/amber"
+  }
+}

@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.ponder;
 
 import com.drmangotea.tfmg.TFMG;
@@ -105,23 +112,18 @@ public class TFMGPonderTags {
         HELPER.addToTag(ELECTRIC_MACHINERY)
                 .add(TFMGBlocks.ROTOR)
                 .add(TFMGBlocks.STATOR)
-                .add(TFMGBlocks.GENERATOR)
+                .add(TFMGBlocks.THREE_PHASE_GENERATOR)
                 .add(TFMGBlocks.ELECTRIC_MOTOR)
                 .add(TFMGBlocks.CABLE_CONNECTOR)
                 .add(TFMGBlocks.GLASS_CABLE_CONNECTOR)
                 .add(TFMGBlocks.POLARIZER)
-                .add(TFMGBlocks.ACCUMULATOR)
                 .add(TFMGBlocks.TRANSFORMER)
                 .add(TFMGBlocks.LARGE_COIL)
                 .add(TFMGBlocks.ELECTRICAL_SWITCH)
-                .add(TFMGBlocks.DIODE)
-                .add(TFMGBlocks.POTENTIOMETER)
                 .add(TFMGBlocks.ELECTRIC_PUMP)
                 .add(TFMGBlocks.LIGHT_BULB)
                 .add(TFMGBlocks.BRASS_CABLE_HUB)
-                .add(TFMGBlocks.SEGMENTED_DISPLAY)
               //  .add(TFMGBlocks.CONVERTER)
-                .add(TFMGBlocks.TRAFFIC_LIGHT)
                 .add(TFMGItems.COPPER_SPOOL)
                 .add(TFMGItems.ALUMINUM_SPOOL)
                 .add(TFMGItems.CONSTANTAN_SPOOL)

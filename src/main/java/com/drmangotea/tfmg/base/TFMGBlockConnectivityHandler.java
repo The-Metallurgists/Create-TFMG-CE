@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.base;
 
 import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
@@ -225,8 +232,7 @@ public class TFMGBlockConnectivityHandler {
 			if (axis != Direction.Axis.Z) {
 				if (pos.getZ() < origin.getZ())
 					return false;
-				if (pos.getZ() + otherWidth > origin.getZ() + width)
-					return false;
+                return pos.getZ() + otherWidth <= origin.getZ() + width;
 			}
 		}
 		
@@ -262,7 +268,7 @@ public class TFMGBlockConnectivityHandler {
 		if (controller instanceof IMultiBlockEntityContainer.Fluid ifluidBE && ifluidBE.hasTank()) {
 			toDistribute = ifluidBE.getFluid(0);
 			maxCapacity = ifluidBE.getTankSize(0);
-			if (!toDistribute.isEmpty() && !be.isRemoved())
+			if (!toDistribute.isEmpty() && !controller.isRemoved())
 				toDistribute.shrink(maxCapacity);
 			ifluidBE.setTankSize(0, 1);
 		} else {

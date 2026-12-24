@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tfmg:tag_filled",
+      "tag": "c:dyes/rose"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "tag": "c:dyes/rose"
+    },
+    {
+      "tag": "tfmg:multimeters"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "tfmg:rose_multimeter"
+  }
+}

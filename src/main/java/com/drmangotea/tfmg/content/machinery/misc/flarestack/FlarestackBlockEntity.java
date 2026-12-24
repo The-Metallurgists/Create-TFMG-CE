@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.machinery.misc.flarestack;
 
 import com.drmangotea.tfmg.base.TFMGUtils;
@@ -82,7 +89,7 @@ public class FlarestackBlockEntity extends SmartBlockEntity implements IHaveGogg
 
         if (tankInventory.getFluidAmount() > 0) {
             smokeTimer = 100;
-            tankInventory.forceDrain(25, IFluidHandler.FluidAction.EXECUTE);
+            tankInventory.forceDrain(100, IFluidHandler.FluidAction.EXECUTE);
         }
     }
 

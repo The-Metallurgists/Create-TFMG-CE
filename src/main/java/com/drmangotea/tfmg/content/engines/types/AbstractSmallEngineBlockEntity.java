@@ -1,23 +1,31 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.engines.types;
 
-import com.drmangotea.tfmg.base.TFMGUtils;
-import com.drmangotea.tfmg.base.lang.TFMGLang;
-import com.drmangotea.tfmg.base.lang.TFMGTexts;
 import com.drmangotea.tfmg.config.TFMGConfigs;
+import com.drmangotea.tfmg.content.electricity.ElectricalProperties;
+import com.drmangotea.tfmg.content.electricity.IElectric;
 import com.drmangotea.tfmg.content.engines.base.AbstractEngineBlockEntity;
 import com.drmangotea.tfmg.content.engines.base.EngineComponentsInventory;
 import com.drmangotea.tfmg.content.engines.base.EngineProperties;
+import com.drmangotea.tfmg.content.engines.upgrades.base.EngineGenerator;
 import com.drmangotea.tfmg.content.engines.upgrades.EnginePipingUpgrade;
-import com.drmangotea.tfmg.content.engines.upgrades.EngineUpgrade;
-import com.drmangotea.tfmg.registry.TFMGBlocks;
-import com.drmangotea.tfmg.registry.TFMGDataComponents;
-import com.drmangotea.tfmg.registry.TFMGFluids;
-import com.drmangotea.tfmg.registry.TFMGItems;
+import com.drmangotea.tfmg.content.engines.upgrades.base.EngineUpgrade;
+import com.drmangotea.tfmg.registry.*;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.foundation.fluid.CombinedTankWrapper;
+import com.simibubi.create.foundation.item.ItemHelper;
+import com.simibubi.create.foundation.item.SmartInventory;
+import com.simibubi.create.infrastructure.config.AllConfigs;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -30,15 +38,18 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static com.drmangotea.tfmg.content.engines.base.EngineBlock.ENGINE_STATE;
 import static com.drmangotea.tfmg.content.engines.base.EngineBlock.EngineState.NORMAL;
@@ -46,12 +57,14 @@ import static com.drmangotea.tfmg.content.engines.base.EngineBlock.EngineState.S
 import static com.drmangotea.tfmg.content.engines.base.EngineBlock.SHAFT_FACING;
 import static com.simibubi.create.content.kinetics.base.HorizontalKineticBlock.HORIZONTAL_FACING;
 
-public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlockEntity implements Clearable {
+@SuppressWarnings("OptionalUsedAsFieldOrParameterType")
+public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlockEntity implements Clearable, IElectric {
     public Optional<? extends EngineUpgrade> upgrade = Optional.empty();
-
+    private List<Component> cachedUpgradeLines = null;
     public int oil = 0;
     public int coolingFluid = 0;
 
+    public SmartInventory upgradeInventory = new SmartInventory(1, this, 1, false).whenContentsChanged(this::upgradesChanged);
     public EngineComponentsInventory componentsInventory;
 
     public BlockPos controller = getBlockPos();
@@ -62,11 +75,48 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
     public int engineNumber = 0;
 
 
-
     public AbstractSmallEngineBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
         super(typeIn, pos, state);
         componentsInventory = new EngineComponentsInventory(this, EngineProperties.commonRegularComponents());
     }
+
+    public void upgradesChanged(int slot) {
+        sendData();
+        setChanged();
+        if (upgradeInventory.isEmpty()) {
+            this.upgrade = Optional.empty();
+            return;
+        }
+        ItemStack itemStack = upgradeInventory.getItem(slot);
+        Optional<Holder<EngineUpgrade>> upgradeHolder = EngineUpgrade.getUpgradeFromItem(itemStack);
+        this.upgrade = upgradeHolder.map(Holder::value);
+        if (upgrade.isPresent()) {
+            playInsertionSound();
+        }
+		upgrade.ifPresent(u -> u.updateUpgrade(this));
+        updateRotation();
+    }
+
+    public CombinedInvWrapper itemHandler() {
+        return new CombinedInvWrapper(componentsInventory, upgradeInventory);
+    }
+
+    @Override
+    public void destroy() {
+        super.destroy();
+        ItemHelper.dropContents(level, worldPosition, componentsInventory);
+        ItemHelper.dropContents(level, worldPosition, upgradeInventory);
+    }
+	
+	@Override
+	public Level getWorld() {
+		return level;
+	}
+	
+	@Override
+	public BlockPos getPos() {
+		return getBlockPos();
+	}
 
     public int getFuelConsumption() {
         if (rpm == 0)
@@ -75,17 +125,54 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
         float oilModifier = oil > 0 ? 0.7f : 1f;
         float coolingFluidModifier = coolingFluid > 0 ? 0.7f : 1f;
 
-        return (int) ((12.5f * (1 / efficiencyModifier()) * getSpeedEfficiency() * highestSignal / 15 * oilModifier * coolingFluidModifier) * (engineLength() )+ 1);
+        float consumptionAmount = ((5f/6f * (1 / efficiencyModifier()) * getSpeedEfficiency() * highestSignal * oilModifier * coolingFluidModifier * (engineLength() + 1)));
+
+        return (int) Math.max(1, consumptionAmount);
     }
 
-    public void detachEngines() {
+    public int getExhaustMultiplier(){
+        if (rpm == 0) return 0;
+        
+        float exhaustAmount = getFuelConsumption() * exhaustMultiplier();
+
+        return (int) Math.max(1, exhaustAmount);
+    }
+
+    public void detachEngines() {}
+
+    private List<Component> getUpgradeLines() {
+        if (cachedUpgradeLines != null)
+            return cachedUpgradeLines;
+
+        List<Component> lines = getUpgrades().map(upgrade -> (Component) (
+			Component.literal("- ").withStyle(ChatFormatting.DARK_GRAY)
+				.append(upgrade.getDisplayName().copy().withStyle(ChatFormatting.AQUA))
+		)).toList();
+        cachedUpgradeLines = lines;
+        return lines;
+    }
+
+    public void invalidateUpgradeCache() {
+        cachedUpgradeLines = null;
+        if (level != null && !isController() && level.getBlockEntity(controller) instanceof AbstractSmallEngineBlockEntity c) {
+            c.cachedUpgradeLines = null;
+        }
+    }
+
+    @Override
+    public boolean addToTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        List<Component> lines = getControllerBE().getUpgradeLines();
+        if (lines.isEmpty()) return false;
+        tooltip.add(Component.translatable("block.tfmg.engine.tooltip.upgrades").withStyle(ChatFormatting.GOLD));
+        tooltip.addAll(lines);
+        return true;
     }
 
     public void setBlockStates(AbstractSmallEngineBlockEntity be, BlockPos last) {
-        if (level == null) return;
-        if (!be.isController()) {
-            level.setBlock(be.getBlockPos(), level.getBlockState(be.getBlockPos()).setValue(SHAFT_FACING, getBlockState().getValue(SHAFT_FACING).getOpposite()), 2);
-        }
+        if (level == null || be.isController()) return;
+        BlockPos pos = be.getBlockPos();
+		Direction facing = getBlockState().getValue(SHAFT_FACING).getOpposite();
+		level.setBlock(pos, level.getBlockState(pos).setValue(SHAFT_FACING, facing), 2);
     }
 
     public boolean hasAllComponents() {
@@ -100,19 +187,23 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
         return upgrade.isPresent();
     }
 
-    @Override
     public int voltageGeneration() {
-        if (upgrade.isPresent() && upgrade.get().getItem() == TFMGBlocks.GENERATOR.asItem())
-            return (int) (20 * (rpm / 500));
+        if (upgrade.isPresent() && upgrade.get() instanceof EngineGenerator generator)
+            return generator.getVoltageGeneration(this);
         return 0;
     }
 
-    @Override
     public float powerGeneration() {
-        if (upgrade.isPresent() && upgrade.get().getItem() == TFMGBlocks.GENERATOR.asItem())
-            return (int) rpm;
+        if (upgrade.isPresent() && upgrade.get() instanceof EngineGenerator generator)
+            return generator.getPowerGeneration(this);
         return 0;
     }
+
+	public ElectricalProperties getProperties() {
+		if (upgrade.isPresent() && upgrade.get() instanceof EngineGenerator generator)
+			return generator.getProperties(this);
+		return null;
+	}
 
     @Override
     public void lazyTick() {
@@ -130,14 +221,15 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
             if (coolingFluid > 0)
                 coolingFluid--;
         }
-
-
     }
 
     @Override
     public float calculateAddedStressCapacity() {
-        float stress = (int)(super.calculateAddedStressCapacity() + (torque))*(TFMGConfigs.common().machines.enginePower.getF() /100)*(Math.max(1,engines.size()))*0.7f;
-        return hasTwoShafts() ? stress / 2 : stress;
+		if (!isController()) return getControllerBE().calculateAddedStressCapacity();
+		return (super.calculateAddedStressCapacity() + torque)
+			*(TFMGConfigs.common().machines.enginePower.getF() /100)
+			*(1 + engineLength()) * 0.7f
+			*(hasTwoShafts() ? 0.5f : 1);
     }
 
     public boolean hasTwoShafts() {
@@ -161,16 +253,17 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
     @Override
     public void onLoad() {
         super.onLoad();
-        if (this.hasUpgrade() && this.upgrade.get().getItem() == TFMGBlocks.INDUSTRIAL_PIPE.asItem()) {
-            ((EnginePipingUpgrade) this.upgrade.get()).findTank(this);
+        if (this.upgrade.isPresent() && this.upgrade.get() instanceof EnginePipingUpgrade pipe) {
+            pipe.findTank(this);
         }
     }
 
     @Override
     protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
         compound.put("Controller", NbtUtils.writeBlockPos(controller));
-        upgrade.ifPresent(engineUpgrade -> compound.put("UpgradeItem", engineUpgrade.getItem().getDefaultInstance().saveOptional(registries)));
         compound.put("Components", componentsInventory.serializeNBT(registries));
+        compound.put("Upgrades", upgradeInventory.serializeNBT(registries));
+        this.upgrade.ifPresent(upgrade -> upgrade.write(compound, "Upgrade"));
         compound.putInt("Oil", oil);
         compound.putInt("CoolingFluid", coolingFluid);
         super.write(compound, registries, clientPacket);
@@ -178,15 +271,28 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
 
     @Override
     protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        if (compound.contains("UpgradeItem") && ItemStack.parse(registries, compound.getCompound("UpgradeItem")).isPresent()) {
-            ItemStack stack = ItemStack.parse(registries, compound.getCompound("UpgradeItem")).get();
-            upgrade = Optional.of(EngineUpgrade.getUpgrades().get(stack.getItem()));
-        }
         oil = compound.getInt("Oil");
         coolingFluid = compound.getInt("CoolingFluid");
         componentsInventory.deserializeNBT(registries, compound.getCompound("Components"));
+        upgradeInventory.deserializeNBT(registries,compound.getCompound("Upgrades"));
+        remapUpgrade(compound, registries);
+        if (compound.contains("Upgrade")) {
+			this.upgrade = EngineUpgrade.read(compound.get("Upgrade"));
+        }
         super.read(compound, registries, clientPacket);
         controller = NbtUtils.readBlockPos(compound, "Controller").orElse(getBlockPos());
+        invalidateUpgradeCache();
+    }
+
+    private void remapUpgrade(CompoundTag compound, HolderLookup.Provider registries) {
+        if (compound.contains("UpgradeItem")) {
+            ItemStack upgradeItem = ItemStack.parse(registries, compound.getCompound("UpgradeItem")).orElse(ItemStack.EMPTY);
+            if (!upgradeItem.isEmpty()) {
+                upgradeInventory.setStackInSlot(0, upgradeItem);
+            }
+            compound.remove("UpgradeItem");
+            upgradesChanged(0);
+        }
     }
 
     public int engineLength() {
@@ -213,24 +319,15 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
     }
 
     protected void analogSignalChanged() {
-        if (controller == null)
-            return;
-        if (hasEngineController()) {
-            return;
-        }
-
         getControllerBE().updateRotation();
-        getControllerBE().updateGeneratedRotation();
         if (level == null) return;
 
         int newSignal = level.getBestNeighborSignal(getBlockPos());
         signal = newSignal;
-        if (!isController()) {
-            if (level.getBlockEntity(controller) instanceof AbstractSmallEngineBlockEntity be) {
-                be.analogSignalChanged();
-                return;
-            }
-        }
+        if (!isController() && level.getBlockEntity(controller) instanceof AbstractSmallEngineBlockEntity be) {
+			be.analogSignalChanged();
+			return;
+		}
 
         for (BlockPos pos : engines) {
             newSignal = Math.max(level.getBestNeighborSignal(pos), newSignal);
@@ -254,38 +351,37 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
                 be.updateRotation();
             return;
         }
+		List<BlockPos> allEngines = getAllEngines();
+		if (!canWork()) {
+			allEngines.forEach(pos -> {
+				if (level == null) return;
+				if (level.getBlockEntity(pos) instanceof AbstractEngineBlockEntity be) {
+					be.rpm = 0;
+					be.torque = 0;
+					be.updateGeneratedRotation();
+				}
+			});
+			return;
+		}
 
         if (fuelTank.isEmpty()) {
             rpm = 0;
             torque = 0;
         }
 
-        List<BlockPos> allEngines = new ArrayList<>(engines);
-        allEngines.add(controller);
         if (validFuels().test(fuelTank.getFluid())) {
-            if (!canWork()) {
-                allEngines.forEach(pos -> {
-                    if (level == null) return;
-                    if (level.getBlockEntity(pos) instanceof AbstractEngineBlockEntity be) {
-                        be.rpm = 0;
-                        be.torque = 0;
-                        be.updateGeneratedRotation();
-                    }
-                });
-                return;
-            }
             allEngines.forEach(pos -> {
                 if (level == null) return;
                 if (level.getBlockEntity(pos) instanceof AbstractEngineBlockEntity be) {
-                    be.rpm = 4000 * speedModifier() * highestSignal ;
+                    be.rpm = 256 * speedModifier() * highestSignal;
                     be.torque = 15 * torqueModifier() * highestSignal;
                     be.updateGeneratedRotation();
                 }
             });
             return;
         }
-        updateGeneratedRotation();
-        getAllEngines().forEach(pos -> {
+		
+		allEngines.forEach(pos -> {
             if (level == null) return;
             if (level.getBlockEntity(pos) instanceof AbstractEngineBlockEntity be) {
                 be.updateGeneratedRotation();
@@ -302,24 +398,22 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
     public float getGeneratedSpeed() {
         if (!canGenerateSpeed())
             return 0;
-        float speed;
-
-        if (hasLevel()) {
-            if (getControllerBE().fuelTank.isEmpty())
-                return 0;
-            if (!getControllerBE().canWork())
-                return 0;
-            speed = rpm / 15;
-            if (reverse)
-                speed = speed * -1;
-            return convertToDirection(Math.min((int) speed, 256), getBlockState().getValue(HORIZONTAL_FACING));
-        }
-        return 0;
-    }
+		if (level == null)
+			return 0;
+		if (getControllerBE().fuelTank.isEmpty())
+			return 0;
+		if (!getControllerBE().canWork())
+			return 0;
+		
+		return convertToDirection(
+			Math.min(rpm, AllConfigs.server().kinetics.maxRotationSpeed.get()),
+			getBlockState().getValue(HORIZONTAL_FACING)
+		);
+	}
 
     @Override
     public void tankUpdated(FluidStack stack, boolean fuel) {
-        if (stack.getFluid().isSame(TFMGFluids.CARBON_DIOXIDE.get()) && stack.getAmount() >= exhaustTank.getSpace())
+        if (FluidStack.isSameFluid(stack, exhaustTank.getFluid()) && stack.getAmount() >= exhaustTank.getSpace())
             updateRotation();
         super.tankUpdated(stack, fuel);
     }
@@ -376,7 +470,7 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
                 return true;
             }
         }
-        if (itemStack.is(TFMGFluids.COOLING_FLUID.getBucket().get())) {
+        if (itemStack.is(TFMGFluids.COOLING_FLUID.getBucket().orElseThrow())) {
             if (level.getBlockEntity(controller) instanceof AbstractSmallEngineBlockEntity be) {
                 if (be.coolingFluid > 1000)
                     return false;
@@ -387,7 +481,7 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
                 return true;
             }
         }
-        if (itemStack.is(TFMGFluids.LUBRICATION_OIL.getBucket().get())) {
+        if (itemStack.is(TFMGFluids.LUBRICATION_OIL.getBucket().orElseThrow())) {
             if (level.getBlockEntity(controller) instanceof AbstractSmallEngineBlockEntity be) {
                 if (be.oil > 1000) 
                     return false;
@@ -398,21 +492,15 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
                 return true;
             }
         }
-        if (upgrade.isEmpty())
-            if (EngineUpgrade.getUpgrades().containsKey(itemStack.getItem())) {
-                Optional<? extends EngineUpgrade> itemUpgrade = EngineUpgrade.getUpgrades().get(itemStack.getItem()).createUpgrade();
-
-                if (itemUpgrade.isPresent() && isUpgradeFirst(itemUpgrade.get())) {
-                    upgrade = itemUpgrade;
-                    playInsertionSound();
-                    updateRotation();
-                    upgrade.ifPresent(u -> u.updateUpgrade(this));
-                    itemStack.shrink(1);
-                    setChanged();
-                    sendData();
-                    return true;
-                }
+        if (upgradeInventory.isEmpty()) {
+            Optional<Holder<EngineUpgrade>> upgradeHolder = EngineUpgrade.getUpgradeFromItem(itemStack);
+            if (upgradeHolder.isPresent()) {
+                upgradeInventory.insertItem(0, itemStack.copyWithCount(1), false);
+                upgradesChanged(0);
+                itemStack.shrink(1);
+                return true;
             }
+        }
 
         if (!isController())
             return false;
@@ -438,14 +526,15 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
     }
 
     public List<AbstractSmallEngineBlockEntity> getEngines() {
-        List<AbstractSmallEngineBlockEntity> values = new ArrayList<>();
-        if (level == null) return values;
-        for (BlockPos pos : getAllEngines()) {
-            if (level.getBlockEntity(pos) instanceof AbstractSmallEngineBlockEntity be)
-                values.add(be);
-        }
-        return values;
-    }
+		return getEngineStream().toList();
+	}
+	
+	public Stream<AbstractSmallEngineBlockEntity> getEngineStream() {
+		if (level == null) return Stream.of();
+		return getAllEngines().stream().mapMulti((pos, c) -> {
+			if (level.getBlockEntity(pos) instanceof AbstractSmallEngineBlockEntity be) c.accept(be);
+		});
+	}
 
     public boolean isController() {
         if (controller == null)
@@ -453,35 +542,6 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
         if (engineNumber == 0)
             controller = getBlockPos();
         return controller.equals(getBlockPos());
-    }
-
-
-    @Override
-    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        if (controller == getBlockPos())
-            TFMGTexts.header("engine_controller").forGoggles(tooltip);
-        TFMGTexts.Engine.speedEfficiency(getSpeedEfficiency()).forGoggles(tooltip);
-        TFMGTexts.Engine.efficiency(efficiencyModifier()).forGoggles(tooltip);
-        TFMGTexts.Engine.fuelConsumption(getFuelConsumption()).forGoggles(tooltip);
-        TFMGTexts.Engine.rpm(rpm).forGoggles(tooltip);
-        TFMGTexts.Engine.length(engineLength()).forGoggles(tooltip);
-        TFMGTexts.Engine.torque(torque).forGoggles(tooltip);
-        TFMGTexts.Engine.signal((int) (highestSignal*15)).forGoggles(tooltip);
-        TFMGLang.number(engineNumber).style(ChatFormatting.DARK_GREEN).forGoggles(tooltip);
-        if (isController() && !nextComponent().isEmpty())
-            TFMGLang.text(nextComponent().getItems()[0].getDisplayName().getString()).forGoggles(tooltip);
-
-        TFMGUtils.createFluidTooltip(tooltip, fluidCapability);
-
-        return true;
-    }
-
-    public boolean isUpgradeFirst(EngineUpgrade itemUpgrade) {
-        for (AbstractSmallEngineBlockEntity be : getEngines()) {
-            if (be.upgrade.isPresent() && be.upgrade.get().getItem() == itemUpgrade.getItem())
-                return false;
-        }
-        return true;
     }
 
     public List<BlockPos> getAllEngines() {
@@ -493,10 +553,8 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
     public AbstractSmallEngineBlockEntity getControllerBE() {
         if (isController())
             return this;
-        if (level == null) return this;
-        BlockEntity blockEntity = level.getBlockEntity(controller);
-        if (blockEntity instanceof AbstractSmallEngineBlockEntity)
-            return (AbstractSmallEngineBlockEntity) blockEntity;
+        if (level != null && level.getBlockEntity(controller) instanceof AbstractSmallEngineBlockEntity be)
+            return be;
         return this;
     }
 
@@ -609,36 +667,28 @@ public abstract class AbstractSmallEngineBlockEntity extends AbstractEngineBlock
 
     }
 
+	public Stream<? extends EngineUpgrade> getUpgrades() {
+		return getEngineStream().mapMulti((e,c) -> e.upgrade.ifPresent(c));
+	}
 
     public float getUpgradeSpeedModifier() {
-        float modifier = 1;
-        for (AbstractSmallEngineBlockEntity be : getEngines()) {
-            if (be.upgrade.isPresent())
-                modifier *= be.upgrade.get().getSpeedModifier(this);
-        }
-        return modifier;
+		return getUpgrades().map(u -> u.getSpeedModifier(this))
+			.reduce((f1, f2) -> f1*f2).orElse(1f);
     }
 
     public float getUpgradeTorqueModifier() {
-        float modifier = 1;
-        for (AbstractSmallEngineBlockEntity be : getEngines()) {
-            if (be.upgrade.isPresent())
-                modifier *= be.upgrade.get().getTorqueModifier(this);
-        }
-        return modifier;
+		return getUpgrades().map(u -> u.getTorqueModifier(this))
+			.reduce((f1, f2) -> f1*f2).orElse(1f);
     }
 
     public float getUpgradeEfficiencyModifier() {
-        float modifier = 1;
-        for (AbstractSmallEngineBlockEntity be : getEngines()) {
-            if (be.upgrade.isPresent())
-                modifier *= be.upgrade.get().getEfficiencyModifier(this);
-        }
-        return modifier;
+		return getUpgrades().map(u -> u.getEfficiencyModifier(this))
+			.reduce((f1, f2) -> f1*f2).orElse(1f);
     }
 
     @Override
     public void clearContent() {
         this.componentsInventory.clearContent();
+        this.upgradeInventory.clearContent();
     }
 }

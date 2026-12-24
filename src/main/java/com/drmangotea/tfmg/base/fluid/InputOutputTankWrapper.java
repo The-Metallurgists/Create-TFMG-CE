@@ -1,12 +1,18 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.base.fluid;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 
-@MethodsReturnNonnullByDefault @ParametersAreNonnullByDefault
+@NothingNullByDefault
 public class InputOutputTankWrapper implements IFluidHandler {
 	protected final IFluidHandler input, output;
 	

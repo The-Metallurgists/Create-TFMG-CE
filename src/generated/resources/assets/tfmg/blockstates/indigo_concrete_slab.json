@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "tfmg:block/indigo_concrete_bottom"
+    },
+    "type=double": {
+      "model": "tfmg:block/indigo_concrete"
+    },
+    "type=top": {
+      "model": "tfmg:block/indigo_concrete_top"
+    }
+  }
+}

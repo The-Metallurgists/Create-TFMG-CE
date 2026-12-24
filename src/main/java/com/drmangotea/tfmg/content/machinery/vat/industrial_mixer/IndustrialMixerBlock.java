@@ -1,6 +1,14 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.machinery.vat.industrial_mixer;
 
 import com.drmangotea.tfmg.base.TFMGUtils;
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import com.drmangotea.tfmg.content.machinery.vat.base.VatBlock;
 import com.drmangotea.tfmg.content.machinery.vat.industrial_mixer.mode.MixerMode;
 import com.drmangotea.tfmg.registry.TFMGBlockEntities;
@@ -21,6 +29,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
+@NothingNullByDefault
 public class IndustrialMixerBlock extends KineticBlock implements IBE<IndustrialMixerBlockEntity> {
     public IndustrialMixerBlock(Properties properties) {
         super(properties);

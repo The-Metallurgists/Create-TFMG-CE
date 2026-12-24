@@ -1,7 +1,15 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.machinery.vat.electrode_holder;
 
 import com.drmangotea.tfmg.base.TFMGUtils;
-import com.drmangotea.tfmg.content.electricity.base.IElectric;
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
+import com.drmangotea.tfmg.content.electricity.IElectric;
 import com.drmangotea.tfmg.content.machinery.vat.electrode_holder.electrode.Electrode;
 import com.drmangotea.tfmg.registry.TFMGBlockEntities;
 import com.drmangotea.tfmg.registry.TFMGDataComponents;
@@ -19,6 +27,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
+@NothingNullByDefault
 public class ElectrodeHolderBlock extends Block implements IBE<ElectrodeHolderBlockEntity> {
     public ElectrodeHolderBlock(Properties p_49795_) {
         super(p_49795_);
@@ -66,13 +75,17 @@ public class ElectrodeHolderBlock extends Block implements IBE<ElectrodeHolderBl
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
+
+
     @Override
-    public void onPlace(BlockState pState, Level level, BlockPos pos, BlockState pOldState, boolean pIsMoving) {
-        withBlockEntityDo(level,pos, IElectric::onPlaced);
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+		withBlockEntityDo(level, pos, IElectric::onPlace);
     }
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         IBE.onRemove(state, level, pos, newState);
+        super.onRemove(state,level,pos,newState,isMoving);
     }
     @Override
     public Class<ElectrodeHolderBlockEntity> getBlockEntityClass() {

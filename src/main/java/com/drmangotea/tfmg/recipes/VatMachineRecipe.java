@@ -1,5 +1,13 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.recipes;
 
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import com.drmangotea.tfmg.base.pressure.Pressure;
 import com.drmangotea.tfmg.content.machinery.vat.base.registry.operations.VatOperation;
 import com.drmangotea.tfmg.content.machinery.vat.base.registry.types.VatType;
@@ -19,6 +27,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
+@NothingNullByDefault
 public class VatMachineRecipe extends ProcessingRecipe<RecipeInput, VatRecipeParams> {
     public List<VatOperation> machines;
     public List<VatType> allowedVatTypes;
@@ -27,7 +36,7 @@ public class VatMachineRecipe extends ProcessingRecipe<RecipeInput, VatRecipePar
     public Pressure pressure;
 
     public VatMachineRecipe(VatRecipeParams params) {
-        super(TFMGRecipeTypes.VAT_MACHINE_RECIPE, params);
+        super(TFMGRecipeTypes.VAT, params);
         machines = params.machines;
         allowedVatTypes = params.allowedVatTypes;
         minSize = params.min_size;
@@ -73,6 +82,7 @@ public class VatMachineRecipe extends ProcessingRecipe<RecipeInput, VatRecipePar
         R create(VatRecipeParams params);
     }
 
+	@SuppressWarnings("unused")
     public static class Builder<R extends VatMachineRecipe> extends ProcessingRecipeBuilder<VatRecipeParams, R, VatMachineRecipe.Builder<R>> {
         public Builder(VatMachineRecipe.Factory<R> factory, ResourceLocation recipeId) {
             super(factory, recipeId);
@@ -124,7 +134,7 @@ public class VatMachineRecipe extends ProcessingRecipe<RecipeInput, VatRecipePar
         }
 
         public VatMachineRecipe.Builder<R> mixing() {
-            params.machines.add(TFMGVatOperations.MIXING.get());
+            params.machines.add(TFMGVatOperations.MIXER.get());
             return this;
         }
 
@@ -135,7 +145,7 @@ public class VatMachineRecipe extends ProcessingRecipe<RecipeInput, VatRecipePar
         }
 
         public VatMachineRecipe.Builder<R> freezing() {
-            params.machines.add(TFMGVatOperations.FREEZING.get());
+            params.machines.add(TFMGVatOperations.FREEZER.get());
             return this;
         }
 

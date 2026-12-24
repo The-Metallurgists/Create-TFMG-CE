@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.machinery.oil_processing;
 
 import com.drmangotea.tfmg.base.lang.TFMGLang;
@@ -23,10 +30,9 @@ public class OilHammerItem extends Item {
         ChunkAccess chunk = level.getChunk(context.getClickedPos());
         Player player = context.getPlayer();
 
-        if (!chunk.hasData(TFMGDataAttachments.FLUID_RESERVOIR)) {
+        FluidReservoir reservoir = chunk.getExistingDataOrNull(TFMGDataAttachments.FLUID_RESERVOIR);
+        if (reservoir == null)
             return InteractionResult.sidedSuccess(level.isClientSide());
-        }
-        FluidReservoir reservoir = chunk.getData(TFMGDataAttachments.FLUID_RESERVOIR);
 
         if (level.isClientSide && player != null)
             player.displayClientMessage(TFMGLang

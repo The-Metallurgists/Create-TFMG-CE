@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.machinery.vat.electrode_holder.electrode;
 
 import com.drmangotea.tfmg.TFMGRegistries;
@@ -99,22 +106,6 @@ public class Electrode implements MultiUseAttachment<ElectrodeHolderBlockEntity>
 
         public Properties operationId(VatOperationEntry operation) {
             this.operation = operation;
-            return this;
-        }
-
-        /**
-         * This exists purely so Chemica can load as it references this when registering its electrode.
-         * @deprecated Apply the {@link TFMGDataComponents#ELECTRODE} to your electrode item on registry.
-         */
-        @Deprecated(since = "1.2.4", forRemoval = true)
-        public Properties item(ItemEntry<?> item) {return this;}
-
-        /**
-         * This exists purely so Chemica can load as it references this when registering its electrode.
-         * @deprecated Use {@link Properties#operationId(VatOperationEntry)} instead.
-         */
-        @Deprecated(since = "1.2.4", forRemoval = true)
-        public Properties operationId(String operation) {
             return this;
         }
 

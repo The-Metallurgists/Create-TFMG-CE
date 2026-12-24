@@ -1,6 +1,14 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.decoration.concrete;
 
 import com.drmangotea.tfmg.base.TFMGShapes;
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import com.drmangotea.tfmg.registry.TFMGBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+@NothingNullByDefault
 public class RebarWallBlock extends SimpleConcreteloggedBlock {
     public RebarWallBlock(Properties p_49795_) {
         super(p_49795_);
@@ -22,6 +31,12 @@ public class RebarWallBlock extends SimpleConcreteloggedBlock {
     }
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource) {
-        tickDrying(level,state,TFMGBlocks.REBAR_CONCRETE.wall.getDefaultState(),pos, randomSource);
+        tickDrying(
+			level, state,
+			state.getValue(CONCRETE_COLOR).asOptional()
+				.map(TFMGBlocks.COLORED_REBAR_CONCRETE::get)
+				.orElse(TFMGBlocks.REBAR_CONCRETE).wall.getDefaultState(),
+			pos, randomSource
+		);
     }
 }

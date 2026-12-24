@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.base.lang;
 
 import com.drmangotea.tfmg.base.TFMGUtils;
@@ -45,6 +52,9 @@ public class TFMGTexts {
     }
     public static String voltage(double value) {
         return TFMGUtils.formatUnits(value, "V");
+    }
+    public static String degrees(double value) {
+        return TFMGUtils.formatUnits(value, "°");
     }
     public static String current(double value) {
         return TFMGUtils.formatUnits(value, "A");
@@ -100,6 +110,12 @@ public class TFMGTexts {
                 .color(heatCondition == HeatCondition.NONE ? 0x7a7a77 : heatCondition == HeatCondition.HEATED ? 0xdea216 : 0x16c7de);
     }
 
+    public static LangBuilder progress(int timer, int duration) {
+        int percent = duration <= 0 ? -1 : Math.min(100, (int) (100f * timer / duration));
+        if (percent == -1) return TFMGLang.translate("goggles.idle").style(ChatFormatting.GRAY);
+        return TFMGLang.translate("goggles.progress", TFMGLang.text(percent + "%").style(ChatFormatting.GOLD)).style(ChatFormatting.GRAY);
+    }
+
     public static class CommonMachines {
         public static LangBuilder state(String state) {
             return TFMGLang.translate("goggles.machine_state", TFMGLang.translateDirect(state));
@@ -133,23 +149,42 @@ public class TFMGTexts {
         public static LangBuilder transformerRatio(float ratio) {
             return TFMGLang.translate("multimeter.transformer_ratio").add(TFMGLang.number(ratio)).color(0xc6e82c);
         }
+        public static LangBuilder transformerPrimaryVoltage(float voltage) {
+            return TFMGLang.translate("multimeter.transformer.primary_voltage").add(voltage(voltage)).color(0x127799);
+        }
+        public static LangBuilder transformerSecondaryVoltage(float voltage) {
+            return TFMGLang.translate("multimeter.transformer.secondary_voltage").add(voltage(voltage)).color(0x127799);
+        }
         public static LangBuilder powerGenerated(double value) {
             return TFMGLang.translate("multimeter.power_generated", power(value)).color(POWER_DARK);
         }
         public static LangBuilder voltageGenerated(double value) {
             return TFMGLang.translate("multimeter.voltage_generated", voltage(value)).color(VOLTAGE_DARK);
         }
+        public static LangBuilder maxPower(double value) {
+            return TFMGLang.translate("multimeter.max_power", power(value)).color(0x9B3784);
+        }
+        public static LangBuilder phaseOffset(double value) {
+            return TFMGLang.translate("multimeter.phase_offset", degrees(value)).color(0xEFB500);
+        }
         public static LangBuilder networkGeneration(double value) {
             return TFMGLang.translate("multimeter.network.generation", power(value)).color(POWER);
         }
+
         public static LangBuilder networkConsumption(double value) {
             return TFMGLang.translate("multimeter.network.consumption", power(value)).color(POWER);
+        }
+        public static LangBuilder voltageLoss(double value) {
+            return TFMGLang.translate("multimeter.voltage_loss", voltage(value)).color(0xcc4b74);
         }
         public static LangBuilder resistance(double value) {
             return TFMGLang.text("   R = " +  TFMGTexts.resistance(value)).color(RESISTANCE);
         }
         public static LangBuilder voltage(double value) {
             return TFMGLang.text("   U = " + TFMGTexts.voltage(value)).color(VOLTAGE);
+        }
+        public static LangBuilder degrees(double value) {
+            return TFMGLang.text("         φ = " + TFMGTexts.degrees(value)).color(0xEA9570);
         }
         public static LangBuilder current(double value) {
             return TFMGLang.text("   I = " + TFMGTexts.current(value)).color(CURRENT);
@@ -202,6 +237,9 @@ public class TFMGTexts {
         }
         public static LangBuilder fuelConsumption(float consumption) {
             return TFMGLang.translate("goggles.engine.fuel_consumption", TFMGLang.number(consumption)).color(ENGINE_INFO);
+        }
+        public static LangBuilder exhaustMultiplier(float exhaustmultiplier) {
+            return TFMGLang.translate("goggles.engine.exhaust_multiplier", TFMGLang.number(exhaustmultiplier)).color(ENGINE_INFO);
         }
         public static LangBuilder rpm(float rpm) {
             return TFMGLang.translate("goggles.engine.rpm", TFMGLang.number(rpm)).color(ENGINE_INFO_DARK);

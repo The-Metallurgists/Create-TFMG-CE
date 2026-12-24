@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.items.weapons.flamethrover;
 
 import com.drmangotea.tfmg.TFMG;
@@ -64,6 +71,10 @@ public record FlamethrowerFuel(@Nullable ResourceKey<FlamethrowerFuelType> fuelT
 
         if (fuelType() == null || fuelType == null || fuelType == fallback || !this.hasFuel()) return;
 
+        Fluid displayFluid = fuelType.fluids().get(0).value();
+        // Just needs to pull the lang key for the fluid so amount does not matter
+        Component fluidName = displayFluid.getFluidType().getDescription(new FluidStack(displayFluid, 1));
+
         String _spread = "flamethrower.fuel.spread";
         String _speed = "flamethrower.fuel.speed";
         String _amount = "flamethrower.fuel.amount";
@@ -72,7 +83,7 @@ public record FlamethrowerFuel(@Nullable ResourceKey<FlamethrowerFuelType> fuelT
         String _capacity = "flamethrower.fuel.capacity";
 
         tooltip.accept(CommonComponents.EMPTY);
-        tooltip.accept(Component.translatable(fuelType().location().toLanguageKey("flamethrower_fuel")).append(Component.literal(":")).withStyle(ChatFormatting.GRAY));
+        tooltip.accept(fluidName.copy().append(Component.literal(":")).withStyle(ChatFormatting.GRAY));
         MutableComponent spacing = CommonComponents.space();
         ChatFormatting green = ChatFormatting.GREEN;
         ChatFormatting darkGreen = ChatFormatting.DARK_GREEN;

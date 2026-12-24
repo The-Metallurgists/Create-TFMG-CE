@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.ponder;
 
 import com.drmangotea.tfmg.content.decoration.pipes.TFMGPipes;
@@ -25,7 +32,7 @@ public class TFMGPonderScenes {
         ).addStoryBoard("chemical_vat", ChemistryScenes::chemicalVat, TFMGPonderTags.CHEMICAL_VAT);
 
         // Electricity
-        HELPER.forComponents(TFMGBlocks.GENERATOR, TFMGBlocks.ROTOR, TFMGBlocks.STATOR, TFMGBlocks.ELECTRIC_MOTOR)
+        HELPER.forComponents(TFMGBlocks.THREE_PHASE_GENERATOR, TFMGBlocks.ROTOR, TFMGBlocks.STATOR, TFMGBlocks.ELECTRIC_MOTOR)
                 .addStoryBoard("electricity", ElectricityScenes::electricity, TFMGPonderTags.ELECTRIC_MACHINERY)
                 .addStoryBoard("electric_subnetworks", ElectricityScenes::electricSubnetworks, TFMGPonderTags.ELECTRIC_MACHINERY);
         HELPER.forComponents(TFMGBlocks.LARGE_COIL)

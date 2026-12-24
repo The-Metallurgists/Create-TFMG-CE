@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "tfmg:block/rose_concrete_bottom"
+    },
+    "type=double": {
+      "model": "tfmg:block/rose_concrete"
+    },
+    "type=top": {
+      "model": "tfmg:block/rose_concrete_top"
+    }
+  }
+}

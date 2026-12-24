@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tfmg:tag_filled",
+      "tag": "c:dyes/beige"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "tfmg:beige_concrete"
+  },
+  "result": {
+    "count": 1,
+    "id": "tfmg:beige_concrete_wall"
+  }
+}

@@ -1,8 +1,12 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.electricity.display_link;
 
-import com.drmangotea.tfmg.base.TFMGUtils;
-import com.drmangotea.tfmg.content.electricity.base.IElectric;
-import com.drmangotea.tfmg.content.electricity.utilities.voltage_observer.ObservedElectricBehaviour;
 import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
 import com.simibubi.create.content.redstone.displayLink.source.SingleLineDisplaySource;
 import com.simibubi.create.content.redstone.displayLink.target.DisplayTargetStats;
@@ -17,17 +21,17 @@ public class PowerGenerationDisplaySource extends SingleLineDisplaySource {
         BlockEntity sourceBE = context.getSourceBlockEntity();
         if (!(sourceBE instanceof SmartBlockEntity smart))
             return EMPTY_LINE;
-        if (!(smart instanceof IElectric electric))
-            return EMPTY_LINE;
-
-        float powerGen = electric.powerGeneration();
-
-        if (smart.getBehaviour(ObservedElectricBehaviour.TYPE) != null) {
-            IElectric observed = smart.getBehaviour(ObservedElectricBehaviour.TYPE).getObservedElectric();
-            if (observed != null) powerGen = observed.powerGeneration();
-        }
-
-        return Component.literal(TFMGUtils.formatUnits(powerGen, "W"));
+        //if (!(smart instanceof IOldElectric electric))
+        //    return EMPTY_LINE;
+//
+        //float powerGen = electric.powerGeneration();
+//
+        //if (smart.getBehaviour(ObservedElectricBehaviour.TYPE) != null) {
+        //    IOldElectric observed = smart.getBehaviour(ObservedElectricBehaviour.TYPE).getObservedElectric();
+        //    if (observed != null) powerGen = observed.powerGeneration();
+        //}
+        return Component.empty();
+        //return Component.literal(TFMGUtils.formatUnits(powerGen, "W"));
     }
 
     @Override

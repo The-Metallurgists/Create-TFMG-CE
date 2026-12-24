@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.registry;
 
 import com.drmangotea.tfmg.TFMG;
@@ -77,6 +84,7 @@ public class TFMGTags {
         DUSTS_IRON(COMMON, "dusts/iron"),
         DUSTS_SALTPETER(COMMON, "dusts/saltpeter"),
         DUSTS_SULFUR(COMMON, "dusts/sulfur"),
+        DUSTS_BAUXITE(COMMON, "dusts/bauxite"),
         FLUX,
         INGOTS_CAST_IRON(COMMON, "ingots/cast_iron"),
         INGOTS_LITHIUM(COMMON, "ingots/lithium"),
@@ -85,8 +93,11 @@ public class TFMGTags {
         INGOTS_SILICON(COMMON, "ingots/silicon"),
         NUGGETS_CAST_IRON(COMMON, "nuggets/cast_iron"),
         NUGGETS_LITHIUM(COMMON, "nuggets/lithium"),
+        ORES_LEAD(COMMON, "ores/lead"),
+        ORES_NICKEL(COMMON, "ores/nickel"),
         ORES_LITHIUM(COMMON, "ores/lithium"),
-        PLATES_CAST_IRON(COMMON, "plates/cast_iron"),
+		PLATES_CAST_IRON(COMMON, "plates/cast_iron"),
+		PLATES_PLASTIC(COMMON, "plates/plastic"),
         RAW_LITHIUM(COMMON, "raw_materials/lithium"),
         RODS_STEEL(COMMON, "rods/steel"),
         SPOOLS,
@@ -95,12 +106,16 @@ public class TFMGTags {
         STORAGE_BLOCKS_LITHIUM(COMMON, "storage_blocks/lithium"),
         STORAGE_BLOCKS_PLASTIC(COMMON, "storage_blocks/plastic"),
         STORAGE_BLOCKS_RAW_LITHIUM(COMMON, "storage_blocks/raw_lithium"),
+		WINDABLE,
         WIRES(COMMON),
         WIRES_ALUMINUM(COMMON, "wires/aluminum"),
         WIRES_CONSTANTAN(COMMON, "wires/constantan"),
         WIRES_COPPER(COMMON, "wires/copper"),
         ENGINE_TURBINE(MOD, "engine/turbine"),
-        ENGINE_CYLINDER(MOD, "engine/cylinder")
+        ENGINE_CYLINDER(MOD, "engine/cylinder"),
+        MULTIMETERS,
+        CAUTION_BLOCKS,
+		CURIOS_BELT("curios","belt")
         ;
 
         public final TagKey<Item> tag;
@@ -111,10 +126,14 @@ public class TFMGTags {
         Items(NameSpace namespace) {
             this(namespace, null);
         }
-        Items(NameSpace namespace, String path) {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace.id, path == null ? TFMGLang.asId(name()) : path);
-            this.tag = ItemTags.create(id);
-        }
+		Items(NameSpace namespace, String path) {
+			ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace.id, path == null ? TFMGLang.asId(name()) : path);
+			this.tag = ItemTags.create(id);
+		}
+		Items(String namespace, String path) {
+			ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace, path == null ? TFMGLang.asId(name()) : path);
+			this.tag = ItemTags.create(id);
+		}
     }
 
     public enum Fluids {
@@ -140,15 +159,31 @@ public class TFMGTags {
         LUBRICATION_OIL(COMMON),
         NAPHTHA(COMMON),
         CRUDE_OIL(COMMON),
-        MOLTEN_STEEL(COMMON),
-        FUEL(COMMON),
 
-        //Chemica fix
-        BIODIESEL(COMMON),
-        ETHANOL(COMMON),
-        HIGH_CETANE_DIESEL(COMMON),
-        HIGH_OCTANE_GASOLINE(COMMON),
-        HYDROGEN_FUEL(COMMON)
+        FUEL(COMMON),
+        ETHYLENE(COMMON),
+        PROPYLENE(COMMON),
+
+        BUTANE(COMMON),
+        PROPANE(COMMON),
+        HYDROGEN(COMMON),
+        NEON(COMMON),
+        CARBON_DIOXIDE(COMMON),
+
+
+        SULFURIC_ACID(COMMON),
+
+        MOLTEN_STEEL(COMMON),
+        MOLTEN_SLAG(COMMON),
+        MOLTEN_PLASTIC(COMMON),
+        LIQUID_SILICON(COMMON),
+
+        NAPALM(COMMON),
+
+        //CBC
+        MOLTEN_CAST_IRON(COMMON),
+        MOLTEN_BRONZE(COMMON),
+        MOLTEN_NETHERSTEEL(COMMON)
 
         ;
 
@@ -186,7 +221,8 @@ public class TFMGTags {
     }
 
     public enum EngineFuel {
-        LARGE_ENGINE
+        LARGE_ENGINE,
+        SIMPLE_LARGE_ENGINE
         ;
 
         public final TagKey<EngineFuelType> tag;

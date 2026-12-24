@@ -1,0 +1,103 @@
+{
+  "variants": {
+    "concrete_color=amber": {
+      "model": "tfmg:block/amber_concrete"
+    },
+    "concrete_color=aqua": {
+      "model": "tfmg:block/aqua_concrete"
+    },
+    "concrete_color=beige": {
+      "model": "tfmg:block/beige_concrete"
+    },
+    "concrete_color=black": {
+      "model": "tfmg:block/black_concrete"
+    },
+    "concrete_color=blue": {
+      "model": "tfmg:block/blue_concrete"
+    },
+    "concrete_color=brown": {
+      "model": "tfmg:block/brown_concrete"
+    },
+    "concrete_color=coral": {
+      "model": "tfmg:block/coral_concrete"
+    },
+    "concrete_color=cyan": {
+      "model": "tfmg:block/cyan_concrete"
+    },
+    "concrete_color=empty": {
+      "model": "tfmg:block/concrete"
+    },
+    "concrete_color=forest": {
+      "model": "tfmg:block/forest_concrete"
+    },
+    "concrete_color=ginger": {
+      "model": "tfmg:block/ginger_concrete"
+    },
+    "concrete_color=gray": {
+      "model": "tfmg:block/gray_concrete"
+    },
+    "concrete_color=green": {
+      "model": "tfmg:block/green_concrete"
+    },
+    "concrete_color=indigo": {
+      "model": "tfmg:block/indigo_concrete"
+    },
+    "concrete_color=light_blue": {
+      "model": "tfmg:block/light_blue_concrete"
+    },
+    "concrete_color=light_gray": {
+      "model": "tfmg:block/light_gray_concrete"
+    },
+    "concrete_color=lime": {
+      "model": "tfmg:block/lime_concrete"
+    },
+    "concrete_color=magenta": {
+      "model": "tfmg:block/magenta_concrete"
+    },
+    "concrete_color=maroon": {
+      "model": "tfmg:block/maroon_concrete"
+    },
+    "concrete_color=mint": {
+      "model": "tfmg:block/mint_concrete"
+    },
+    "concrete_color=navy": {
+      "model": "tfmg:block/navy_concrete"
+    },
+    "concrete_color=olive": {
+      "model": "tfmg:block/olive_concrete"
+    },
+    "concrete_color=orange": {
+      "model": "tfmg:block/orange_concrete"
+    },
+    "concrete_color=pink": {
+      "model": "tfmg:block/pink_concrete"
+    },
+    "concrete_color=purple": {
+      "model": "tfmg:block/purple_concrete"
+    },
+    "concrete_color=red": {
+      "model": "tfmg:block/red_concrete"
+    },
+    "concrete_color=rose": {
+      "model": "tfmg:block/rose_concrete"
+    },
+    "concrete_color=slate": {
+      "model": "tfmg:block/slate_concrete"
+    },
+    "concrete_color=tan": {
+      "model": "tfmg:block/tan_concrete"
+    },
+    "concrete_color=teal": {
+      "model": "tfmg:block/teal_concrete"
+    },
+    "concrete_color=verdant": {
+      "model": "tfmg:block/verdant_concrete"
+    },
+    "concrete_color=white": {
+      "model": "tfmg:block/white_concrete"
+    },
+    "concrete_color=yellow": {
+      "model": "tfmg:block/yellow_concrete"
+    }
+  }
+}

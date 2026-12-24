@@ -1,12 +1,21 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg;
 
-import com.drmangotea.tfmg.base.events.TFMGClientEvents;
+import com.drmangotea.tfmg.content.electricity.ElectricNetworkRenderer;
 import com.drmangotea.tfmg.content.items.weapons.advanced_potato_cannon.AdvancedPotatoCannonRenderHandler;
 import com.drmangotea.tfmg.content.items.weapons.flamethrover.FlamethrowerRenderHandler;
 import com.drmangotea.tfmg.content.items.weapons.quad_potato_cannon.QuadPotatoCannonRenderHandler;
 import com.drmangotea.tfmg.content.machinery.vat.base.registry.operations.VatCategoryEvent;
+import com.drmangotea.tfmg.integration.curios.MultimeterCurios;
 import com.drmangotea.tfmg.ponder.TFMGPonderPlugin;
 import com.drmangotea.tfmg.registry.TFMGDataComponents;
+import com.drmangotea.tfmg.base.TFMGUtils;
 import com.drmangotea.tfmg.registry.TFMGItems;
 import com.drmangotea.tfmg.registry.TFMGParticleTypes;
 import net.createmod.ponder.foundation.PonderIndex;
@@ -27,6 +36,8 @@ public class TFMGClient {
     public static final AdvancedPotatoCannonRenderHandler ADVANCED_POTATO_CANNON_RENDER_HANDLER = new AdvancedPotatoCannonRenderHandler();
     public static final FlamethrowerRenderHandler FLAMETHROWER_RENDER_HANDLER = new FlamethrowerRenderHandler();
 
+    public static final ElectricNetworkRenderer ELECTRIC_NETWORK_RENDERER = new ElectricNetworkRenderer();
+
     public TFMGClient(IEventBus modEventBus) {
         onCtorClient(modEventBus);
     }
@@ -36,7 +47,7 @@ public class TFMGClient {
 
         modEventBus.addListener(TFMGClient::clientInit);
         modEventBus.addListener(TFMGParticleTypes::registerFactories);
-        modEventBus.addListener(TFMGClientEvents::registerGuiOverlays);
+        //modEventBus.addListener(TFMGClientEvents::registerGuiOverlays);
 
         QUAD_POTATO_CANNON_RENDER_HANDLER.registerListeners(neoEventBus);
         ADVANCED_POTATO_CANNON_RENDER_HANDLER.registerListeners(neoEventBus);
@@ -46,9 +57,11 @@ public class TFMGClient {
         PonderIndex.addPlugin(new TFMGPonderPlugin());
         registerModelPredicates();
         ModLoader.postEvent(new VatCategoryEvent());
+        MultimeterCurios.registerRenderer();
     }
 
     public static void registerModelPredicates() {
         ItemProperties.register(TFMGItems.LITHIUM_BLADE.get(), TFMG.asResource("lithium_charged"), (stack, level, entity, seed) -> stack.getOrDefault(TFMGDataComponents.LITHIUM_BLADE_TIMER, 0) > 0 ? 1 : 0);
+        ItemProperties.registerGeneric(TFMG.asResource("april_fools"), (stack, world, entity, s) -> TFMGUtils.isAprilFirst() ? 1 : 0);
     }
 }

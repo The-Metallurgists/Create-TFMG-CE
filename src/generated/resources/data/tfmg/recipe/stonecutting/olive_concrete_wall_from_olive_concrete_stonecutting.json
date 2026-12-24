@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tfmg:tag_filled",
+      "tag": "c:dyes/olive"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "tfmg:olive_concrete"
+  },
+  "result": {
+    "count": 1,
+    "id": "tfmg:olive_concrete_wall"
+  }
+}

@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.datagen.recipes.builder;
 
 import com.drmangotea.tfmg.recipes.VatMachineRecipe;
@@ -17,7 +24,7 @@ public abstract class VatRecipeGen extends ProcessingRecipeGen<VatRecipeParams, 
 
 	@Override
 	protected TFMGRecipeTypes getRecipeType() {
-		return TFMGRecipeTypes.VAT_MACHINE_RECIPE;
+		return TFMGRecipeTypes.VAT;
 	}
 
 	@Override

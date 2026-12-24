@@ -1,7 +1,16 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.items.weapons.flamethrover;
 
 import com.drmangotea.tfmg.TFMGClient;
 import com.drmangotea.tfmg.TFMGRegistries;
+import com.drmangotea.tfmg.base.TFMGUtils;
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import com.drmangotea.tfmg.base.spark.DryIceFlake;
 import com.drmangotea.tfmg.base.spark.LithiumSpark;
 import com.drmangotea.tfmg.base.spark.Spark;
@@ -22,7 +31,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -37,9 +45,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
+@NothingNullByDefault
 public class FlamethrowerItem extends Item implements CustomArmPoseItem {
-
-
     public static final int FUEL_CAPACITY = 4000;
 
     public FlamethrowerItem(Properties pProperties) {
@@ -63,7 +70,7 @@ public class FlamethrowerItem extends Item implements CustomArmPoseItem {
         FlamethrowerFuel fuel = stack.getOrDefault(TFMGDataComponents.FLAMETHROWER, FlamethrowerFuel.EMPTY);
         FlamethrowerFuelType fuelType = getFuel(level.registryAccess(), stack);
 
-        Vec3 barrelPos = getGunBarrelVec(entity, entity.getUsedItemHand() == InteractionHand.MAIN_HAND,
+        Vec3 barrelPos = TFMGUtils.getGunBarrelVec(entity, entity.getUsedItemHand() == InteractionHand.MAIN_HAND,
                     new Vec3(.75f, -0.65f, 1.5f));
 
         boolean isCold = fuel.fuelType() != null && registry.getHolder(fuel.fuelType().location()).filter((holder) -> holder.is(TFMGTags.FlamethrowerFuel.COLD.tag)).isPresent();
@@ -104,18 +111,6 @@ public class FlamethrowerItem extends Item implements CustomArmPoseItem {
             stack.set(TFMGDataComponents.FLAMETHROWER, FlamethrowerFuel.EMPTY);
             entity.stopUsingItem();
         }
-    }
-
-    public static Vec3 getGunBarrelVec(LivingEntity entity, boolean mainHand, Vec3 rightHandForward) {
-        Vec3 start = entity.position()
-                .add(0, entity.getEyeHeight(), 0);
-        float yaw = (float) ((entity.getYRot()) / -180 * Math.PI);
-        float pitch = (float) ((entity.getXRot()) / -180 * Math.PI);
-        int flip = mainHand == (entity.getMainArm() == HumanoidArm.RIGHT) ? -1 : 1;
-        Vec3 barrelPosNoTransform = new Vec3(flip * rightHandForward.x, rightHandForward.y, rightHandForward.z);
-        Vec3 barrelPos = start.add(barrelPosNoTransform.xRot(pitch)
-                .yRot(yaw));
-        return barrelPos;
     }
 
     @Override
@@ -190,8 +185,8 @@ public class FlamethrowerItem extends Item implements CustomArmPoseItem {
                     if (fuel == FlamethrowerFuel.EMPTY) continue;
                     if (fuelType != TFMGFlamethrowerFuelTypes.FALLBACK) {
                         if (fuelType.equals(fuel.fuelType())) {
-                            stack.set(TFMGDataComponents.FLAMETHROWER, existingFuel.increment(toDrain, FUEL_CAPACITY));
-                            capability.drain(stackToDrain, IFluidHandler.FluidAction.EXECUTE);
+                            FluidStack actuallyDrained = capability.drain(stackToDrain, IFluidHandler.FluidAction.EXECUTE);
+                            stack.set(TFMGDataComponents.FLAMETHROWER, existingFuel.increment(actuallyDrained.getAmount(), FUEL_CAPACITY));
                             context.getPlayer().getCooldowns().addCooldown(stack.getItem(), 20);
                             foundFluid = true;
                         }
@@ -212,19 +207,6 @@ public class FlamethrowerItem extends Item implements CustomArmPoseItem {
     public static FlamethrowerFuelType getFuel(RegistryAccess registryAccess, ItemStack heldStack) {
         var type = heldStack.getOrDefault(TFMGDataComponents.FLAMETHROWER, FlamethrowerFuel.EMPTY).getFuelType(registryAccess);
         return type.orElse(registryAccess.registryOrThrow(TFMGRegistries.FLAMETHROWER_FUEL_TYPE).get(TFMGFlamethrowerFuelTypes.FALLBACK));
-    }
-
-    private boolean remapOldComponents(ItemStack stack, RegistryAccess registryAccess) {
-        if (stack.has(TFMGDataComponents.FLAMETHROWER_FUEL) && stack.has(TFMGDataComponents.AMOUNT)) {
-            int fuelAmount = stack.getOrDefault(TFMGDataComponents.AMOUNT, 0);
-            String fuelType = stack.getOrDefault(TFMGDataComponents.FLAMETHROWER_FUEL, "fallback");
-            if (fuelType.isEmpty()) fuelType = "fallback";
-            FlamethrowerFuel fuel = FlamethrowerFuel.createForLegacy(registryAccess, fuelType, fuelAmount);
-            stack.set(TFMGDataComponents.FLAMETHROWER, fuel);
-            stack.remove(TFMGDataComponents.FLAMETHROWER_FUEL); stack.remove(TFMGDataComponents.AMOUNT);
-            return true;
-        }
-        return false;
     }
 
     @Override

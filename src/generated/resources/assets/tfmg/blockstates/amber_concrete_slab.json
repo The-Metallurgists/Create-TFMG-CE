@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "tfmg:block/amber_concrete_bottom"
+    },
+    "type=double": {
+      "model": "tfmg:block/amber_concrete"
+    },
+    "type=top": {
+      "model": "tfmg:block/amber_concrete_top"
+    }
+  }
+}

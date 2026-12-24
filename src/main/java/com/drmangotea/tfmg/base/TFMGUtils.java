@@ -1,11 +1,22 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.base;
 
 import com.drmangotea.tfmg.TFMGRegistries;
 import com.drmangotea.tfmg.base.lang.TFMGLang;
 import com.drmangotea.tfmg.base.lang.TFMGTexts;
-import com.drmangotea.tfmg.base.spark.ElectricSparkParticle;
 import com.drmangotea.tfmg.base.spark.Spark;
-import com.drmangotea.tfmg.content.electricity.connection.cable_type.CableType;
+import com.drmangotea.tfmg.content.electricity.IElectric;
+import com.drmangotea.tfmg.content.electricity.ElectricalNetwork;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.transformers.large.LargeTransformerBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.wires.cable_type.CableType;
+import com.drmangotea.tfmg.content.electricity.simulation.nodes.ConnectingElectricalNode;
+import com.drmangotea.tfmg.content.electricity.simulation.nodes.ElectricalNode;
 import com.drmangotea.tfmg.content.machinery.vat.electrode_holder.electrode.Electrode;
 import com.drmangotea.tfmg.registry.TFMGEntityTypes;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
@@ -19,32 +30,30 @@ import net.createmod.ponder.api.level.PonderLevel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.apache.commons.lang3.StringUtils;
 import org.joml.Quaterniond;
 
-import java.util.Arrays;
-import java.util.List;
+import java.time.LocalDate;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class TFMGUtils {
@@ -56,114 +65,112 @@ public class TFMGUtils {
             case EAST -> 270F;
         };
     }
-	
-    public static void createFireExplosion(Level level, Entity entity, BlockPos pos, int sparkAmount, float radius) {
 
+    public static List<Direction> invertDirections(List<Direction> directions) {
+		return directions.stream().map(Direction::getOpposite).toList();
+    }
+
+	/** @param be a BlockEntity
+	 * @param point the point to find the nearest node to
+	 * @return the {@link ConnectingElectricalNode} closest to {@code point}. If no valid node exists at this location, it returns {@code null}
+	 */
+    public static ConnectingElectricalNode closestNode(IElectric be, Vec3 point) {
+		if (be == null)
+			return null;
+		
+		if (be instanceof LargeTransformerBlockEntity t && !t.isMainPart) {
+			return closestNode(t.getControlledBlock(), point);
+		}
+		
+		return closestNode(be.getNetwork(), be.getPos(), point);
+	}
+	
+	/** @param network the ElectricalNetwork to search
+	 * @param pos the position to check within the network
+	 * @param point the point to find the nearest node to
+	 * @return the {@link ConnectingElectricalNode} closest to {@code point}. If no valid node exists at this location, it returns {@code null}
+	 */
+	public static ConnectingElectricalNode closestNode(ElectricalNetwork network, BlockPos pos, Vec3 point) {
+		var nodes = network.getNodes(pos).values();
+		if (nodes.isEmpty()) return null;
+		float closestDistance = 1000f;
+		ConnectingElectricalNode closestConnector = null;
+		for(ElectricalNode n : nodes) {
+			if (!(n instanceof ConnectingElectricalNode node)) continue;
+			float distance = TFMGUtils.getDistance(point, node.getGlobalPosition());
+			if (distance >= closestDistance) continue;
+			closestDistance = distance;
+			closestConnector = node;
+		}
+		return closestConnector;
+	}
+
+	
+    public static void createFireExplosion(Level level, Entity entity, Vec3 pos, int sparkAmount, float radius) {
         if (level.isClientSide && entity != null) level.broadcastEntityEvent(entity, (byte) 3);
 
         for (int i = 0; i < sparkAmount; i++) {
-            float x = level.random.nextFloat() * 360;
-            float y = level.random.nextFloat() * 360;
-            float z = level.random.nextFloat() * 360;
+            float x = level.random.nextFloat() * Mth.TWO_PI;
+            float y = level.random.nextFloat() * Mth.TWO_PI;
+            float z = level.random.nextFloat() * Mth.TWO_PI;
             Spark spark = TFMGEntityTypes.SPARK.create(level);
-            spark.moveTo(pos.getX(), pos.getY() + 1, pos.getZ());
+			if (spark == null) continue;
+            spark.moveTo(pos.x(), pos.y() + 1, pos.z());
 
-            float f = -Mth.sin(y * ((float) Math.PI / 180F)) * Mth.cos(x * ((float) Math.PI / 180F));
-            float f1 = -Mth.sin((x + z) * ((float) Math.PI / 180F));
-            float f2 = Mth.cos(y * ((float) Math.PI / 180F)) * Mth.cos(x * ((float) Math.PI / 180F));
+            float f = -Mth.sin(y) * Mth.cos(x);
+            float f1 = -Mth.sin(x + z);
+            float f2 = Mth.cos(y) * Mth.cos(x);
             spark.shoot(f, f1, f2, 0.3f, 1);
             level.addFreshEntity(spark);
         }
-        level.explode(null, pos.getX(), pos.getY(), pos.getZ(), radius, Level.ExplosionInteraction.BLOCK);
+        level.explode(null, pos.x(), pos.y(), pos.z(), radius, Level.ExplosionInteraction.BLOCK);
     }
-	
-    public static void playSound(Level level, BlockPos pos, SoundEvent sound, SoundSource source){
-        playSound(level,pos,sound,source,1,1,null);
+
+    public static void playSound(Level level, BlockPos pos, SoundEvent sound, SoundSource source) {
+        playSound(level, pos, sound, source, 1, 1, null);
     }
-    public static void playSound(Level level, BlockPos pos, SoundEvent sound, SoundSource source, Player player){
-        playSound(level,pos,sound,source,1,1,player);
+
+    public static void playSound(Level level, BlockPos pos, SoundEvent sound, SoundSource source, Player player) {
+        playSound(level, pos, sound, source, 1, 1, player);
     }
-    public static void playSound(Level level, BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch){
-        playSound(level,pos,sound,source,volume,pitch,null);
+
+    public static void playSound(Level level, BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch) {
+        playSound(level, pos, sound, source, volume, pitch, null);
     }
+
     public static void playSound(Level level, BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch, Player player) {
-        level.playSound(player,pos,sound,source,volume,pitch);
+        level.playSound(player, pos, sound, source, volume, pitch);
     }
 
+	//what is this even for?
     public static void blowUpTank(FluidTankBlockEntity tank, int power) {
-        if (tank == null || tank.getControllerBE() == null) return;
+        if (tank == null) return;
         FluidTankBlockEntity be = tank.getControllerBE();
+		if (be == null) return;
+		BlockPos pos = be.getBlockPos();
+		Level level = be.getLevel();
+		if (level == null) return;
 
-        for (int xOffset = 0; xOffset < be.getWidth(); xOffset++) {
-            for (int zOffset = 0; zOffset < be.getWidth(); zOffset++) {
-                for (int yOffset = 0; yOffset < be.getHeight(); yOffset++) {
+        for (int X = 0; X < be.getWidth(); X++) { for (int Z = 0; Z < be.getWidth(); Z++) { for (int Y = 0; Y < be.getHeight(); Y++) {
+			level.destroyBlock(pos.offset(X, Y, Z), false);
+		} } }
 
-                    BlockPos pos = be.getBlockPos().offset(xOffset, yOffset, zOffset);
-
-                    be.getLevel().destroyBlock(pos, false);
-                }
-            }
-        }
-
-        createFireExplosion(be.getLevel(), null, new BlockPos(be.getBlockPos().getX() + (be.getWidth() / 2), be.getBlockPos().getY() + (be.getHeight() / 2), be.getBlockPos().getZ() + (be.getWidth() / 2)), power * 15, (float) power);
+        createFireExplosion(level, null, Vec3.atLowerCornerWithOffset(pos, be.getWidth()  * 0.5f, be.getHeight()  * 0.5f, be.getWidth() * 0.5f), power * 15, (float) power);
     }
 
-    public static void createOutline(Vec3 pos1, Vec3 pos2,String name,Color color){
-        createOutline(pos1,pos2,name,color,1/32f);
+    public static void createOutline(Vec3 pos1, Vec3 pos2, String name, Color color) {
+        createOutline(pos1, pos2, name, color, 1 / 32f);
     }
 
-    public static void createOutline(Vec3 pos1, Vec3 pos2,String name,Color color,float width){
+    public static void createOutline(Vec3 pos1, Vec3 pos2, String name, Color color, float width) {
         Outliner.getInstance().showAABB(name, new AABB(pos1, pos2))
                 .lineWidth(width)
                 .colored(color);
     }
 
     public static String fromId(String key) {
-        String s = key.replace("_", " ");
-        s = Arrays.stream(StringUtils.splitByCharacterTypeCamelCase(s)).map(StringUtils::capitalize).collect(Collectors.joining(" "));
-        s = StringUtils.normalizeSpace(s);
-        return s;
-    }
-
-    public static String toHumanReadable(String key) {
-        String s = key.replace("_", " ");
-        s = Arrays.stream(StringUtils.splitByCharacterTypeCamelCase(s)).map(StringUtils::capitalize).collect(Collectors.joining(" "));
-        s = StringUtils.normalizeSpace(s);
-        return s;
-    }
-
-    @Deprecated(forRemoval = true, since = "1.2.5")
-    public static void spawnElectricParticles(Level level, BlockPos pos) {
-        spawnElectricParticles(level, new Vec3(pos.getX(), pos.getY(), pos.getZ()));
-    }
-
-    @Deprecated(forRemoval = true, since = "1.2.5")
-    public static void spawnElectricParticles(Level level, Vec3 pos) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        RandomSource r = serverLevel.getRandom();
-
-        for (int i = 0; i < r.nextInt(40); i++) {
-            double x = (r.nextDouble() - 0.5) * 0.02;
-            double y = (r.nextDouble() - 0.5) * 0.02;
-            double z = (r.nextDouble() - 0.5) * 0.02;
-
-            ParticleOptions data = new ElectricSparkParticle.Data();
-
-            serverLevel.sendParticles(
-                    data,
-                    pos.x,
-                    pos.y + 0.5,
-                    pos.z,
-                    1,
-                    x,
-                    y,
-                    z,
-                    0.02
-            );
-        }
+        return StringUtils.normalizeSpace(Arrays.stream(key.split("_"))
+			.map(StringUtils::capitalize).collect(Collectors.joining(" ")));
     }
 	
 	public static void spawnSmokeParticles(Level level, BlockPos pos) {
@@ -191,8 +198,17 @@ public class TFMGUtils {
 			spawnSmokeParticles(world, x + random.nextFloat()*spread, y + 1, z + random.nextFloat() * spread);
 		}
 	}
-
-    public static float getDistance(BlockPos pos1, BlockPos pos2, boolean is2d) {
+	
+	public static float getDistance(Vec3 pos1, Vec3 pos2) {
+		double x = Math.abs(pos1.x() - pos2.x());
+		double y = Math.abs(pos1.y() - pos2.y());
+		double z = Math.abs(pos1.z() - pos2.z());
+		
+		
+		return (float) Math.sqrt(x * x + z * z + y * y);
+	}
+	
+	public static float getDistance(BlockPos pos1, BlockPos pos2, boolean is2d) {
         float x = Math.abs(pos1.getX() - pos2.getX());
         float y = Math.abs(pos1.getY() - pos2.getY());
         float z = Math.abs(pos1.getZ() - pos2.getZ());
@@ -200,32 +216,52 @@ public class TFMGUtils {
         return (float) Math.sqrt(x * x + z * z + (is2d ? 0: y * y));
     }
 	
-	//for Sable stuff:
-	public static Vec3 rotateQuat(final Vec3 V, final Quaterniond Q) {
-		final Quaterniond q = new Quaterniond((float) V.x, (float) V.y, (float) V.z, 0.0f);
-		final Quaterniond Q2 = new Quaterniond(Q);
-		q.mul(Q2);
-		Q2.conjugate();
-		Q2.mul(q);
-		return new Vec3(Q2.x(), Q2.y(), Q2.z());
+	public static Vec3 getGunBarrelVec(LivingEntity entity, boolean mainHand, Vec3 rightHandForward) {
+		Vec3 start = entity.position().add(0, entity.getEyeHeight(), 0);
+		int flip = mainHand == (entity.getMainArm() == HumanoidArm.RIGHT) ? -1 : 1;
+		Vec3 barrelPosNoTransform = new Vec3(flip * rightHandForward.x, rightHandForward.y, rightHandForward.z)
+			.xRot(-entity.getXRot() * Mth.DEG_TO_RAD)
+			.yRot(-entity.getYRot() * Mth.DEG_TO_RAD);
+		return start.add(barrelPosNoTransform);
 	}
 	
-	@Deprecated(since = "1.2.5")
-	public static void createStorageTooltip(BlockEntity be, List<Component> tooltip) {
-        createFluidTooltip(be, tooltip);
-        createItemTooltip(be, tooltip);
-    }
-
-    /// makes a goggle tooltip for every tank a block entity has
-	@Deprecated(since = "1.2.5")
-    public static boolean createFluidTooltip(BlockEntity be, List<Component> tooltip) {
-        if (be.getLevel() == null)
-            return false;
-
-        IFluidHandler handler = be.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), null);
-
-		return createFluidTooltip(tooltip, handler);
-    }
+	//for Sable stuff:
+	public static Vec3 rotateQuat(final Vec3 V, final Quaterniond Q) {
+		double
+			qww = Q.w*Q.w,
+			qwx = Q.w*Q.x, qxx = Q.x*Q.x, qxy = Q.x*Q.y,
+			qwy = Q.w*Q.y, qyy = Q.y*Q.y, qyz = Q.y*Q.z,
+			qwz = Q.w*Q.z, qzz = Q.z*Q.z, qzx = Q.x*Q.z;
+		
+		double
+			x = org.joml.Math.fma(V.x, qww + qxx - qyy - qzz, 2d * org.joml.Math.fma(V.y, qxy - qwz, V.z*(qzx + qwy))),
+			y = org.joml.Math.fma(V.y, qww + qyy - qzz - qxx, 2d * org.joml.Math.fma(V.z, qyz - qwx, V.x*(qxy + qwz))),
+			z = org.joml.Math.fma(V.z, qww + qzz - qxx - qyy, 2d * org.joml.Math.fma(V.x, qzx - qwy, V.y*(qyz + qwx)));
+		
+		return new Vec3(x, y, z);
+	}
+	
+	public static EnumMap<Direction, Vec3> getRotatedNormals(final Quaterniond Q) {
+		double
+			qww = Q.w*Q.w,
+			qwx = Q.w*Q.x, qxx = Q.x*Q.x, qxy = Q.x*Q.y,
+			qwy = Q.w*Q.y, qyy = Q.y*Q.y, qyz = Q.y*Q.z,
+			qwz = Q.w*Q.z, qzz = Q.z*Q.z, qzx = Q.x*Q.z;
+		
+		double
+			XX = qww + qxx - qyy - qzz, XY = 2d*(qxy - qwz), XZ = 2d*(qzx + qwy),
+			YY = qww + qyy - qzz - qxx, YZ = 2d*(qyz - qwx), YX = 2d*(qxy + qwz),
+			ZZ = qww + qzz - qxx - qyy, ZX = 2d*(qzx - qwy), ZY = 2d*(qyz + qwx);
+		
+		return new EnumMap<>(Map.of(
+			Direction.DOWN,  new Vec3(-XY,-YY,-ZY), //( 0,-1, 0)
+			Direction.UP,    new Vec3( XY, YY, ZY), //( 0, 1, 0)
+			Direction.NORTH, new Vec3(-XZ,-YZ,-ZZ), //( 0, 0,-1)
+			Direction.SOUTH, new Vec3( XZ, YZ, ZZ), //( 0, 0, 1)
+			Direction.WEST,  new Vec3(-XX,-YX,-ZX), //(-1, 0, 0)
+			Direction.EAST,  new Vec3( XX, YX, ZX)  //( 1, 0, 0)
+		));
+	}
 	
 	public static LangBuilder fluidOutOfCapacity(int volume, ChatFormatting style, int capacity) {
 		LangBuilder mb = CreateLang.translate("generic.unit.millibuckets");
@@ -283,16 +319,6 @@ public class TFMGUtils {
 		}
 		
 		return true;
-	}
-	
-	@Deprecated(since = "1.2.5")
-	public static boolean createItemTooltip(BlockEntity be, List<Component> tooltip) {
-		if (be.getLevel() == null)
-			return false;
-		
-		IItemHandler handler = be.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), null);
-		
-		return createItemTooltip(tooltip, handler);
 	}
 	
 	/// Populates a tooltip with information about the items contained
@@ -372,10 +398,6 @@ public class TFMGUtils {
             tank.setFluid(new FluidStack(resource.getFluid(), Math.min(tank.getFluidAmount() + resource.getAmount(), tank.getCapacity())));
     }
 
-    public static Iterable<BlockPos> AABBtoBlockPos(AABB aabb) {
-        return BlockPos.betweenClosed(new BlockPos((int) aabb.minX, (int) aabb.minY, (int) aabb.minZ), new BlockPos((int) aabb.maxX, (int) aabb.maxY, (int) aabb.maxZ));
-    }
-
     /// //////////////////////
 
     public static Electrode getElectrode(ResourceLocation key) {
@@ -400,5 +422,38 @@ public class TFMGUtils {
             }
         }
         return false;
+    }
+
+    public static Color blendColours(Color... c) {
+        if (c == null || c.length == 0) {
+            return null;
+        }
+        float ratio = 1f / ((float) c.length);
+
+        int a = 0;
+        int r = 0;
+        int g = 0;
+        int b = 0;
+
+        for (Color color : c) {
+            int rgb = color.getRGB();
+            int a1 = (rgb >> 24 & 0xff);
+            int r1 = ((rgb & 0xff0000) >> 16);
+            int g1 = ((rgb & 0xff00) >> 8);
+            int b1 = (rgb & 0xff);
+            a = (int) (a + (a1 * ratio));
+            r = (int) (r + (r1 * ratio));
+            g = (int) (g + (g1 * ratio));
+            b = (int) (b + (b1 * ratio));
+        }
+
+        return new Color(a << 24 | r << 16 | g << 8 | b);
+    }
+
+    public static boolean isAprilFirst() {
+        LocalDate date = LocalDate.now();
+        int day = date.getDayOfMonth();
+        int month = date.getMonthValue();
+        return month == 4 && day == 1;
     }
 }

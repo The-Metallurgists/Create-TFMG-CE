@@ -1,9 +1,16 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.machinery.vat.freezer;
 
 import com.drmangotea.tfmg.base.lang.TFMGTexts;
 import com.drmangotea.tfmg.config.TFMGConfigs;
-import com.drmangotea.tfmg.content.electricity.base.ElectricBlockEntity;
 import com.drmangotea.tfmg.content.machinery.vat.base.IVatMachine;
+import com.drmangotea.tfmg.content.electricity.content.devices.base.ResistiveLoadBlockEntity;
 import com.drmangotea.tfmg.content.machinery.vat.base.VatBlock;
 import com.drmangotea.tfmg.content.machinery.vat.base.VatBlockEntity;
 import com.drmangotea.tfmg.content.machinery.vat.base.registry.operations.VatOperation;
@@ -18,7 +25,7 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.List;
 
-public class FreezerBlockEntity extends ElectricBlockEntity implements IVatMachine {
+public class FreezerBlockEntity extends ResistiveLoadBlockEntity implements IVatMachine {
 
     public boolean updateVat = false;
     public FreezerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -36,23 +43,14 @@ public class FreezerBlockEntity extends ElectricBlockEntity implements IVatMachi
         }
     }
 
-    @Override
-    public int getMaxVoltage() {
-        return 20000;
-    }
-
-    @Override
-    public int getMaxCurrent() {
-        return 400;
-    }
 
     public boolean isOperational(){
-        return getCurrent() >= TFMGConfigs.common().machines.freezerMinimumCurrent.get() && canWork();
+        return current > TFMGConfigs.common().machines.freezerMinimumCurrent.get();
     }
 
     @Override
     public VatOperation getOperationId() {
-        return TFMGVatOperations.FREEZING.get();
+        return TFMGVatOperations.FREEZER.get();
     }
 
     @Override
@@ -67,7 +65,7 @@ public class FreezerBlockEntity extends ElectricBlockEntity implements IVatMachi
 
     @Override
     public boolean makeMultimeterTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        boolean operational = getCurrent() >= TFMGConfigs.common().machines.freezerMinimumCurrent.get();
+        boolean operational = current >= TFMGConfigs.common().machines.freezerMinimumCurrent.get();
         TFMGTexts.CommonMachines.state("goggles." + (operational ? "operational" : "not_operational")).style(operational ? ChatFormatting.GREEN : ChatFormatting.RED).forGoggles(tooltip);
         if (!operational)
             TFMGTexts.Multimeter.notEnoughCurrent(TFMGConfigs.common().machines.freezerMinimumCurrent.get()).forGoggles(tooltip);
@@ -76,14 +74,9 @@ public class FreezerBlockEntity extends ElectricBlockEntity implements IVatMachi
     }
 
     @Override
-    public float resistance() {
-        return 75;
-    }
-
-    @Override
-    public void onNetworkChanged(int oldVoltage, float oldPower) {
-        super.onNetworkChanged(oldVoltage, oldPower);
-        this.updateVat = true;
+    public void onUpdated() {
+        super.onUpdated();
+		updateVat = true;
     }
 
     @Override

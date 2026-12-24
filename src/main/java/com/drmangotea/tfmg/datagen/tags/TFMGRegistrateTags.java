@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.datagen.tags;
 
 import com.drmangotea.tfmg.TFMG;
@@ -8,6 +15,7 @@ import com.drmangotea.tfmg.registry.TFMGTags;
 import com.simibubi.create.foundation.data.TagGen;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -20,30 +28,27 @@ public class TFMGRegistrateTags {
     public static void addGenerators() {
         REGISTRATE.addDataGenerator(ProviderType.BLOCK_TAGS, TFMGRegistrateTags::genBlockTags);
         REGISTRATE.addDataGenerator(ProviderType.ITEM_TAGS, TFMGRegistrateTags::genItemTags);
-        //REGISTRATE.addDataGenerator(TFMGDatagen.ENGINE_FUEL_TAGS, TFMGRegistrateTags::genEngineFuelTags);
-       // TFMG.REGISTRATE.addDataGenerator(ProviderType.FLUID_TAGS, TFMGRegistrateTags::genFluidTags);
-       // TFMG.REGISTRATE.addDataGenerator(ProviderType.ENTITY_TAGS, TFMGRegistrateTags::genEntityTags);
     }
+
     private static void genItemTags(RegistrateTagsProvider<Item> provIn) {
-        TagGen.CreateTagsProvider<Item> prov = new TagGen.CreateTagsProvider<>(provIn, Item::builtInRegistryHolder);
+		TagGen.CreateTagsProvider<Item> prov = new TagGen.CreateTagsProvider<>(provIn,
+			i -> BuiltInRegistries.ITEM.getHolderOrThrow(BuiltInRegistries.ITEM.getResourceKey(i).orElseThrow())
+		);
 
         prov.tag(Tags.Items.RODS)
                 .add(Items.STICK);
 
         prov.tag(TFMGTags.Items.ENGINE_CYLINDER.tag)
-                .add(TFMGItems.DIESEL_ENGINE_CYLINDER.get(), TFMGItems.SIMPLE_ENGINE_CYLINDER.get(), TFMGItems.ENGINE_CYLINDER.get(), TFMGItems.AUTOGAS_ENGINE_CYLINDER.get())
-                .addOptional(TFMG.asResource("chemica:biodiesel_engine_cylinder"))
-                .addOptional(TFMG.asResource("chemica:ethanol_engine_cylinder"))
-                .addOptional(TFMG.asResource("chemica:high_cetane_engine_cylinder"))
-                .addOptional(TFMG.asResource("chemica:high_octane_engine_cylinder"));
+                .add(TFMGItems.DIESEL_ENGINE_CYLINDER.get(), TFMGItems.SIMPLE_ENGINE_CYLINDER.get(), TFMGItems.ENGINE_CYLINDER.get(), TFMGItems.AUTOGAS_ENGINE_CYLINDER.get());
 
         prov.tag(TFMGTags.Items.ENGINE_TURBINE.tag)
-                .add(TFMGItems.TURBINE_BLADE.get())
-                .addOptional(TFMG.asResource("chemica:hydrogen_turbine_blade"));
+                .add(TFMGItems.TURBINE_BLADE.get());
     }
 
     private static void genBlockTags(RegistrateTagsProvider<Block> provIn) {
-        TagGen.CreateTagsProvider<Block> prov = new TagGen.CreateTagsProvider<>(provIn, Block::builtInRegistryHolder);
+        TagGen.CreateTagsProvider<Block> prov = new TagGen.CreateTagsProvider<>(provIn,
+			b -> BuiltInRegistries.BLOCK.getHolderOrThrow(BuiltInRegistries.BLOCK.getResourceKey(b).orElseThrow())
+		);
 
         prov.tag(TFMGTags.Blocks.PUMPJACK_HEAD.tag)
                 .add(Blocks.IRON_BLOCK);

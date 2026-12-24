@@ -1,13 +1,21 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg;
 
 import com.drmangotea.tfmg.base.*;
+import com.drmangotea.tfmg.content.electricity.saved_data.NetworkDataManager;
+import com.drmangotea.tfmg.content.electricity.ElectricalNetworkManager;
+import com.drmangotea.tfmg.datagen.TFMGDatagen;
 import com.drmangotea.tfmg.base.fluid.TFMGFluidInteractions;
 import com.drmangotea.tfmg.config.TFMGConfigs;
 import com.drmangotea.tfmg.content.decoration.pipes.TFMGPipes;
-import com.drmangotea.tfmg.content.electricity.base.ElectricNetworkManager;
-import com.drmangotea.tfmg.content.items.weapons.explosives.thermite_grenades.fire.TFMGColoredFires;
+import com.drmangotea.tfmg.base.fire.TFMGColoredFires;
 import com.drmangotea.tfmg.content.world.LevelDataHandler;
-import com.drmangotea.tfmg.datagen.TFMGDatagen;
 import com.drmangotea.tfmg.registry.*;
 import com.drmangotea.tfmg.worldgen.TFMGFeatures;
 import com.mojang.logging.LogUtils;
@@ -41,7 +49,10 @@ public class TFMG {
      */
     public static final Random RANDOM = new Random();
     public static final String MOD_ID = "tfmg";
-    public static final ElectricNetworkManager NETWORK_MANAGER = new ElectricNetworkManager();
+
+    public static final ElectricalNetworkManager ELECTRIC_NETWORK_MANAGER = new ElectricalNetworkManager();
+    public static final NetworkDataManager ELECTRICAL_NETWORK_DATA = new NetworkDataManager();
+
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public static final TFMGRegistrate REGISTRATE = TFMGRegistrate.create(MOD_ID)
@@ -59,9 +70,11 @@ public class TFMG {
         TFMGMixerModes.init();
         TFMGVatOperations.init();
         TFMGVatTypes.init();
+        TFMGEngineUpgrades.init();
         TFMGCableTypes.init();
         TFMGEngineTypes.init();
         TFMGDisplaySources.init();
+		TFMGDisplayTargets.init();
         TFMGCreativeTabs.register(modEventBus);
         TFMGBlocks.init();
         TFMGPipes.init();
@@ -74,14 +87,17 @@ public class TFMG {
         TFMGEncasedBlocks.init();
         TFMGPaletteBlocks.init();
 
+		TFMGElectricalProperties.register(modEventBus);
         TFMGParticleTypes.register(modEventBus);
         TFMGPlacementModifiers.register(modEventBus);
+        TFMGHeightProviders.register(modEventBus);
         TFMGDataComponents.register(modEventBus);
         TFMGDataAttachments.register(modEventBus);
         TFMGMobEffects.register(modEventBus);
         TFMGRecipeTypes.register(modEventBus);
         TFMGColoredFires.register(modEventBus);
         TFMGFeatures.register(modEventBus);
+        TFMGConditionCodecs.register(modEventBus);
         TFMGMountedStorageTypes.register();
 
         NeoForge.EVENT_BUS.register(LevelDataHandler.instance);

@@ -1,8 +1,19 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.integration.jei;
 
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import com.drmangotea.tfmg.registry.TFMGTags;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
+import com.simibubi.create.foundation.gui.AllGuiTextures;
+import mezz.jei.api.gui.drawable.IDrawable;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.RegistryAccess;
@@ -79,5 +90,25 @@ public class TFMGJeiConstants {
         }
 
         return engineTurbines;
+    }
+
+	@NothingNullByDefault
+    public static IDrawable asDrawable(AllGuiTextures texture) {
+        return new IDrawable() {
+            @Override
+            public int getWidth() {
+                return texture.getWidth();
+            }
+
+            @Override
+            public int getHeight() {
+                return texture.getHeight();
+            }
+
+            @Override
+            public void draw(GuiGraphics graphics, int xOffset, int yOffset) {
+                texture.render(graphics, xOffset, yOffset);
+            }
+        };
     }
 }

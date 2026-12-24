@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tfmg:tag_filled",
+      "tag": "c:dyes/tan"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_tan_rebar_concrete": {
+      "conditions": {
+        "items": [
+          {
+            "items": "tfmg:tan_rebar_concrete"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "tfmg:stonecutting/tan_rebar_concrete_wall_from_tan_rebar_concrete_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_tan_rebar_concrete"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "tfmg:stonecutting/tan_rebar_concrete_wall_from_tan_rebar_concrete_stonecutting"
+    ]
+  }
+}

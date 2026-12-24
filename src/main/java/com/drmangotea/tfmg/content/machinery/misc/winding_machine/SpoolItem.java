@@ -1,18 +1,30 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.content.machinery.misc.winding_machine;
 
 import com.drmangotea.tfmg.TFMG;
 import com.drmangotea.tfmg.TFMGRegistries;
 import com.drmangotea.tfmg.base.TFMGUtils;
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import com.drmangotea.tfmg.base.lang.TFMGLang;
-import com.drmangotea.tfmg.content.electricity.connection.cable_type.CableType;
-import com.drmangotea.tfmg.content.electricity.connection.cables.CableConnection;
-import com.drmangotea.tfmg.content.electricity.connection.cables.CableConnectorBlockEntity;
+import com.drmangotea.tfmg.content.electricity.IElectric;
+import com.drmangotea.tfmg.content.electricity.ElectricalNetworkManager;
+import com.drmangotea.tfmg.content.electricity.ElectricalNetwork;
+import com.drmangotea.tfmg.content.electricity.WireConnection;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.transformers.large.LargeTransformerBlockEntity;
+import com.drmangotea.tfmg.content.electricity.simulation.nodes.ConnectingElectricalNode;
 import com.drmangotea.tfmg.registry.TFMGDataComponents;
 import com.drmangotea.tfmg.registry.TFMGItems;
 import com.simibubi.create.content.kinetics.deployer.DeployerFakePlayer;
+import dev.ryanhcode.sable.companion.SableCompanion;
+import dev.ryanhcode.sable.companion.SubLevelAccess;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
@@ -25,17 +37,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.List;
 import java.util.Objects;
 
-import static com.drmangotea.tfmg.base.blocks.WallMountBlock.FACING;
+import static com.drmangotea.tfmg.base.TFMGUtils.closestNode;
 
+@NothingNullByDefault
 public class SpoolItem extends Item {
     public final int barColor;
     public final ResourceLocation cableTypeKey;
@@ -46,6 +58,83 @@ public class SpoolItem extends Item {
         this.cableTypeKey = cableTypeKey;
     }
 
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        Vec3 clickPosition = context.getClickLocation();
+		BlockPos pos1 = context.getClickedPos();
+		Player player = context.getPlayer();
+		ItemStack stack = context.getItemInHand();
+		
+		SubLevelAccess sl1 = SableCompanion.INSTANCE.getContaining(level, pos1);
+		if (sl1 != null) TFMG.LOGGER.info("[Spool] pos1({}) is on a sublevel!", pos1);
+		
+		if (player == null)
+			return InteractionResult.PASS;
+		
+		BlockEntity blockEntity = level.getBlockEntity(pos1);
+		
+		if (blockEntity instanceof WindingMachineBlockEntity be) {
+			if (player instanceof DeployerFakePlayer && stack.is(TFMGItems.EMPTY_SPOOL))
+				return InteractionResult.PASS;
+			
+			ItemStack oldSpool = ItemStack.EMPTY;
+			if (!be.getSpool().isEmpty()) {
+				oldSpool = be.getSpool();
+			}
+			be.setSpool(stack);
+			player.setItemInHand(context.getHand(), oldSpool);
+			be.sendData();
+			be.setChanged();
+			return InteractionResult.SUCCESS;
+		}
+		
+        if (!(blockEntity instanceof IElectric be))
+			return InteractionResult.PASS;
+		
+		ConnectingElectricalNode node1 = closestNode(be, clickPosition);
+
+		if (node1 == null) {
+			return InteractionResult.PASS;
+		}
+		
+		
+		BlockPos pos2 = stack.get(TFMGDataComponents.POSITION);
+		if (pos2 == null) {
+			stack.set(TFMGDataComponents.POSITION, pos1);
+			stack.set(TFMGDataComponents.CONNECTOR_ID, node1.getLocalId());
+		} else {
+			ElectricalNetwork network = ElectricalNetworkManager.getNetwork(level);
+
+			int id = stack.getOrDefault(TFMGDataComponents.CONNECTOR_ID, 0);
+			
+			if (!(level.getBlockEntity(pos2) instanceof IElectric b))
+				return InteractionResult.PASS;
+			
+			if ((b instanceof LargeTransformerBlockEntity t &&!t.isMainPart)) {
+				pos2 = t.getControlledBlock().getPos();
+			}
+			
+			SubLevelAccess sl2 = SableCompanion.INSTANCE.getContaining(level, pos2);
+			if (sl2 != null) TFMG.LOGGER.info("[Spool] pos2({}) is on a sublevel!", pos2);
+			
+			if (network.getNodes(pos2).get(id) instanceof ConnectingElectricalNode node2) {
+				int turns = stack.getOrDefault(TFMGDataComponents.SPOOL_AMOUNT,0);
+				float distance = TFMGUtils.getDistance(node1.getGlobalPosition(level), node2.getGlobalPosition(level))*4;
+				if (distance > turns) return InteractionResult.FAIL;
+				
+				stack.set(TFMGDataComponents.SPOOL_AMOUNT, (int)Math.max(0, turns - distance));
+				
+				network.connections.add(new WireConnection(node1.pos, node2.pos, cableTypeKey, true));
+				network.update();
+				TFMG.ELECTRICAL_NETWORK_DATA.markDirty();
+				stack.remove(TFMGDataComponents.CONNECTOR_ID);
+				stack.remove(TFMGDataComponents.POSITION);
+			}
+		}
+		return InteractionResult.SUCCESS;
+	}
+	
     public static boolean isDifferent(ItemStack using, ItemStack inserted) {
         if (using.is(inserted.getItem())) {
             return !using.getOrDefault(TFMGDataComponents.SPOOL_AMOUNT, 0).equals(inserted.getOrDefault(TFMGDataComponents.SPOOL_AMOUNT, 0));
@@ -53,13 +142,13 @@ public class SpoolItem extends Item {
         return true;
     }
 
-    @Override @ParametersAreNonnullByDefault
+    @Override
     public void onCraftedBy(ItemStack stack, Level level, Player player) {
         stack.set(TFMGDataComponents.SPOOL_AMOUNT, 1000);
         super.onCraftedBy(stack, level, player);
     }
 
-    @Override @NotNull @ParametersAreNonnullByDefault
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         BlockPos fallback = new BlockPos(0, level.getMaxBuildHeight() + 1, 0); // Impossible block position, better than 0,0,0
         ItemStack stack = player.getItemInHand(hand);
@@ -67,9 +156,8 @@ public class SpoolItem extends Item {
             BlockPos pos = stack.getOrDefault(TFMGDataComponents.POSITION, fallback);
             if (pos == fallback)
                 return InteractionResultHolder.pass(stack);
-            if (level.getBlockEntity(pos) instanceof CableConnectorBlockEntity be)
-                be.player = null;
             stack.remove(TFMGDataComponents.POSITION);
+            stack.remove(TFMGDataComponents.CONNECTOR_ID);
             if (level.isClientSide)
                 player.displayClientMessage(
 					TFMGLang.translateDirect("wires.removed_data").withStyle(ChatFormatting.YELLOW),
@@ -80,156 +168,40 @@ public class SpoolItem extends Item {
         return super.use(level, player, hand);
     }
 
-    @Override @ParametersAreNonnullByDefault
-    @OnlyIn(Dist.CLIENT)
+    @Override @OnlyIn(Dist.CLIENT)
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         String text = TFMGLang.translateDirect("tooltip.coils").getString();
         tooltip.add(TFMGLang.text(text + stack.getOrDefault(TFMGDataComponents.SPOOL_AMOUNT, 0)).component().withStyle(ChatFormatting.GREEN));
 
-        if (stack.get(TFMGDataComponents.POSITION) == null)
-            return;
         BlockPos pos = stack.get(TFMGDataComponents.POSITION);
         if (pos != null)
             tooltip.add(TFMGLang.text(pos.getX() + " " + pos.getY() + " " + pos.getZ()).component().withStyle(ChatFormatting.AQUA));
         super.appendHoverText(stack, context, tooltip, flag);
     }
 
-    @Override @NotNull
-    public InteractionResult useOn(UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
-        Player player = context.getPlayer();
-        ItemStack stack = context.getItemInHand();
-
-        BlockPos fallback = new BlockPos(0, level.getMaxBuildHeight() + 1, 0); // Impossible block position, better than 0,0,0
-        BlockPos posToConnect = stack.getOrDefault(TFMGDataComponents.POSITION, fallback);
-
-        BlockState state = level.getBlockState(pos);
-
-        Direction direction = state.hasProperty(FACING) ? state.getValue(FACING) : null;
-
-        if (player == null)
-            return InteractionResult.PASS;
-
-        if (level.getBlockEntity(pos) instanceof WindingMachineBlockEntity be) {
-            if (player instanceof DeployerFakePlayer && stack.is(TFMGItems.EMPTY_SPOOL))
-                return InteractionResult.PASS;
-
-            ItemStack oldSpool = ItemStack.EMPTY;
-            if (!be.getSpool().isEmpty()) {
-                oldSpool = be.getSpool();
-            }
-            be.setSpool(stack);
-            player.setItemInHand(context.getHand(), oldSpool);
-            be.sendData();
-            be.setChanged();
-            return InteractionResult.SUCCESS;
-        }
-        if (!stack.has(TFMGDataComponents.SPOOL_AMOUNT))
-            return InteractionResult.PASS;
-        if (!level.isClientSide) {
-            if (Objects.equals(cableTypeKey, TFMG.asResource("empty")))
-                return InteractionResult.PASS;
-            for (int i = 0; i < 64; i++) {
-                if (direction != null && level.getBlockEntity(pos.relative(direction)) instanceof CableConnectorBlockEntity) {
-                    pos = pos.relative(direction);
-                } else break;
-            }
-        }
-
-        if (level.getBlockEntity(pos) instanceof CableConnectorBlockEntity be) {
-            if (stack.has(TFMGDataComponents.POSITION)) {
-                if (posToConnect.equals(pos)) {
-                    stack.remove(TFMGDataComponents.POSITION);
-                    if (level.isClientSide)
-                        player.displayClientMessage(TFMGLang.translateDirect("wires.cant_connect_itself")
-                                .withStyle(ChatFormatting.YELLOW), true);
-                    be.player = null;
-                    be.sendData();
-                    be.setChanged();
-                    return InteractionResult.SUCCESS;
-                }
-                for (int i = 0; i < 64; i++) {
-                    if (direction != null && level.getBlockEntity(posToConnect.relative(direction)) instanceof CableConnectorBlockEntity) {
-                        posToConnect = posToConnect.relative(direction);
-                    } else break;
-                }
-                if (level.getBlockEntity(posToConnect) instanceof CableConnectorBlockEntity otherBE) {
-                    CableType cableType = TFMGUtils.getCableType(cableTypeKey);
-
-                    CableConnection connection1 = new CableConnection(otherBE.getBlockPos(),be.getBlockPos(), cableType, true);
-                    CableConnection connection2 = new CableConnection(be.getBlockPos(),otherBE.getBlockPos(), cableType, false);
-
-                    double distance = otherBE.getBlockPos().distManhattan(be.getBlockPos());
-                    int turnsLeft = stack.getOrDefault(TFMGDataComponents.SPOOL_AMOUNT, 0);
-					int amount = Math.round((float)(distance / 4)*80);
-                    if (turnsLeft < amount) { return InteractionResult.PASS; }
-                    if (be.connections.contains(connection1) || otherBE.connections.contains(connection2)) {
-						if (level.isClientSide)
-                            player.displayClientMessage(TFMGLang.translateDirect("wires.connection_already_created")
-                                    .withStyle(ChatFormatting.YELLOW), true);
-                        be.player = null;
-                        be.sendData();
-                        be.setChanged();
-                        return InteractionResult.SUCCESS;
-                    }
-                    be.connections.add(connection1);
-                    otherBE.connections.add(connection2);
-
-                    stack.set(TFMGDataComponents.SPOOL_AMOUNT, turnsLeft - amount);
-                    be.player = null;
-                    otherBE.player = null;
-                    be.onConnected();
-                    otherBE.onConnected();
-                    be.updateConnections();
-                    otherBE.updateConnections();
-                    stack.remove(TFMGDataComponents.POSITION);
-                }
-                //
-                be.player = null;
-                if (!level.isClientSide()) {
-                    be.data.connectNextTick = true;
-                }
-            } else {
-                stack.set(TFMGDataComponents.POSITION, be.getBlockPos());
-                be.player = player;
-                be.color = barColor;
-                be.sendData();
-                be.setChanged();
-                if (!level.isClientSide())
-                    be.onPlaced();
-            }
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResult.PASS;
-    }
-
-
-    @Override @ParametersAreNonnullByDefault
+    @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean isSelected) {
-        if (stack.get(TFMGDataComponents.SPOOL_AMOUNT) == null)
+		var amount = stack.get(TFMGDataComponents.SPOOL_AMOUNT);
+        if (amount == null)
             return;
 
-        if (stack.get(TFMGDataComponents.SPOOL_AMOUNT) == 0 && entity instanceof Player player && !stack.is(TFMGItems.EMPTY_SPOOL.get())) {
+        if (amount == 0 && entity instanceof Player player && !stack.is(TFMGItems.EMPTY_SPOOL.get())) {
             player.getInventory().setItem(slot, TFMGItems.EMPTY_SPOOL.asStack());
         }
     }
 
-    @Override @ParametersAreNonnullByDefault
+    @Override
     public boolean isBarVisible(ItemStack stack) {
         return !Objects.equals(cableTypeKey, TFMG.asResource("empty")) && TFMGRegistries.CABLE_TYPE_REGISTRY.containsKey(cableTypeKey);
     }
 
-    @Override @ParametersAreNonnullByDefault
+    @Override
     public int getBarColor(ItemStack stack) {
         return barColor;
     }
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        if (stack.get(TFMGDataComponents.SPOOL_AMOUNT) == null)
-            return 13;
-
-        return (int) (13f * ((float) stack.get(TFMGDataComponents.SPOOL_AMOUNT) / 1000));
+        return (int) (13f * ((float) stack.getOrDefault(TFMGDataComponents.SPOOL_AMOUNT, 1000) / 1000));
     }
 }

@@ -1,20 +1,29 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.base;
 
-
 import com.drmangotea.tfmg.TFMG;
-import com.drmangotea.tfmg.base.blocks.TFMGHorizontalDirectionalBlock;
 import com.drmangotea.tfmg.base.blocks.TFMGVanillaBlockStates;
 import com.drmangotea.tfmg.base.data_storage.BrokenByExplosionCondition;
+import com.drmangotea.tfmg.base.dyes.DyedMaterialSetList;
 import com.drmangotea.tfmg.config.server.TFMGStress;
 import com.drmangotea.tfmg.content.decoration.FrameBlock;
 import com.drmangotea.tfmg.content.decoration.TrussBlock;
 import com.drmangotea.tfmg.content.decoration.concrete.ReinforcedBlocks;
 import com.drmangotea.tfmg.content.decoration.doors.TFMGSlidingDoorBlock;
+import com.drmangotea.tfmg.content.decoration.kinetics.cogs.TFMGCogWheelBlock;
+import com.drmangotea.tfmg.content.decoration.kinetics.cogs.TFMGCogwheelBlockItem;
 import com.drmangotea.tfmg.content.decoration.kinetics.encased.TFMGEncasedCogwheelBlock;
 import com.drmangotea.tfmg.content.decoration.kinetics.encased.TFMGEncasedShaftBlock;
 import com.drmangotea.tfmg.content.decoration.kinetics.flywheels.TFMGFlywheelBlock;
-import com.drmangotea.tfmg.content.electricity.connection.copycat_cable.CopycatCableBlock;
-import com.drmangotea.tfmg.content.electricity.lights.neon_tube.NeonTubeBlock;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.cables.copycat_cable.CopycatCableBlock;
+import com.drmangotea.tfmg.content.electricity.content.lights.neon_tube.NeonTubeBlock;
+import com.drmangotea.tfmg.recipes.condition.TagFilledCondition;
 import com.drmangotea.tfmg.registry.TFMGBlocks;
 import com.drmangotea.tfmg.registry.TFMGItems;
 import com.simibubi.create.AllBlocks;
@@ -23,14 +32,16 @@ import com.simibubi.create.content.contraptions.behaviour.DoorMovingInteraction;
 import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorMovementBehaviour;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
+import com.simibubi.create.content.kinetics.simpleRelays.BracketedKineticBlockModel;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogCTBehaviour;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 import com.simibubi.create.foundation.data.*;
-import com.simibubi.create.foundation.data.recipe.CommonMetal;
+import com.tterrag.registrate.builders.AbstractBuilder;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.providers.loot.RegistrateBlockLootTables;
+import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
@@ -40,8 +51,14 @@ import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.SingleItemRecipeBuilder;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -50,16 +67,18 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
+import net.neoforged.neoforge.client.model.generators.VariantBlockStateBuilder;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.conditions.ICondition;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.util.ArrayList;
 import java.util.function.Supplier;
 
 import static com.drmangotea.tfmg.TFMG.REGISTRATE;
+import static com.drmangotea.tfmg.datagen.recipes.TFMGRecipeProvider.I.shaft;
 import static com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour.interactionBehaviour;
 import static com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
 import static com.simibubi.create.foundation.data.BlockStateGen.axisBlock;
@@ -248,15 +267,60 @@ public class TFMGBuilderTransformers {
     }
 
     /// ////////////
-    public static BlockEntry<TFMGFlywheelBlock> flywheel(String name, NonNullFunction<BlockBehaviour.Properties, TFMGFlywheelBlock> block) {
+	
+	public static void numberedVariantBlockTextures(DataGenContext<Block, Block> ctx, RegistrateBlockstateProvider prov, String name, int n) {
+		VariantBlockStateBuilder vb = prov.getVariantBuilder(ctx.get());
+		VariantBlockStateBuilder.PartialBlockstate part = vb.partialState();
+		
+		ArrayList<ConfiguredModel> models = new ArrayList<>();
+		for (int i = 0; i < n; i++) {
+			models.add(part.modelForState().modelFile(prov.models().cubeAll(
+				i == 0 ? name : name + i,
+				TFMG.asResource("block/"+name+i)
+			)).buildLast());
+		}
+		
+		vb.addModels(vb.partialState(), models.toArray(ConfiguredModel[]::new));
+	}
+	
+	public static BlockBuilder<TFMGCogWheelBlock, CreateRegistrate> cogwheel(
+		String name, boolean large, TagKey<Item> ingot
+	) {
+		return REGISTRATE.block(name, large? TFMGCogWheelBlock::large : TFMGCogWheelBlock::small)
+			.initialProperties(SharedProperties::stone)
+			.transform(TFMGStress.setNoImpact())
+			.transform(axeOrPickaxe())
+			.blockstate(BlockStateGen.axisBlockProvider(false))
+			.onRegister(CreateRegistrate.blockModel(() -> BracketedKineticBlockModel::new))
+			.item(TFMGCogwheelBlockItem::new).build()
+			.recipe((ctx, prov) -> {
+				var builder = ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, ctx.get(), large ? 2 : 4)
+					.unlockedBy("has_ingot", RegistrateRecipeProvider.has(ingot))
+					.requires(AllBlocks.SHAFT)
+					.requires(ingot);
+				if (large) builder.requires(ingot);
+				builder.save(prov);
+			});
+	}
+	
+    public static BlockEntry<TFMGFlywheelBlock> flywheel(String name, TagKey<Item> ingot, NonNullFunction<BlockBehaviour.Properties, TFMGFlywheelBlock> block) {
         return REGISTRATE.block(name + "_flywheel", block)
                 .initialProperties(SharedProperties::softMetal)
                 .properties(BlockBehaviour.Properties::noOcclusion)
                 .transform(axeOrPickaxe())
                 .transform(TFMGStress.setNoImpact())
                 .blockstate(BlockStateGen.axisBlockProvider(true))
-                .item()
-                .transform(customItemModel())
+                .item().transform(customItemModel())
+				.recipe((ctx, prov) -> ShapedRecipeBuilder
+					.shaped(RecipeCategory.DECORATIONS, ctx.get(), 1)
+					.define('C', ingot)
+					.define('S', shaft())
+					.pattern("CCC")
+					.pattern("CSC")
+					.pattern("CCC")
+					.unlockedBy("has_ingot", RegistrateRecipeProvider.has(ingot))
+					.save(prov, TFMG.asResource(name + "_flywheel"))
+				)
                 .register();
     }
 
@@ -286,56 +350,8 @@ public class TFMGBuilderTransformers {
                 .register();
     }
 
-    public static final String[] COLORS = {"white", "blue", "light_blue", "red", "green", "lime", "pink", "magenta", "yellow", "gray", "light_gray", "brown", "cyan", "purple", "orange","black"};
-
-    public static void generateCautionBlocks() {
-
-
-        for (String color : COLORS) {
-
-            if(Objects.equals(color, "black"))
-                continue;
-
-            String firstLetter = color.substring(0, 1).toUpperCase();
-            String colorWithoutC = color.substring(1);
-
-            String upperCaseColor = firstLetter + colorWithoutC;
-            String light = "Light";
-            if (upperCaseColor.contains(light)) {
-                String nameWithoutLight = upperCaseColor.substring(6);
-
-                String firstLetter2 = nameWithoutLight.substring(0, 1).toUpperCase();
-                String colorWithoutC2 = nameWithoutLight.substring(1);
-
-                upperCaseColor = light + " " + firstLetter2 + colorWithoutC2;
-
-
-            }
-
-            REGISTRATE.block(color + "_caution_block", TFMGHorizontalDirectionalBlock::new)
-                    .initialProperties(() -> Blocks.COPPER_BLOCK)
-
-                    .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
-                    .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
-                    .transform(pickaxeOnly())
-                    .blockstate((c, p) -> p.horizontalBlock(c.get(), p.models()
-                            .withExistingParent(c.getName(), p.modLoc("block/caution_block"))
-                            .texture("0", p.modLoc("block/caution_block/" + color))
-                            .texture("particle", p.modLoc("block/caution_block/" + color))
-                    ))
-                    .tag(BlockTags.NEEDS_STONE_TOOL)
-                    .recipe((c, p) -> p.stonecutting(DataIngredient.tag(CommonMetal.ALUMINUM.ingots), RecipeCategory.BUILDING_BLOCKS, c, 2))
-                    .item()
-                    .build()
-                    .lang(upperCaseColor + " Caution Block")
-                    .register();
-        }
-    }
-
     public static MaterialSet generateConcrete(boolean rebar) {
-
         String name = rebar ? "rebar_concrete" : "concrete";
-
         MaterialSet concrete = new MaterialSet();
 
 
@@ -368,6 +384,7 @@ public class TFMGBuilderTransformers {
         concrete.slab = REGISTRATE.block(name + "_slab", p -> ReinforcedBlocks.slab(rebar, p))
                 .transform(concrete(rebar))
                 .blockstate((c, p) -> TFMGVanillaBlockStates.generateSlabBlockState(c, p, "concrete"))
+                //.loot((lt, block) -> lt.add(block, lt.createSlabItemTable(block)))
                 .tag(BlockTags.SLABS)
                 .recipe((c, p) -> p.stonecutting(DataIngredient.items(concrete.block.get()), RecipeCategory.BUILDING_BLOCKS, c, 2))
                 .item()
@@ -377,60 +394,86 @@ public class TFMGBuilderTransformers {
         return concrete;
     }
 
-    public static Map<String ,MaterialSet> generateColoredConcrete(boolean rebar) {
-
+    public static DyedMaterialSetList generateColoredConcrete(boolean rebar) {
         String name = rebar ? "_rebar_concrete" : "_concrete";
-
-        Map<String ,MaterialSet> list = new HashMap<>();
-
-        for (String color : COLORS) {
-
+        ItemLike undyed = rebar ? TFMGBlocks.REBAR_CONCRETE.block : TFMGBlocks.CONCRETE.block;
+        return new DyedMaterialSetList(colour -> {
+            String colourName = colour.getSerializedName();
+			boolean optional = colour.getId() > 15;
+			ICondition[] conditions = optional ? new ICondition[]{new TagFilledCondition(colour.getTag())} : new ICondition[]{};
             MaterialSet set = new MaterialSet();
 
-            set.block=REGISTRATE.block(color + name, p -> ReinforcedBlocks.simple(rebar, p))
+            set.block=REGISTRATE.block(colourName + name, p -> ReinforcedBlocks.simple(rebar, p))
                     .transform(concrete(rebar))
-                    .blockstate(simpleCubeAll(color + "_concrete"))
-                    .item()
+					.transform(b -> maybeOptional(b,optional))
+                    .blockstate(simpleCubeAll("concrete/" + colourName))
+                    .recipe((c, p) -> ShapedRecipeBuilder
+						.shaped(RecipeCategory.DECORATIONS, c.get(), 8)
+						.pattern("###")
+						.pattern("#D#")
+						.pattern("###")
+						.define('D', colour.getTag())
+						.define('#', undyed)
+						.unlockedBy("has_concrete", RegistrateRecipeProvider.has(undyed))
+						.save(p.withConditions(conditions), TFMG.asResource("crafting/materials/" + c.getName() + "_dyeing"))
+                    )
+					.transform(tagBlockAndItem(Tags.Blocks.CONCRETES, Tags.Items.CONCRETES))
+					.transform(b -> maybeOptional(b,optional))
                     .build()
                     .register();
 
 
-            set.wall=REGISTRATE.block(color + name + "_wall", p -> ReinforcedBlocks.wall(rebar, p))
+            set.wall=REGISTRATE.block(colourName + name + "_wall", p -> ReinforcedBlocks.wall(rebar, p))
                     .transform(concrete(rebar))
-                    .blockstate((c, p) -> TFMGVanillaBlockStates.generateWallBlockState(c, p, color + "_concrete"))
+					.transform(b -> maybeOptional(b,optional))
+                    .blockstate((c, p) -> TFMGVanillaBlockStates.generateWallBlockState(c, p, colourName + "_concrete", "concrete/" + colourName))
                     .tag(BlockTags.WALLS)
-                    .recipe((c, p) -> p.stonecutting(DataIngredient.items(set.block.asItem()), RecipeCategory.BUILDING_BLOCKS, c, 1))
+                    .recipe((c, p) -> conditionalStonecutting(DataIngredient.items(set.block.asItem()), RecipeCategory.BUILDING_BLOCKS, c, 1, p, conditions))
                     .item()
-                    .transform(b -> TFMGVanillaBlockStates.transformWallItem(b, color + "_concrete"))
+					.transform(b -> maybeOptional(b,optional))
+                    .transform(b -> TFMGVanillaBlockStates.transformWallItem(b, "concrete/" + colourName))
                     .build()
                     .register();
 
-            set.stairs=REGISTRATE.block(color + name + "_stairs", p -> ReinforcedBlocks.stair(rebar, TFMGBlocks.CONCRETE.block.get().defaultBlockState(), p))
+            set.stairs=REGISTRATE.block(colourName + name + "_stairs", p -> ReinforcedBlocks.stair(rebar, TFMGBlocks.CONCRETE.block.get().defaultBlockState(), p))
                     .transform(concrete(rebar))
-                    .blockstate((c, p) -> TFMGVanillaBlockStates.generateStairBlockState(c, p, color + "_concrete"))
+					.transform(b -> maybeOptional(b,optional))
+                    .blockstate((c, p) -> TFMGVanillaBlockStates.generateStairBlockState(c, p, colourName + "_concrete", "concrete/" + colourName))
                     .tag(BlockTags.STAIRS)
-                    .recipe((c, p) -> p.stonecutting(DataIngredient.items(set.block.asItem()), RecipeCategory.BUILDING_BLOCKS, c, 1))
+                    .recipe((c, p) -> conditionalStonecutting(DataIngredient.items(set.block.asItem()), RecipeCategory.BUILDING_BLOCKS, c, 1, p, conditions))
                     .item()
-                    // .transform(b -> TFMGVanillaBlockStates.transformStairItem(b, color + "_concrete"))
-                    .transform(customItemModel(color + "_concrete_stairs"))
+					.transform(b -> maybeOptional(b,optional))
+                    .transform(customItemModel(colourName + "_concrete_stairs"))
                     .register();
 
 
 
-            set.slab=REGISTRATE.block(color + name + "_slab", p -> ReinforcedBlocks.slab(rebar, p))
+            set.slab=REGISTRATE.block(colourName + name + "_slab", p -> ReinforcedBlocks.slab(rebar, p))
                     .transform(concrete(rebar))
-                    .blockstate((c, p) -> TFMGVanillaBlockStates.generateSlabBlockState(c, p, color + "_concrete"))
+					.transform(b -> maybeOptional(b,optional))
+                    .blockstate((c, p) -> TFMGVanillaBlockStates.generateSlabBlockState(c, p, colourName + "_concrete", "concrete/" + colourName))
+					//.loot((lt, block) -> lt.add(block, lt.createSlabItemTable(block)))
                     .tag(BlockTags.SLABS)
-                    .recipe((c, p) -> p.stonecutting(DataIngredient.items(set.block.asItem()), RecipeCategory.BUILDING_BLOCKS, c, 2))
+                    .recipe((c, p) -> conditionalStonecutting(DataIngredient.items(set.block.asItem()), RecipeCategory.BUILDING_BLOCKS, c, 2, p, conditions))
                     .item()
-                    .transform(customItemModel(color + "_concrete_bottom"))
+					.transform(b -> maybeOptional(b,optional))
+                    .transform(customItemModel(colourName + "_concrete_bottom"))
                     .register();
 
-            list.put(color,set);
-        }
-
-        return list;
+            return set;
+        });
     }
+	
+	private static void conditionalStonecutting (
+		DataIngredient source, RecipeCategory category,
+		Supplier<? extends ItemLike> result, int resultAmount,
+		RegistrateRecipeProvider p, ICondition... conditions
+	) {  //p.stonecutting but with conditional saving
+		SingleItemRecipeBuilder
+			.stonecutting(source.toVanilla(), category, result.get(), resultAmount)
+			.unlockedBy("has_" + p.safeName(source), source.getCriterion(p))
+			.save(p.withConditions(conditions), TFMG.asResource("stonecutting/" + p.safeName(result.get()) + "_from_" + p.safeName(source) + "_stonecutting"));
+	}
 
     public static MaterialSet makeVariants(BlockEntry<?> blockEntry) {
         return makeVariants(blockEntry, false);
@@ -461,6 +504,7 @@ public class TFMGBuilderTransformers {
                 .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
                 .transform(pickaxeOnly())
                 .blockstate((c, p) -> TFMGVanillaBlockStates.generateSlabBlockState(c, p, name))
+                .loot((lt, block) -> lt.add(block, lt.createSlabItemTable(block)))
                 .tag(BlockTags.NEEDS_STONE_TOOL)
                 .tag(BlockTags.SLABS)
                 .recipe((c, p) -> p.stonecutting(DataIngredient.items(blockEntry.asItem()), RecipeCategory.BUILDING_BLOCKS, c, 2))
@@ -480,4 +524,11 @@ public class TFMGBuilderTransformers {
 
         return materialSet;
     }
+	
+	//I hate registrate
+	public static <T extends AbstractBuilder<?, ?, ?, ?>> T maybeOptional(T builder, boolean optional) {
+		if (optional) builder.asOptional();
+		return builder;
+	}
+	
 }

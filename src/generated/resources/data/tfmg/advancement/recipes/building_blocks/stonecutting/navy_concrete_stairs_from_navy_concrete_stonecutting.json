@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "tfmg:tag_filled",
+      "tag": "c:dyes/navy"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_navy_concrete": {
+      "conditions": {
+        "items": [
+          {
+            "items": "tfmg:navy_concrete"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "tfmg:stonecutting/navy_concrete_stairs_from_navy_concrete_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_navy_concrete"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "tfmg:stonecutting/navy_concrete_stairs_from_navy_concrete_stonecutting"
+    ]
+  }
+}

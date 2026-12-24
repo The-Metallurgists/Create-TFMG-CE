@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.remap;
 
 import com.drmangotea.tfmg.TFMG;
@@ -17,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@SuppressWarnings("removal")
 public class ComponentRemapper {
     public static boolean engineCylinder(ItemStack stack, RegistryAccess registryAccess) {
         if (!stack.has(TFMGDataComponents.FUELS)) {
@@ -35,24 +43,26 @@ public class ComponentRemapper {
         }
         stack.set(TFMGDataComponents.ENGINE_CYLINDER, new CylinderFuels(validKeys));
         stack.remove(TFMGDataComponents.FUELS);
-        stack.remove(TFMGDataComponents.FUEL_TAGS);
         return true;
     }
 
     public static boolean flamethrower(ItemStack stack, RegistryAccess registryAccess) {
-        if (!stack.has(TFMGDataComponents.FLAMETHROWER_FUEL) && !stack.has(TFMGDataComponents.AMOUNT)) {
-            return false;
+        if (stack.has(TFMGDataComponents.FLAMETHROWER_FUEL)) {
+            int fuelAmount = 0;
+            if (stack.has(TFMGDataComponents.AMOUNT)) {
+                fuelAmount = stack.getOrDefault(TFMGDataComponents.AMOUNT, 0);
+                stack.remove(TFMGDataComponents.AMOUNT);
+            }
+            String fuelType = stack.getOrDefault(TFMGDataComponents.FLAMETHROWER_FUEL, "fallback");
+            if (fuelType.isEmpty()) {
+                fuelType = "fallback";
+            }
+            stack.remove(TFMGDataComponents.FLAMETHROWER_FUEL);
+            FlamethrowerFuel fuel = FlamethrowerFuel.createForLegacy(registryAccess, fuelType, fuelAmount);
+            stack.set(TFMGDataComponents.FLAMETHROWER, fuel);
+            return true;
         }
-        int fuelAmount = stack.getOrDefault(TFMGDataComponents.AMOUNT, 0);
-        String fuelType = stack.getOrDefault(TFMGDataComponents.FLAMETHROWER_FUEL, "fallback");
-        if (fuelType.isEmpty()) {
-            fuelType = "fallback";
-        }
-        FlamethrowerFuel fuel = FlamethrowerFuel.createForLegacy(registryAccess, fuelType, fuelAmount);
-        stack.set(TFMGDataComponents.FLAMETHROWER, fuel);
-        stack.remove(TFMGDataComponents.FLAMETHROWER_FUEL);
-        stack.remove(TFMGDataComponents.AMOUNT);
-        return true;
+        return false;
     }
 
 

@@ -1,0 +1,7 @@
+{
+  "priority": 1001,
+  "properties": {
+    "sable:mass": 8.0
+  },
+  "selector": "tfmg:lead_block"
+}

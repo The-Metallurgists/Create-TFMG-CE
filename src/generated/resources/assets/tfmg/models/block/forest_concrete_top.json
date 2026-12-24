@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "tfmg:block/concrete/forest",
+    "side": "tfmg:block/concrete/forest",
+    "top": "tfmg:block/concrete/forest"
+  }
+}

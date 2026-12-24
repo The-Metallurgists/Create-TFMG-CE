@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.registry;
 
 
@@ -36,6 +43,12 @@ public class TFMGPartialModels {
             NEON_TUBE_LIGHT_SIDE = block("neon_tube/light_side"),
             TRANSFORMER_COIL = block("transformer/coil"),
             FUSE = block("fuse_block/fuse"),
+			CABLE = block("cable"),
+			CABLE_FUNNY = block("cable_funny"),
+			STEEL_REINFORCED_CABLE = block("steel_reinforced_cable"),
+			COPPER_CABLE = block("copper_cable"),
+			ALUMINUM_CABLE = block("aluminum_cable"),
+			CONSTANTAN_CABLE = block("constantan_cable"),
             STEERING_WHEEL = block("engine_controller/wheel"),
             PEDAL = block("engine_controller/pedal"),
             ENGINE_CONTROLLER_DIAL = block("engine_controller/dial"),
@@ -131,7 +144,10 @@ public class TFMGPartialModels {
             HOSE_HALF_MAGNET = block("concrete_hose/rope_half_magnet");
 
     // Surface Scanner
-    public static final PartialModel SURFACE_SCANNER_LIGHT = block("surface_scanner/light");
+    public static final PartialModel
+		SURFACE_SCANNER_BULB = block("surface_scanner/light"),
+		SURFACE_SCANNER_LIGHT = block("surface_scanner/light_lit"),
+		SURFACE_SCANNER_BASE = block("surface_scanner/base");
 
     //Display Segments
     public static final List<PartialModel> SEGMENTS = new ArrayList<>();

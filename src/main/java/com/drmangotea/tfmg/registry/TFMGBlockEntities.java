@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.registry;
 
 import com.drmangotea.tfmg.base.HalfShaftRenderer;
@@ -16,48 +23,45 @@ import com.drmangotea.tfmg.content.decoration.tanks.TFMGFluidTankBlockEntity;
 import com.drmangotea.tfmg.content.decoration.tanks.TFMGFluidTankRenderer;
 import com.drmangotea.tfmg.content.decoration.tanks.steel.SteelFluidTankRenderer;
 import com.drmangotea.tfmg.content.decoration.tanks.steel.SteelTankBlockEntity;
-import com.drmangotea.tfmg.content.electricity.base.VoltageAlteringBlockEntity;
-import com.drmangotea.tfmg.content.electricity.connection.CableHubBlockEntity;
-import com.drmangotea.tfmg.content.electricity.connection.cables.CableConnectorBlockEntity;
-import com.drmangotea.tfmg.content.electricity.connection.cables.CableConnectorRenderer;
-import com.drmangotea.tfmg.content.electricity.connection.copycat_cable.CopycatCableBlockEntity;
-import com.drmangotea.tfmg.content.electricity.connection.diagonal.DiagonalCableBlockEntity;
-import com.drmangotea.tfmg.content.electricity.connection.tube.CableTubeBlockEntity;
-import com.drmangotea.tfmg.content.electricity.generators.GeneratorBlockEntity;
-import com.drmangotea.tfmg.content.electricity.generators.creative_generator.CreativeGeneratorBlockEntity;
-import com.drmangotea.tfmg.content.electricity.generators.large_generator.RotorBlockEntity;
-import com.drmangotea.tfmg.content.electricity.generators.large_generator.RotorRenderer;
-import com.drmangotea.tfmg.content.electricity.generators.large_generator.RotorVisual;
-import com.drmangotea.tfmg.content.electricity.generators.large_generator.StatorBlockEntity;
-import com.drmangotea.tfmg.content.electricity.lights.LightBulbBlockEntity;
-import com.drmangotea.tfmg.content.electricity.lights.LightBulbRenderer;
-import com.drmangotea.tfmg.content.electricity.lights.neon_tube.NeonTubeBlockEntity;
-import com.drmangotea.tfmg.content.electricity.lights.neon_tube.NeonTubeRenderer;
-import com.drmangotea.tfmg.content.electricity.lights.variants.AluminumLampRenderer;
-import com.drmangotea.tfmg.content.electricity.lights.variants.CircularLightRenderer;
-import com.drmangotea.tfmg.content.electricity.lights.variants.ModernLightRenderer;
-import com.drmangotea.tfmg.content.electricity.measurement.VoltMeterBlockEntity;
-import com.drmangotea.tfmg.content.electricity.measurement.VoltMeterRenderer;
-import com.drmangotea.tfmg.content.electricity.network.electric_switch.ElectricSwitchBlockEntity;
-import com.drmangotea.tfmg.content.electricity.network.large_switch.LargeSwitchBlockEntity;
-import com.drmangotea.tfmg.content.electricity.network.large_switch.LargeSwitchRenderer;
-import com.drmangotea.tfmg.content.electricity.network.large_switch.LargeSwitchVisual;
-import com.drmangotea.tfmg.content.electricity.network.potentiometer.PotentiometerBlockEntity;
-import com.drmangotea.tfmg.content.electricity.network.transformer.large.LargeCoilBlockEntity;
-import com.drmangotea.tfmg.content.electricity.network.transformer.large.LargeTransformerBlockEntity;
-import com.drmangotea.tfmg.content.electricity.network.transformer.small.TransformerBlockEntity;
-import com.drmangotea.tfmg.content.electricity.network.transformer.small.TransformerRenderer;
-import com.drmangotea.tfmg.content.electricity.storage.AccumulatorBlockEntity;
-import com.drmangotea.tfmg.content.electricity.utilities.electric_motor.ElectricMotorBlockEntity;
-import com.drmangotea.tfmg.content.electricity.utilities.electric_pump.ElectricPumpBlockEntity;
-import com.drmangotea.tfmg.content.electricity.utilities.polarizer.PolarizerBlockEntity;
-import com.drmangotea.tfmg.content.electricity.utilities.polarizer.PolarizerRenderer;
-import com.drmangotea.tfmg.content.electricity.utilities.resistor.ResistorBlockEntity;
-import com.drmangotea.tfmg.content.electricity.utilities.segmented_display.SegmentedDisplayBlockEntity;
-import com.drmangotea.tfmg.content.electricity.utilities.segmented_display.SegmentedDisplayRenderer;
-import com.drmangotea.tfmg.content.electricity.utilities.traffic_light.TrafficLightBlockEntity;
-import com.drmangotea.tfmg.content.electricity.utilities.traffic_light.TrafficLightRenderer;
-import com.drmangotea.tfmg.content.electricity.utilities.voltage_observer.VoltageObserverBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.cables.DiagonalCableBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.devices.electric_motor.ElectricMotorBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.devices.electric_pump.ElectricPumpBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.devices.generators.creative_generator.CreativeGeneratorBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.devices.generators.large_generator.RotorBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.devices.generators.large_generator.RotorRenderer;
+import com.drmangotea.tfmg.content.electricity.content.devices.generators.large_generator.RotorVisual;
+import com.drmangotea.tfmg.content.electricity.content.devices.generators.large_generator.StatorBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.devices.generators.three_phase_generator.ThreePhaseGeneratorBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.devices.polarizer.PolarizerBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.devices.polarizer.PolarizerRenderer;
+import com.drmangotea.tfmg.content.electricity.content.devices.resistor.DebugResistorBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.devices.segmented_display.SegmentedDisplayBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.devices.segmented_display.SegmentedDisplayRenderer;
+import com.drmangotea.tfmg.content.electricity.content.devices.voltage_observer.VoltageObserverBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.lights.ElectricLightBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.lights.LightBulbRenderer;
+import com.drmangotea.tfmg.content.electricity.content.lights.neon_tube.NeonTubeBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.lights.neon_tube.NeonTubeRenderer;
+import com.drmangotea.tfmg.content.electricity.content.lights.variants.AluminumLampRenderer;
+import com.drmangotea.tfmg.content.electricity.content.lights.variants.CircularLightRenderer;
+import com.drmangotea.tfmg.content.electricity.content.lights.variants.ModernLightRenderer;
+import com.drmangotea.tfmg.content.electricity.content.measuring_instruments.VoltMeterBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.measuring_instruments.VoltMeterRenderer;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.adapters.ElectricAdapterBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.cables.CableBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.cables.cable_hubs.CableHubBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.cables.copycat_cable.CopycatCableBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.energy_storage.accumulator_control_unit.AccumulatorControlUnitBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.energy_storage.accumulator_rack.AccumulatorRackBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.switches.electric_switch.ElectricSwitchBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.switches.large_switch.LargeSwitchBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.switches.large_switch.LargeSwitchRenderer;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.transformers.large.LargeCoilBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.transformers.large.LargeTransformerBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.transformers.small.TransformerBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.transformers.small.TransformerRenderer;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.wires.RealConnectorBlockEntity;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.switches.large_switch.LargeSwitchVisual;
 import com.drmangotea.tfmg.content.engines.engine_gearbox.EngineGearboxBlockEntity;
 import com.drmangotea.tfmg.content.engines.types.large_engine.LargeEngineBlockEntity;
 import com.drmangotea.tfmg.content.engines.types.large_engine.LargeEngineRenderer;
@@ -109,6 +113,7 @@ import com.drmangotea.tfmg.content.machinery.vat.freezer.FreezerBlockEntity;
 import com.drmangotea.tfmg.content.machinery.vat.industrial_mixer.IndustrialMixerBlockEntity;
 import com.drmangotea.tfmg.content.machinery.vat.industrial_mixer.IndustrialMixerRenderer;
 import com.drmangotea.tfmg.content.machinery.vat.industrial_mixer.IndustrialMixerVisual;
+import com.drmangotea.tfmg.content.world.resevoir.OilDepositBlockEntity;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlockEntity;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity;
@@ -137,7 +142,103 @@ import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import static com.drmangotea.tfmg.TFMG.REGISTRATE;
 
 public class TFMGBlockEntities {
-	public static final BlockEntityEntry<DistillationOutputBlockEntity> DISTILLATION_OUTPUT = REGISTRATE
+
+    public static final BlockEntityEntry<AccumulatorControlUnitBlockEntity> ACCUMULATOR_CONTROL_UNIT = REGISTRATE
+            .blockEntity("accumulator_control_unit", AccumulatorControlUnitBlockEntity::new)
+            .validBlocks(TFMGBlocks.ACCUMULATOR_CONTROL_UNIT)
+            .register();
+
+    public static final BlockEntityEntry<AccumulatorRackBlockEntity> ACCUMULATOR_RACK = REGISTRATE
+            .blockEntity("accumulator_rack", AccumulatorRackBlockEntity::new)
+            .validBlocks(TFMGBlocks.ACCUMULATOR_RACK)
+            .register();
+
+    public static final BlockEntityEntry<PolarizerBlockEntity> POLARIZER = REGISTRATE
+            .blockEntity("polarizer", PolarizerBlockEntity::new)
+            .validBlocks(TFMGBlocks.POLARIZER)
+            .renderer(() -> PolarizerRenderer::new)
+            .register();
+
+    public static final BlockEntityEntry<TransformerBlockEntity> TRANSFORMER = REGISTRATE
+            .blockEntity("transformer", TransformerBlockEntity::new)
+            .validBlocks(TFMGBlocks.TRANSFORMER)
+            .renderer(() -> TransformerRenderer::new)
+            .register();
+
+    public static final BlockEntityEntry<VoltMeterBlockEntity> VOLTMETER = REGISTRATE
+            .blockEntity("voltmeter", VoltMeterBlockEntity::new)
+            .validBlocks(TFMGBlocks.VOLTMETER, TFMGBlocks.AMMETER)
+            .renderer(() -> VoltMeterRenderer::new)
+            .register();
+
+    public static final BlockEntityEntry<CableBlockEntity> CABLE = REGISTRATE
+            .blockEntity("cable", CableBlockEntity::new)
+            .validBlocks(TFMGBlocks.CABLE, TFMGBlocks.CONCRETE_ENCASED_CABLE)
+            .register();
+
+    public static final BlockEntityEntry<CableHubBlockEntity> DEBUG_CABLE_HUB = REGISTRATE
+            .blockEntity("debug_cable_hub",CableHubBlockEntity::new)
+            .validBlocks(
+                    TFMGBlocks.BRASS_CABLE_HUB,
+                    TFMGBlocks.COPPER_CABLE_HUB,
+                    TFMGBlocks.STEEL_CABLE_HUB,
+                    TFMGBlocks.ALUMINUM_CABLE_HUB,
+                    TFMGBlocks.HEAVY_CABLE_HUB,
+                    TFMGBlocks.STEEL_CASING_CABLE_HUB)
+            .register();
+
+    public static final BlockEntityEntry<ElectricAdapterBlockEntity> CABLE_ADAPTER = REGISTRATE
+            .blockEntity("cable_adapter", ElectricAdapterBlockEntity::new)
+            .validBlocks(TFMGBlocks.TWO_SLOT_ADAPTER, TFMGBlocks.FOUR_SLOT_ADAPTER)
+            .register();
+
+    public static final BlockEntityEntry<DebugResistorBlockEntity> DEBUG_RESISTOR = REGISTRATE
+            .blockEntity("debug_resistor", DebugResistorBlockEntity::new)
+            .validBlocks(TFMGBlocks.RESISTOR)
+            .register();
+
+    public static final BlockEntityEntry<ElectricLightBlockEntity> ELECTRIC_LIGHT = REGISTRATE
+            .blockEntity("electric_light", ElectricLightBlockEntity::new)
+            .validBlocks(TFMGBlocks.LIGHT_BULB)
+            .renderer(() -> LightBulbRenderer::new)
+            .register();
+    public static final BlockEntityEntry<ElectricLightBlockEntity> CIRCULAR_LIGHT = REGISTRATE
+            .blockEntity("circular_light", ElectricLightBlockEntity::new)
+            .validBlocks(TFMGBlocks.CIRCULAR_LIGHT)
+            .renderer(() -> CircularLightRenderer::new)
+            .register();
+    public static final BlockEntityEntry<ElectricLightBlockEntity> MODERN_LIGHT = REGISTRATE
+            .blockEntity("modern_light", ElectricLightBlockEntity::new)
+            .validBlocks(TFMGBlocks.MODERN_LIGHT)
+            .renderer(() -> ModernLightRenderer::new)
+            .register();
+    public static final BlockEntityEntry<ElectricLightBlockEntity> ALUMINUM_LAMP = REGISTRATE
+            .blockEntity("aluminum_lamp", ElectricLightBlockEntity::new)
+            .validBlocks(TFMGBlocks.ALUMINUM_LAMP)
+            .renderer(() -> AluminumLampRenderer::new)
+            .register();
+
+    public static final BlockEntityEntry<RealConnectorBlockEntity> DEBUG_CONNECTOR = REGISTRATE
+            .blockEntity("debug_connector", RealConnectorBlockEntity::new)
+            .validBlocks(TFMGBlocks.CABLE_CONNECTOR, TFMGBlocks.GLASS_CABLE_CONNECTOR)
+            .register();
+
+    public static final BlockEntityEntry<ThreePhaseGeneratorBlockEntity> THREE_PHASE_GENERATOR = REGISTRATE
+            .blockEntity("three_phase_generator", ThreePhaseGeneratorBlockEntity::new)
+            .visual(() -> OrientedRotatingVisual.of(AllPartialModels.SHAFT_HALF))
+            .validBlocks(TFMGBlocks.THREE_PHASE_GENERATOR)
+            .renderer(() -> HalfShaftRenderer::new)
+            .register();
+
+    public static final BlockEntityEntry<ElectricMotorBlockEntity> ELECTRIC_MOTOR = REGISTRATE
+            .blockEntity("electric_motor", ElectricMotorBlockEntity::new)
+            .visual(() -> OrientedRotatingVisual.of(AllPartialModels.SHAFT_HALF))
+            .validBlocks(TFMGBlocks.ELECTRIC_MOTOR, TFMGBlocks.HEAVY_ELECTRIC_MOTOR)
+            .renderer(() -> HalfShaftRenderer::new)
+            .register();
+
+
+    public static final BlockEntityEntry<DistillationOutputBlockEntity> DISTILLATION_OUTPUT = REGISTRATE
             .blockEntity("distillation_tower_output", DistillationOutputBlockEntity::new)
             .validBlocks(TFMGBlocks.STEEL_DISTILLATION_OUTPUT)
             .register();
@@ -159,19 +260,11 @@ public class TFMGBlockEntities {
             .blockEntity("large_transformer", LargeTransformerBlockEntity::new)
             .validBlocks(TFMGBlocks.LARGE_TRANSFORMER)
             .register();
-    public static final BlockEntityEntry<PolarizerBlockEntity> POLARIZER = REGISTRATE
-            .blockEntity("polarizer", PolarizerBlockEntity::new)
-            .validBlocks(TFMGBlocks.POLARIZER)
-            .renderer(() -> PolarizerRenderer::new)
-            .register();
+
     public static final BlockEntityEntry<CopycatCableBlockEntity> COPYCAT_CABLE =
             REGISTRATE.blockEntity("copycat_cable", CopycatCableBlockEntity::new)
                     .validBlocks(TFMGBlocks.COPYCAT_CABLE_BLOCK)
                     .register();
-    public static final BlockEntityEntry<ResistorBlockEntity> RESISTOR = REGISTRATE
-            .blockEntity("resistor", ResistorBlockEntity::new)
-            .validBlocks(TFMGBlocks.RESISTOR)
-            .register();
     public static final BlockEntityEntry<StatorBlockEntity> STATOR = REGISTRATE
             .blockEntity("stator", StatorBlockEntity::new)
             .validBlocks(TFMGBlocks.STATOR)
@@ -185,13 +278,7 @@ public class TFMGBlockEntities {
 
     public static final BlockEntityEntry<DiagonalCableBlockEntity> DIAGONAL_CABLE_BLOCK = REGISTRATE
             .blockEntity("diagonal_cable_block", DiagonalCableBlockEntity::new)
-            .validBlocks(TFMGBlocks.DIAGONAL_CABLE_BLOCK)
-            .register();
-
-    public static final BlockEntityEntry<CableTubeBlockEntity> CABLE_TUBE = REGISTRATE
-            .blockEntity("cable_tube", CableTubeBlockEntity::new)
-            .validBlocks(TFMGBlocks.CABLE_TUBE, TFMGBlocks.ELECTRIC_POST,
-                    TFMGBlocks.CONCRETE_ENCASED_CABLE_TUBE, TFMGBlocks.CONCRETE_ENCASED_ELECTRIC_POST)
+            .validBlocks(TFMGBlocks.DIAGONAL_CABLE_BLOCK, TFMGBlocks.CONCRETE_ENCASED_DIAGONAL_CABLE_BLOCK)
             .register();
 
     public static final BlockEntityEntry<RotorBlockEntity> ROTOR = REGISTRATE
@@ -253,36 +340,7 @@ public class TFMGBlockEntities {
             .validBlocks(TFMGBlocks.MACHINE_INPUT)
             .renderer(() -> HalfShaftRenderer::new)
             .register();
-    public static final BlockEntityEntry<LightBulbBlockEntity> LIGHT_BULB = REGISTRATE
-            .blockEntity("light_bulb", LightBulbBlockEntity::new)
-            .validBlocks(TFMGBlocks.LIGHT_BULB)
-            .renderer(() -> LightBulbRenderer::new)
-            .register();
-    public static final BlockEntityEntry<LightBulbBlockEntity> CIRCULAR_LIGHT = REGISTRATE
-            .blockEntity("circular_light", LightBulbBlockEntity::new)
-            .validBlocks(TFMGBlocks.CIRCULAR_LIGHT)
-            .renderer(() -> CircularLightRenderer::new)
-            .register();
-    public static final BlockEntityEntry<LightBulbBlockEntity> MODERN_LIGHT = REGISTRATE
-            .blockEntity("modern_light", LightBulbBlockEntity::new)
-            .validBlocks(TFMGBlocks.MODERN_LIGHT)
-            .renderer(() -> ModernLightRenderer::new)
-            .register();
-    public static final BlockEntityEntry<LightBulbBlockEntity> ALUMINUM_LAMP = REGISTRATE
-            .blockEntity("aluminum_lamp", LightBulbBlockEntity::new)
-            .validBlocks(TFMGBlocks.ALUMINUM_LAMP)
-            .renderer(() -> AluminumLampRenderer::new)
-            .register();
 
-    public static final BlockEntityEntry<AccumulatorBlockEntity> ACCUMULATOR = REGISTRATE
-            .blockEntity("accumulator", AccumulatorBlockEntity::new)
-            .validBlocks(TFMGBlocks.ACCUMULATOR)
-            .register();
-
-    public static final BlockEntityEntry<VoltageAlteringBlockEntity> DIODE = REGISTRATE
-            .blockEntity("electric_diode", VoltageAlteringBlockEntity::new)
-            .validBlocks(TFMGBlocks.DIODE, TFMGBlocks.ENCASED_DIODE)
-            .register();
 
     public static final BlockEntityEntry<LargeCoilBlockEntity> LARGE_COIL = REGISTRATE
             .blockEntity("large_coil", LargeCoilBlockEntity::new)
@@ -292,7 +350,7 @@ public class TFMGBlockEntities {
 
     public static final BlockEntityEntry<RegularEngineBlockEntity> REGULAR_ENGINE = REGISTRATE
             .blockEntity("regular_engine", RegularEngineBlockEntity::new)
-               .visual(() -> RegularEngineVisual::new, true)
+            .visual(() -> RegularEngineVisual::new, true)
             .renderer(() -> RegularEngineRenderer::new)
             .validBlocks(TFMGBlocks.REGULAR_ENGINE)
             .register();
@@ -310,7 +368,7 @@ public class TFMGBlockEntities {
             .renderer(() -> LargeEngineRenderer::new)
             .validBlocks(TFMGBlocks.LARGE_ENGINE, TFMGBlocks.SIMPLE_LARGE_ENGINE)
             .register();
-//
+    //
     public static final BlockEntityEntry<RadialEngineBlockEntity> RADIAL_ENGINE = REGISTRATE
             .blockEntity("radial_engine", RadialEngineBlockEntity::new)
             .visual(() -> RegularEngineVisual::new, true)
@@ -323,10 +381,6 @@ public class TFMGBlockEntities {
             .validBlocks(TFMGBlocks.GAS_LAMP)
             .register();
 
-    public static final BlockEntityEntry<PotentiometerBlockEntity> POTENTIOMETER = REGISTRATE
-            .blockEntity("potentiometer", PotentiometerBlockEntity::new)
-            .validBlocks(TFMGBlocks.POTENTIOMETER, TFMGBlocks.ENCASED_POTENTIOMETER)
-            .register();
 
     public static final BlockEntityEntry<SlidingDoorBlockEntity> TFMG_SLIDING_DOOR =
             REGISTRATE.blockEntity("tfmg_sliding_door", SlidingDoorBlockEntity::new)
@@ -339,7 +393,7 @@ public class TFMGBlockEntities {
             .validBlocks(TFMGBlocks.ENGINE_GEARBOX)
             .renderer(() -> ShaftRenderer::new)
             .register();
-//
+    //
     //public static final BlockEntityEntry<EngineControllerBlockEntity> ENGINE_CONTROLLER = REGISTRATE
     //        .blockEntity("engine_controller", EngineControllerBlockEntity::new)
     //        .validBlocks(TFMGBlocks.ENGINE_CONTROLLER)
@@ -395,28 +449,17 @@ public class TFMGBlockEntities {
             .validBlocks(TFMGBlocks.CREATIVE_GENERATOR)
             .register();
 
-    public static final BlockEntityEntry<VoltMeterBlockEntity> VOLTMETER = REGISTRATE
-            .blockEntity("voltmeter", VoltMeterBlockEntity::new)
-            .validBlocks(TFMGBlocks.VOLTMETER, TFMGBlocks.ELECTRIC_MEASUREMENT_BLOCK)
-            .renderer(() -> VoltMeterRenderer::new)
-            .register();
 
-    public static final BlockEntityEntry<TrafficLightBlockEntity> TRAFFIC_LIGHT = REGISTRATE
+    /*public static final BlockEntityEntry<TrafficLightBlockEntity> TRAFFIC_LIGHT = REGISTRATE
             .blockEntity("traffic_light", TrafficLightBlockEntity::new)
             .validBlocks(TFMGBlocks.TRAFFIC_LIGHT)
             .renderer(() -> TrafficLightRenderer::new)
-            .register();
-    public static final BlockEntityEntry<TransformerBlockEntity> TRANSFORMER = REGISTRATE
-            .blockEntity("transformer", TransformerBlockEntity::new)
-            .validBlocks(TFMGBlocks.TRANSFORMER)
-            .renderer(() -> TransformerRenderer::new)
-            .register();
+            .register();*/
+	
     public static final BlockEntityEntry<SegmentedDisplayBlockEntity> SEGMENTED_DISPLAY = REGISTRATE
             .blockEntity("segmented_display", SegmentedDisplayBlockEntity::new)
             .validBlocks(TFMGBlocks.SEGMENTED_DISPLAY)
             .renderer(() -> SegmentedDisplayRenderer::new)
-            //.onRegister(assignDataBehaviourBE(new SegmentedDisplayTarget()))
-            //.onRegister(assignDataBehaviourBE(new SegmentedDisplaySource()))
             .register();
 
     public static final BlockEntityEntry<SmokestackBlockEntity> SMOKESTACK = REGISTRATE
@@ -551,38 +594,19 @@ public class TFMGBlockEntities {
             .register();
 
 
-    public static final BlockEntityEntry<CableHubBlockEntity> CABLE_HUB = REGISTRATE
-            .blockEntity("cable_hub", CableHubBlockEntity::new)
-            .validBlocks(TFMGBlocks.BRASS_CABLE_HUB,
-                    TFMGBlocks.COPPER_CABLE_HUB,
-                    TFMGBlocks.STEEL_CABLE_HUB,
-                    TFMGBlocks.ALUMINUM_CABLE_HUB,
-                    TFMGBlocks.HEAVY_CABLE_HUB,
-                    TFMGBlocks.STEEL_CASING_CABLE_HUB
-//
-            )
-            .register();
-
-
     public static final BlockEntityEntry<CokeOvenBlockEntity> COKE_OVEN = REGISTRATE
             .blockEntity("coke_oven", CokeOvenBlockEntity::new)
             .renderer(() -> CokeOvenRenderer::new)
             .validBlocks(TFMGBlocks.COKE_OVEN)
             .register();
 
-    public static final BlockEntityEntry<GeneratorBlockEntity> GENERATOR = REGISTRATE
-            .blockEntity("generator", GeneratorBlockEntity::new)
-            .visual(() -> OrientedRotatingVisual.of(AllPartialModels.SHAFT_HALF))
-            .validBlocks(TFMGBlocks.GENERATOR)
-            .renderer(() -> HalfShaftRenderer::new)
-            .register();
+    //public static final BlockEntityEntry<GeneratorBlockEntity> GENERATOR = REGISTRATE
+    //        .blockEntity("generator", GeneratorBlockEntity::new)
+    //        .visual(() -> OrientedRotatingVisual.of(AllPartialModels.SHAFT_HALF))
+    //        .validBlocks(TFMGBlocks.GENERATOR)
+    //        .renderer(() -> HalfShaftRenderer::new)
+    //        .register();
 
-    public static final BlockEntityEntry<ElectricMotorBlockEntity> ELECTRIC_MOTOR = REGISTRATE
-            .blockEntity("electric_motor", ElectricMotorBlockEntity::new)
-            .visual(() -> OrientedRotatingVisual.of(AllPartialModels.SHAFT_HALF))
-            .validBlocks(TFMGBlocks.ELECTRIC_MOTOR,TFMGBlocks.HEAVY_ELECTRIC_MOTOR)
-            .renderer(() -> HalfShaftRenderer::new)
-            .register();
 
     public static final BlockEntityEntry<AirIntakeBlockEntity> AIR_INTAKE = REGISTRATE
             .blockEntity("air_intake", AirIntakeBlockEntity::new)
@@ -591,11 +615,11 @@ public class TFMGBlockEntities {
             .register();
 
 
-    public static final BlockEntityEntry<CableConnectorBlockEntity> CABLE_CONNECTOR = REGISTRATE
-            .blockEntity("cable_connector", CableConnectorBlockEntity::new)
-            .renderer(() -> CableConnectorRenderer::new)
-            .validBlocks(TFMGBlocks.CABLE_CONNECTOR, TFMGBlocks.GLASS_CABLE_CONNECTOR)
-            .register();
+    //public static final BlockEntityEntry<CableConnectorBlockEntity> CABLE_CONNECTOR = REGISTRATE
+    //        .blockEntity("cable_connector", CableConnectorBlockEntity::new)
+    //        .renderer(() -> CableConnectorRenderer::new)
+    //        .validBlocks(TFMGBlocks.CABLE_CONNECTOR, TFMGBlocks.GLASS_CABLE_CONNECTOR)
+    //        .register();
 
     public static final BlockEntityEntry<WindingMachineBlockEntity> WINDING_MACHINE = REGISTRATE
             .blockEntity("winding_machine", WindingMachineBlockEntity::new)
@@ -677,6 +701,11 @@ public class TFMGBlockEntities {
                     TFMGPipes.PIPES.get(TFMGPipes.PipeMaterial.PLASTIC).getValve()
             )
             .renderer(() -> FluidValveRenderer::new)
+            .register();
+
+    public static final BlockEntityEntry<OilDepositBlockEntity> OIL_DEPOSIT = REGISTRATE
+            .blockEntity("oil_deposit", OilDepositBlockEntity::new)
+            .validBlocks(TFMGBlocks.OIL_DEPOSIT)
             .register();
 
     public static void init() { }

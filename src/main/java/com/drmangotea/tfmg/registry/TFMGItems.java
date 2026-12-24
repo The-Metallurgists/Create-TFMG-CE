@@ -1,20 +1,27 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.registry;
 
 import com.drmangotea.tfmg.TFMG;
-import com.drmangotea.tfmg.base.TFMGCreativeTabs;
-import com.drmangotea.tfmg.base.TFMGRegistrate;
-import com.drmangotea.tfmg.base.TFMGTiers;
+import com.drmangotea.tfmg.base.*;
 import com.drmangotea.tfmg.base.data_storage.CylinderFuels;
 import com.drmangotea.tfmg.base.debug.DebugCinderBlockItem;
+import com.drmangotea.tfmg.base.dyes.DyedItemList;
 import com.drmangotea.tfmg.content.decoration.kinetics.gearbox.SteelVerticalGearboxItem;
-import com.drmangotea.tfmg.content.decoration.pipes.TFMGPipes;
 import com.drmangotea.tfmg.content.electricity.configuration_wrench.ElectriciansWrenchItem;
-import com.drmangotea.tfmg.content.electricity.measurement.MultimeterItem;
-import com.drmangotea.tfmg.content.electricity.network.transformer.small.ElectromagneticCoilItem;
-import com.drmangotea.tfmg.content.electricity.utilities.polarizer.MagnetItem;
-import com.drmangotea.tfmg.content.electricity.utilities.resistor.ResistorItem;
-import com.drmangotea.tfmg.content.engines.FluidContainingItem;
+import com.drmangotea.tfmg.content.decoration.pipes.TFMGPipes;
+import com.drmangotea.tfmg.content.electricity.content.measuring_instruments.MultimeterItem;
+import com.drmangotea.tfmg.content.electricity.content.devices.polarizer.MagnetItem;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.energy_storage.cells.AccumulatorCellItem;
+import com.drmangotea.tfmg.content.electricity.content.power_transmission.transformers.small.ElectromagneticCoilItem;
 import com.drmangotea.tfmg.content.engines.fuels.EngineFuelType;
+import com.drmangotea.tfmg.content.engines.upgrades.base.EngineUpgrade;
+import com.drmangotea.tfmg.content.items.FluidContainingItem;
 import com.drmangotea.tfmg.content.items.ScrewdriverItem;
 import com.drmangotea.tfmg.content.items.weapons.LeadAxeItem;
 import com.drmangotea.tfmg.content.items.weapons.LeadSwordItem;
@@ -30,6 +37,7 @@ import com.drmangotea.tfmg.content.machinery.misc.winding_machine.SpoolItem;
 import com.drmangotea.tfmg.content.machinery.oil_processing.OilHammerItem;
 import com.drmangotea.tfmg.content.machinery.vat.electrode_holder.electrode.Electrode;
 import com.drmangotea.tfmg.content.machinery.vat.industrial_mixer.mode.MixerMode;
+import com.drmangotea.tfmg.recipes.condition.TagFilledCondition;
 import com.drmangotea.tfmg.registry.TFMGTags.Items;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllTags;
@@ -47,20 +55,24 @@ import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import net.minecraft.core.Holder;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.conditions.ICondition;
 
-import java.util.*;
+import java.util.Arrays;
 
-import static com.drmangotea.tfmg.base.TFMGBuilderTransformers.COLORS;
+import static com.drmangotea.tfmg.base.TFMGBuilderTransformers.maybeOptional;
 import static com.drmangotea.tfmg.content.items.weapons.explosives.thermite_grenades.ThermiteGrenade.ChemicalColor.*;
 import static com.simibubi.create.AllTags.AllItemTags.CREATE_INGOTS;
 import static com.simibubi.create.AllTags.AllItemTags.PLATES;
 
+@SuppressWarnings("unused")
 public class TFMGItems {
 
     public static final TFMGRegistrate REGISTRATE = (TFMGRegistrate) TFMG.REGISTRATE.setCreativeTab(TFMGCreativeTabs.TFMG_MAIN);
@@ -71,7 +83,7 @@ public class TFMGItems {
             STEEL_INGOT = taggedIngredient("steel_ingot", CommonMetal.STEEL.ingots, Tags.Items.INGOTS, CREATE_INGOTS.tag),
             CAST_IRON_INGOT = taggedIngredient("cast_iron_ingot", Items.INGOTS_CAST_IRON.tag, Tags.Items.INGOTS, CREATE_INGOTS.tag),
             ALUMINUM_INGOT = taggedIngredient("aluminum_ingot", CommonMetal.ALUMINUM.ingots, Tags.Items.INGOTS, CREATE_INGOTS.tag),
-            PLASTIC_SHEET = taggedIngredient("plastic_sheet", Items.INGOTS_PLASTIC.tag, Tags.Items.INGOTS, CREATE_INGOTS.tag),
+            PLASTIC_SHEET = taggedIngredient("plastic_sheet", Items.INGOTS_PLASTIC.tag, Items.PLATES_PLASTIC.tag, Tags.Items.INGOTS, CREATE_INGOTS.tag),
             HEAVY_PLATE = taggedIngredient("heavy_plate", CommonMetal.STEEL.plates, PLATES.tag),
             ALUMINUM_SHEET = taggedIngredient("aluminum_sheet", CommonMetal.ALUMINUM.plates, PLATES.tag),
             NICKEL_SHEET = taggedIngredient("nickel_sheet", CommonMetal.NICKEL.plates, PLATES.tag),
@@ -104,7 +116,7 @@ public class TFMGItems {
     public static final ItemEntry<Item>
             REBAR = REGISTRATE.item("rebar", Item::new)
                     .tag(Items.RODS_STEEL.tag, Tags.Items.RODS)
-                    .recipe((c, p) -> p.stonecutting(DataIngredient.tag(CommonMetal.STEEL.ingots), RecipeCategory.BUILDING_BLOCKS, c, 4))
+                    .recipe((c, p) -> p.stonecutting(DataIngredient.tag(CommonMetal.STEEL.ingots), RecipeCategory.BUILDING_BLOCKS, c, 2))
                     .register(),
             SYNTHETIC_STRING = REGISTRATE.item("synthetic_string", Item::new)
                     .tag(Tags.Items.STRINGS)
@@ -135,17 +147,18 @@ public class TFMGItems {
             ASPHALT_MIXTURE = REGISTRATE.item("asphalt_mixture", Item::new).register(),
             MAGNETIC_ALLOY_INGOT = REGISTRATE.item("magnetic_alloy_ingot", Item::new).register(),
             MAGNETIC_ALLOY_SHEET = REGISTRATE.item("magnetic_alloy_sheet", Item::new).register(),
-            BAUXITE_POWDER = REGISTRATE.item("bauxite_powder", Item::new).register(),
+            BAUXITE_POWDER = REGISTRATE.item("bauxite_powder", Item::new).tag(Items.DUSTS_BAUXITE.tag).register(),
             EMPTY_CIRCUIT_BOARD = REGISTRATE.item("empty_circuit_board", Item::new).register(),
             COATED_CIRCUIT_BOARD = REGISTRATE.item("coated_circuit_board", Item::new).register(),
             ETCHED_CIRCUIT_BOARD = REGISTRATE.item("etched_circuit_board", Item::new).register(),
             CIRCUIT_BOARD = REGISTRATE.item("circuit_board", Item::new).register(),
-            TRANSISTOR = REGISTRATE.item("transistor_item", Item::new).lang("Transistor").register(),
-            CAPACITOR = REGISTRATE.item("capacitor_item", Item::new).lang("Capacitor").register(),
+            TRANSISTOR = REGISTRATE.item("transistor", Item::new).register(),
+            CAPACITOR = REGISTRATE.item("capacitor", Item::new).register(),
             COPPER_SULFATE = REGISTRATE.item("copper_sulfate", Item::new).register(),
             LITHIUM_CHARGE = REGISTRATE.item("lithium_charge", Item::new).register(),
-            TURBO = REGISTRATE.item("turbo", Item::new).register(),
-            GOLDEN_TURBO = REGISTRATE.item("golden_turbo", Item::new).register(),
+
+            TURBO = REGISTRATE.item("turbo", Item::new).properties(p -> p.component(TFMGDataComponents.ENGINE_UPGRADE, new EngineUpgrade.Stored(TFMGEngineUpgrades.TURBO))).register(),
+            GOLDEN_TURBO = REGISTRATE.item("golden_turbo", Item::new).properties(p -> p.component(TFMGDataComponents.ENGINE_UPGRADE, new EngineUpgrade.Stored(TFMGEngineUpgrades.GOLDEN_TURBO))).register(),
             CINDERBLOCK = REGISTRATE.item("cinderblock", Item::new)
                     .recipe((c, p) -> p.stonecutting(DataIngredient.items(TFMGBlocks.CONCRETE.block.asItem()), RecipeCategory.BUILDING_BLOCKS, c, 8))
                     .register(),
@@ -184,21 +197,29 @@ public class TFMGItems {
 	
     public static final ItemEntry<MagnetItem>
             MAGNET = REGISTRATE.item("magnet", MagnetItem::new).register();
-
-    public static final ItemEntry<ResistorItem>
-            UNFINISHED_RESISTOR = REGISTRATE.item("unfinished_resistor", ResistorItem::new).register();
 	
+    public static final ItemEntry<AccumulatorCellItem>
+            LEAD_ACID_BATTERY = REGISTRATE.item("lead_acid_battery",p-> new AccumulatorCellItem(p.stacksTo(1),1000000)).register(),
+            SINGLE_USE_BATTERY = REGISTRATE.item("single_use_battery",p-> new AccumulatorCellItem(p.stacksTo(1),10000)).register(),
+            SUPERCAPACITOR = REGISTRATE.item("supercapacitor",p-> new AccumulatorCellItem(p.stacksTo(1),500000)).register(),
+            LITHIUM_CELL = REGISTRATE.item("lithium_cell",p-> new AccumulatorCellItem(p.stacksTo(1),1500000)).register();
+
+
     public static final ItemEntry<SpoolItem>
 		EMPTY_SPOOL = spoolItem("empty", 0x000000)
             .recipe((c, p) -> p.stonecutting(DataIngredient.items(TFMGBlocks.HARDENED_PLANKS.asItem()), RecipeCategory.BUILDING_BLOCKS, c, 1))
             .register(),
+		STEEL_REINFORCED_CABLE = fullSpoolItem("steel_reinforced", 0x4D5457, CommonMetal.STEEL.nuggets),
 		COPPER_SPOOL = fullSpoolItem("copper", 0xD8735A, Items.WIRES_COPPER.tag),
 		ALUMINUM_SPOOL = fullSpoolItem("aluminum", 0xEDEFEF, Items.WIRES_ALUMINUM.tag),
 		CONSTANTAN_SPOOL = fullSpoolItem("constantan", 0xCFC2A8, Items.WIRES_CONSTANTAN.tag);
 
+
+
     public static final ItemEntry<ElectromagneticCoilItem> ELECTROMAGNETIC_COIL =
             REGISTRATE.item("electromagnetic_coil", ElectromagneticCoilItem::new)
                     .properties(p -> p.stacksTo(1))
+					.tag(Items.WINDABLE.tag)
                     .register();
     public static final ItemEntry<Item> COAL_COKE_DUST = REGISTRATE.item("coal_coke_dust", Item::new)
             .tag(Items.DUSTS_COAL_COKE.tag, Items.BLAST_FURNACE_FUEL.tag, Tags.Items.DUSTS)
@@ -208,6 +229,14 @@ public class TFMGItems {
             .register();
 
     public static final ItemEntry<Item> COAL_COKE = REGISTRATE.item("coal_coke", Item::new)
+            .model((ctx, prov) -> prov
+                    .generated(ctx::get)
+                    .override().predicate(TFMG.asResource("april_fools"), 1)
+                    .model(prov
+                            .getBuilder(ctx.getName() + "_fools")
+                            .parent(new ModelFile.UncheckedModelFile("item/generated"))
+                            .texture("layer0", TFMG.asResource("item/coal_cake")))
+                    .end())
             .register();
 
     public static final ItemEntry<DebugCinderBlockItem> DEBUG_CINDERBLOCK = REGISTRATE.item("debug_cinderblock", DebugCinderBlockItem::new)
@@ -218,11 +247,18 @@ public class TFMGItems {
                     .durability(256))
             .register();
 
-    public static final List<ItemEntry<?>>
-            STEEL_TOOLS = toolset("steel", TFMGTiers.STEEL),
-            ALUMINUM_TOOLS = toolset("aluminum", TFMGTiers.ALUMINUM);
-
-    public static final List<ItemEntry<?>> LEAD_TOOLS = leadToolset();
+    public static final ToolSet
+		STEEL_TOOLS = ToolSet.builder(REGISTRATE, "steel", CommonMetal.STEEL.ingots, TFMGTiers.STEEL)
+			.all().build(),
+		ALUMINUM_TOOLS = ToolSet.builder(REGISTRATE, "aluminum", CommonMetal.ALUMINUM.ingots, TFMGTiers.ALUMINUM)
+			.all().build(),
+		LEAD_TOOLS = ToolSet.builder(REGISTRATE, "lead", CommonMetal.LEAD.ingots, TFMGTiers.LEAD)
+			.sword(LeadSwordItem::new, 2, -2.4f)
+			.axe(LeadAxeItem::new, 6F, -3.2F)
+			.pickaxe()
+			.shovel()
+			.hoe()
+			.build();
 
     public static final ItemEntry<LithiumBladeItem> LITHIUM_BLADE =
             REGISTRATE.item("lithium_blade", p -> new LithiumBladeItem(TFMGTiers.STEEL, p))
@@ -255,10 +291,9 @@ public class TFMGItems {
                     .properties(p -> p.stacksTo(1))
                     .register();
 
-    public static final ItemEntry<MultimeterItem> MULTIMETER = REGISTRATE.item("multimeter", MultimeterItem::new)
-            .register();
-
-    public static final Map<String, ItemEntry<MultimeterItem>> MULTIMETERS = multimeters();
+    public static final ItemEntry<MultimeterItem> MULTIMETER =
+		REGISTRATE.item("multimeter", p -> new MultimeterItem(p, 0xCFD300)) //todo: make a more gold-ish color
+			.tag(Items.MULTIMETERS.tag, Items.CURIOS_BELT.tag).register();
 
     public static final ItemEntry<SequencedAssemblyItem>
             UNFINISHED_POTENTIOMETER = sequencedIngredient("unfinished_potentiometer", "block/potentiometer/unfinished"),
@@ -319,11 +354,11 @@ public class TFMGItems {
 
 
     public static final ItemEntry<FluidContainingItem>
-            OIL_CAN = REGISTRATE.item("oil_can", p -> new FluidContainingItem(p, TFMGFluids.LUBRICATION_OIL))
+            OIL_CAN = REGISTRATE.item("oil_can", p -> new FluidContainingItem(p, (s) -> s.is(TFMGTags.Fluids.LUBRICATION_OIL.tag)))
             .properties(p -> p.stacksTo(1))
             .model((c, p) -> p.withExistingParent(c.getName(), TFMG.asResource("item/oil_can_model")))
             .register(),
-            COOLING_FLUID_BOTTLE = REGISTRATE.item("cooling_fluid_bottle", p -> new FluidContainingItem(p, TFMGFluids.COOLING_FLUID))
+            COOLING_FLUID_BOTTLE = REGISTRATE.item("cooling_fluid_bottle", p -> new FluidContainingItem(p, (s) -> s.is(TFMGTags.Fluids.COOLING_FLUID.tag)))
                     .properties(p -> p.stacksTo(1))
                     .register();
 	
@@ -338,6 +373,26 @@ public class TFMGItems {
             ZINC_GRENADE = thermiteGrenade("zinc_grenade", GREEN);
     public static final ItemEntry<ThermiteGrenadeItem>
             COPPER_GRENADE = thermiteGrenade("copper_grenade", BLUE);
+
+    //Dyed Items
+    public static final DyedItemList<MultimeterItem> MULTIMETERS = new DyedItemList<>(colour -> {
+        String colourName = colour.getSerializedName();
+        boolean optional = colour.getId() > 15;
+		ICondition[] conditions = optional ? new ICondition[]{new TagFilledCondition(colour.getTag())} : new ICondition[]{};
+        return REGISTRATE.item(colourName + "_multimeter", p -> new MultimeterItem(p, colour.getTextureDiffuseColor()))
+				.transform(b -> maybeOptional(b,optional))
+                .tag(Items.MULTIMETERS.tag, Items.CURIOS_BELT.tag)
+                .onRegister(item -> ItemDescription.referKey(item, () -> MULTIMETER))
+                .model((ctx, prov) -> prov.generated(ctx::get, TFMG.asResource("item/multimeter/" + colourName)))
+                .recipe((c, p) ->
+                    ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, c.get())
+                            .requires(colour.getTag())
+                            .requires(Items.MULTIMETERS.tag)
+                            .unlockedBy("has_multimeter", RegistrateRecipeProvider.has(Items.MULTIMETERS.tag))
+							.save(p.withConditions(conditions), TFMG.asResource("crafting/materials/" + c.getName() + "_from_other_multimeter"))
+                )
+                .register();
+    });
 
     /// /////////////////////////
 
@@ -356,98 +411,12 @@ public class TFMGItems {
         return REGISTRATE.item(name, p -> new ArmorItem(material, slot, p)).register();
     }
 
-    private static List<ItemEntry<?>> toolset(String material, Tier tier) {
-
-        List<ItemEntry<?>> list = new ArrayList<>();
-
-        list.add(REGISTRATE.item(material + "_sword", p -> new SwordItem(tier, p))
-                .properties(p -> p.attributes(SwordItem.createAttributes(tier, 2, -2.4F)))
-                .tag(ItemTags.SWORDS)
-                .model((ctx, prov) -> prov
-                        .withExistingParent(material + "_sword", "minecraft:item/handheld")
-                        .texture("layer0", "tfmg:item/" + material + "_sword"))
-                .register());
-        list.add(REGISTRATE.item(material + "_pickaxe", p -> new PickaxeItem(tier, p))
-                .properties(p -> p.attributes(PickaxeItem.createAttributes(tier, 1, 1)))
-                .tag(ItemTags.PICKAXES)
-                .model((ctx, prov) -> prov
-                        .withExistingParent(material + "_pickaxe", "minecraft:item/handheld")
-                        .texture("layer0", "tfmg:item/" + material + "_pickaxe"))
-                .register());
-        list.add(REGISTRATE.item(material + "_axe", p -> new AxeItem(tier, p))
-                .properties(p -> p.attributes(AxeItem.createAttributes(tier, 6.0F, -3.2F)))
-                .tag(ItemTags.AXES)
-                .model((ctx, prov) -> prov
-                        .withExistingParent(material + "_axe", "minecraft:item/handheld")
-                        .texture("layer0", "tfmg:item/" + material + "_axe"))
-                .register());
-        list.add(REGISTRATE.item(material + "_shovel", p -> new ShovelItem(tier, p))
-                .properties(p -> p.attributes(ShovelItem.createAttributes(tier, 1, 1)))
-                .tag(ItemTags.SHOVELS)
-                .model((ctx, prov) -> prov
-                        .withExistingParent(material + "_shovel", "minecraft:item/handheld")
-                        .texture("layer0", "tfmg:item/" + material + "_shovel"))
-                .register());
-        list.add(REGISTRATE.item(material + "_hoe", p -> new HoeItem(tier, p))
-                .properties(p -> p.attributes(HoeItem.createAttributes(tier, 1, 1)))
-                .tag(ItemTags.HOES)
-                .model((ctx, prov) -> prov
-                        .withExistingParent(material + "_hoe", "minecraft:item/handheld")
-                        .texture("layer0", "tfmg:item/" + material + "_hoe"))
-                .register());
-
-
-        return list;
-    }
-
     public static final ItemEntry<SteelVerticalGearboxItem> STEEL_VERTICAL_GEARBOX =
             REGISTRATE.item("steel_vertical_gearbox", SteelVerticalGearboxItem::new)
                     .model(AssetLookup.customBlockItemModel("steel_gearbox", "item_vertical"))
                     .lang("Steel Vertical Gearbox")
                     .register();
 
-
-    private static List<ItemEntry<?>> leadToolset() {
-        List<ItemEntry<?>> list = new ArrayList<>();
-        list.add(REGISTRATE.item("lead_sword", p -> new LeadSwordItem(TFMGTiers.LEAD, p))
-                .properties(p -> p.attributes(SwordItem.createAttributes(TFMGTiers.LEAD, 2, -2.4F)))
-                .tag(ItemTags.SWORDS)
-                .model((ctx, prov) -> prov
-                        .withExistingParent("lead_sword", "minecraft:item/handheld")
-                        .texture("layer0", "tfmg:item/lead_sword"))
-                .register());
-        list.add(REGISTRATE.item("lead_pickaxe", p -> new PickaxeItem(TFMGTiers.LEAD, p))
-                .properties(p -> p.attributes(AxeItem.createAttributes(TFMGTiers.LEAD, 1,1)))
-                .tag(ItemTags.PICKAXES)
-                .model((ctx, prov) -> prov
-                        .withExistingParent("lead_pickaxe", "minecraft:item/handheld")
-                        .texture("layer0", "tfmg:item/lead_pickaxe"))
-                .register());
-        list.add(REGISTRATE.item("lead_axe", p -> new LeadAxeItem(TFMGTiers.LEAD, p))
-                .properties(p -> p.attributes(AxeItem.createAttributes(TFMGTiers.LEAD, 6.0F, -3.2F)))
-                .tag(ItemTags.AXES)
-                .model((ctx, prov) -> prov
-                        .withExistingParent("lead_axe", "minecraft:item/handheld")
-                        .texture("layer0", "tfmg:item/lead_axe"))
-                .register());
-        list.add(REGISTRATE.item("lead_shovel", p -> new ShovelItem(TFMGTiers.LEAD, p))
-                .properties(p -> p.attributes(AxeItem.createAttributes(TFMGTiers.LEAD, 1,1)))
-                .tag(ItemTags.SHOVELS)
-                .model((ctx, prov) -> prov
-                        .withExistingParent("lead_shovel", "minecraft:item/handheld")
-                        .texture("layer0", "tfmg:item/lead_shovel"))
-                .register());
-        list.add(REGISTRATE.item("lead_hoe", p -> new HoeItem(TFMGTiers.LEAD, p))
-                .properties(p -> p.attributes(AxeItem.createAttributes(TFMGTiers.LEAD, 1,1)))
-                .tag(ItemTags.HOES)
-                .model((ctx, prov) -> prov
-                        .withExistingParent("lead_hoe", "minecraft:item/handheld")
-                        .texture("layer0", "tfmg:item/lead_hoe"))
-                .register());
-
-
-        return list;
-    }
 
 
     @SafeVarargs
@@ -468,20 +437,7 @@ public class TFMGItems {
                 .register();
     }
 
-    public static Map<String, ItemEntry<MultimeterItem>> multimeters() {
-        Map<String, ItemEntry<MultimeterItem>> map = new HashMap<>();
-
-        for (String color : COLORS) {
-            ItemEntry<MultimeterItem> multimeter = REGISTRATE.item(color + "_multimeter", MultimeterItem::new)
-                    .onRegister(item -> ItemDescription.referKey(item, () -> MULTIMETER))
-                    .register();
-            map.put(color, multimeter);
-        }
-
-        return map;
-    }
-
-    public static ItemBuilder<SpoolItem, CreateRegistrate> spoolItem(String name, int barColor) {
+	public static ItemBuilder<SpoolItem, CreateRegistrate> spoolItem(String name, int barColor) {
         return REGISTRATE.item(name + "_spool", p -> new SpoolItem(p, barColor, TFMG.asResource(name)))
                 .tag(Items.SPOOLS.tag)
                 .properties(p -> p.stacksTo(1));

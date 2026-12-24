@@ -1,13 +1,23 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.integration.jei;
 
 import com.drmangotea.tfmg.TFMG;
 import com.drmangotea.tfmg.integration.jei.category.*;
+import com.drmangotea.tfmg.integration.jei.util.ClientEngineFuels;
+import com.drmangotea.tfmg.integration.jei.util.EngineFuelsRecipe;
 import com.drmangotea.tfmg.recipes.*;
 import com.drmangotea.tfmg.registry.TFMGBlocks;
 import com.drmangotea.tfmg.registry.TFMGItems;
 import com.drmangotea.tfmg.registry.TFMGRecipeTypes;
 import com.simibubi.create.compat.jei.category.CreateRecipeCategory;
 import com.simibubi.create.foundation.item.ItemHelper;
+import dev.metallurgists.rutile.compat.jei.category.ElementCompositionCategory;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.recipe.category.IRecipeCategory;
@@ -64,7 +74,7 @@ public class TFMGJei implements IModPlugin {
                         .build("coking", CokingCategory::new),
 
                 chemical_vat = builder(VatMachineRecipe.class)
-                        .addTypedRecipes(TFMGRecipeTypes.VAT_MACHINE_RECIPE)
+                        .addTypedRecipes(TFMGRecipeTypes.VAT)
                         .catalyst(TFMGBlocks.STEEL_CHEMICAL_VAT::get)
                         .catalyst(TFMGBlocks.CAST_IRON_CHEMICAL_VAT::get)
                         .catalyst(TFMGBlocks.FIREPROOF_CHEMICAL_VAT::get)
@@ -131,12 +141,14 @@ public class TFMGJei implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration registration) {
         loadCategories();
         registration.addRecipeCategories(allCategories.toArray(IRecipeCategory[]::new));
+        registration.addRecipeCategories(new EngineFuelsCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         IIngredientManager ingredientManager = registration.getIngredientManager();
         allCategories.forEach(c -> c.registerRecipes(registration));
+        registration.addRecipes(EngineFuelsCategory.RECIPE_TYPE, EngineFuelsRecipe.fromClient(ClientEngineFuels.INSTANCE.getFuels()));
     }
 
     @Override
@@ -155,8 +167,8 @@ public class TFMGJei implements IModPlugin {
             super(recipeClass);
         }
         @Override
-        public CreateRecipeCategory<T> build(ResourceLocation id, CreateRecipeCategory.Factory<T> factory) {
-            CreateRecipeCategory<T> category = super.build(id, factory);
+        public CreateRecipeCategory<T> build(String id, CreateRecipeCategory.Factory<T> factory) {
+            CreateRecipeCategory<T> category = super.build(TFMG.asResource(id), factory);
             allCategories.add(category);
             return category;
         }

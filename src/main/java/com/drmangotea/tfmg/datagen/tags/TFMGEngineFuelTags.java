@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 DrMangoTea
+ *
+ * Code is licensed under the MIT NON-AI License. Assets under src/main/resources/assets/ are All Rights Reserved.
+ * Full license: https://metallurgists.dev/about-us/licence
+ */
+
 package com.drmangotea.tfmg.datagen.tags;
 
 import com.drmangotea.tfmg.TFMG;
@@ -22,6 +29,9 @@ public class TFMGEngineFuelTags extends TagsProvider<EngineFuelType> {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(TFMGTags.EngineFuel.LARGE_ENGINE.tag)
+                .add(TFMGEngineFuelTypes.DIESEL, TFMGEngineFuelTypes.KEROSENE, TFMGEngineFuelTypes.NAPHTHA, TFMGEngineFuelTypes.FURNACE_GAS);
+
+        tag(TFMGTags.EngineFuel.SIMPLE_LARGE_ENGINE.tag)
                 .add(TFMGEngineFuelTypes.DIESEL, TFMGEngineFuelTypes.KEROSENE, TFMGEngineFuelTypes.NAPHTHA, TFMGEngineFuelTypes.FURNACE_GAS);
     }
 }

@@ -1,13 +1,13 @@
 modLoader = "javafml"
 loaderVersion = "${loader_version_range}"
 license = "${mod_license}"
-issueTrackerURL="https://github.com/Metallurgists-of-Create/Create-TFMG-CE/issues/"
+issueTrackerURL="https://github.com/The-Metallurgists/Create-TFMG-CE/issues/"
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
-updateJSONURL="https://github.com/Metallurgists-of-Create/Create-TFMG-CE/raw/refs/heads/1.21.1/updates.json"
-displayURL="https://github.com/Metallurgists-of-Create/Create-TFMG-CE"
+updateJSONURL="https://github.com/The-Metallurgists/Create-TFMG-CE/raw/refs/heads/1.21.1/updates.json"
+displayURL="https://github.com/The-Metallurgists/Create-TFMG-CE"
 logoFile="tfmg.png"
 credits="${mod_credits}"
 authors="${mod_authors}"
@@ -18,6 +18,7 @@ config = "${mod_id}.mixins.json"
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
 
+# Requirements
 [[dependencies."${mod_id}"]]
     modId = "neoforge"
     type = "required"
@@ -34,18 +35,30 @@ file="META-INF/accesstransformer.cfg"
     modId = "create"
     type = "required"
     versionRange = "[6.0.6,)"
+    ordering="AFTER"
     side = "BOTH"
+
+# Optional/Extra compat
 [[dependencies."${mod_id}"]]
     modId = "jei"
     type = "optional"
     versionRange = "[{jei_version},)"
     side = "BOTH"
 [[dependencies."${mod_id}"]]
-    modId = "tfmgtweaks"
-    type = "incompatible"
-    reason = "TFMW adds mixins to fix bugs that we have already fixed ourselves."
+    modId = "createbigcannons"
+    type = "optional"
+    versionRange = "[5.11.7,)"
     ordering="AFTER"
     side = "BOTH"
+
+# This version onwards is permitted since it removes bug fixes
+[[dependencies."${mod_id}"]]
+    modId = "tfmgtweaks"
+    type = "optional"
+    versionRange = "[2.1.2,)"
+    side = "BOTH"
+
+# Incompatible mods
 [[dependencies."${mod_id}"]]
     modId = "tfmgfixfuel"
     type = "incompatible"
@@ -94,3 +107,56 @@ file="META-INF/accesstransformer.cfg"
     reason = "tfmg_patch adds mixins to fix bugs that we have already fixed ourselves."
     ordering="AFTER"
     side = "BOTH"
+[[dependencies."${mod_id}"]]
+    modId = "tfmgfix"
+    type = "incompatible"
+    reason = "tfmgfix adds mixins to fix bugs that we have already fixed ourselves."
+    ordering="AFTER"
+    side = "BOTH"
+#[[dependencies."${mod_id}"]]
+#    modId = "cmparallelpipes"
+#    type = "discouraged"
+#    reason = "TFMG contains Pipe Locking via the Screwdriver that behaves funtionally identical to Create More: Parallel Pipes"
+#    side = "BOTH"
+[[dependencies."${mod_id}"]]
+modId = "steamsteel_tank_compat"
+type = "incompatible"
+reason = "steamsteel_tank_compat injects boiler data into tanks which cannot be boilers, potentially breaking some features."
+ordering="AFTER"
+side = "BOTH"
+[[dependencies."${mod_id}"]]
+modId = "tfmg_vat_processing_fix"
+type = "incompatible"
+reason = "tfmg_vat_processing_fix attempts to modify recipe processing in an older version of the Vat block entity which has been updated."
+ordering="AFTER"
+side = "BOTH"
+[[dependencies."${mod_id}"]]
+modId = "tfmg_mixer_blade_fix"
+type = "incompatible"
+reason = "tfmg_mixer_blade_fix is not needed as Industrial Mixers now properly store mixer items."
+ordering="AFTER"
+side = "BOTH"
+[[dependencies."${mod_id}"]]
+modId = "tfmg_engine_drops_fix"
+type = "incompatible"
+reason = "tfmg_engine_drops_fix is not needed as Engines now properly drop all assembly components."
+ordering="AFTER"
+side = "BOTH"
+[[dependencies."${mod_id}"]]
+modId = "tfmg_casting_capacity"
+type = "incompatible"
+reason = "tfmg_casting_capacity is not needed as Casting Basins can reasonably produce all recipes."
+ordering="AFTER"
+side = "BOTH"
+[[dependencies."${mod_id}"]]
+modId = "tfmg_casting_fluid_fix"
+type = "incompatible"
+reason = "tfmg_casting_fluid_fix is not needed as Casting Basins now drain the appropriate amount."
+ordering="AFTER"
+side = "BOTH"
+[[dependencies."${mod_id}"]]
+modId = "tfmg_winding_fix"
+type = "incompatible"
+reason = "tfmg_winding_fix is not needed as Winding Machines now check for the component before retrieving it."
+ordering="AFTER"
+side = "BOTH"
