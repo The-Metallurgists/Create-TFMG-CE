@@ -8,6 +8,7 @@
 package com.drmangotea.tfmg.content.decoration.concrete;
 
 import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
+import com.drmangotea.tfmg.base.dyes.OptionalDye;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -30,6 +31,10 @@ import net.minecraft.world.phys.BlockHitResult;
 public class RebarFloorBlock extends SlabBlock implements ConcreteloggedBlock {
     public RebarFloorBlock(Properties properties) {
         super(properties);
+		registerDefaultState(this.getStateDefinition().any()
+			.setValue(CONCRETELOGGED, false)
+			.setValue(CONCRETE_COLOR, new OptionalDye(null))
+		);
     }
 
     @Override

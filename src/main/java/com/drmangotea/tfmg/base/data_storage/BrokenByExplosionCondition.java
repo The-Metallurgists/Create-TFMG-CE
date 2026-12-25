@@ -2,6 +2,7 @@ package com.drmangotea.tfmg.base.data_storage;
 
 import java.util.Set;
 
+import com.drmangotea.tfmg.base.annotation.NothingNullByDefault;
 import org.spongepowered.include.com.google.common.collect.ImmutableSet;
 
 import com.drmangotea.tfmg.registry.TFMGLootContextParams;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
+@NothingNullByDefault
 public class BrokenByExplosionCondition implements LootItemCondition {
     private static final BrokenByExplosionCondition INSTANCE = new BrokenByExplosionCondition();
     public static final MapCodec<BrokenByExplosionCondition> CODEC = MapCodec.unit(INSTANCE);
