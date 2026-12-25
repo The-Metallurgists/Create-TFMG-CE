@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
+    "type=bottom": {
       "model": "tfmg:block/rebar_floor/block"
+    },
+    "type=double": {
+      "model": "tfmg:block/rebar_floor/block_double"
+    },
+    "type=top": {
+      "model": "tfmg:block/rebar_floor/block_top"
     }
   }
 }

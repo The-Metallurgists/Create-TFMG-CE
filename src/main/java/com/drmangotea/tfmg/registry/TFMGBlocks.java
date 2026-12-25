@@ -165,7 +165,6 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.conditions.ICondition;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -1988,7 +1987,11 @@ public class TFMGBlocks {
                     .addLayer(() -> RenderType::cutoutMipped)
                     .transform(pickaxeOnly())
                     .tag(BlockTags.NEEDS_IRON_TOOL)
-                    .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry(), AssetLookup.partialBaseModel(ctx, prov)))
+                    .blockstate((ctx, prov) -> prov.slabBlock(ctx.getEntry(),
+							AssetLookup.partialBaseModel(ctx, prov),
+							AssetLookup.partialBaseModel(ctx, prov, "top"),
+							AssetLookup.partialBaseModel(ctx, prov, "double")
+					))
                     .item()
                     .transform(customItemModel())
                     .register();

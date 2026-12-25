@@ -52,10 +52,14 @@ public class TFMGVanillaBlockStates {
     }
 
     //SLAB
-    public static void generateSlabBlockState(DataGenContext<Block, SlabBlock> ctx, RegistrateBlockstateProvider prov, String name) {
+    public static <B extends SlabBlock> void generateSlabBlockState(
+    	DataGenContext<Block, B> ctx, RegistrateBlockstateProvider prov, String name
+	) {
 		generateSlabBlockState(ctx, prov, name, name);
     }
-    public static void generateSlabBlockState(DataGenContext<Block, SlabBlock> ctx, RegistrateBlockstateProvider prov, String name, String texture) {
+    public static <B extends SlabBlock> void generateSlabBlockState (
+		DataGenContext<Block, B> ctx, RegistrateBlockstateProvider prov, String name, String texture
+	) {
         ResourceLocation textureRl = TFMG.asResource("block/" + texture);
 
         ModelFile bottom = prov.models()
