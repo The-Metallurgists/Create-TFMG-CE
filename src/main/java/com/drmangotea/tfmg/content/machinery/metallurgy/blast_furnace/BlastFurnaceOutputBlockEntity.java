@@ -203,19 +203,23 @@ public class BlastFurnaceOutputBlockEntity extends SmartBlockEntity implements I
                     tuyere.tank.forceDrain(activeRecipe.hotAirUsage, IFluidHandler.FluidAction.EXECUTE);
                     extractedAir = true;
                 }
+            } else {
+                extractedAir = true;
             }
 
-            if (!activeRecipe.getGasByproduct().isEmpty() && multiblock.getTopHatchBlockEntity() != null) {
-                multiblock.getTopHatchBlockEntity().tank.forceFill(activeRecipe.getGasByproduct(), IFluidHandler.FluidAction.EXECUTE);
+            if (extractedAir) {
+                if (!activeRecipe.getGasByproduct().isEmpty() && multiblock.getTopHatchBlockEntity() != null) {
+                    multiblock.getTopHatchBlockEntity().tank.forceFill(activeRecipe.getGasByproduct(), IFluidHandler.FluidAction.EXECUTE);
+                }
+
+                if (level.isClientSide())
+                    makeParticles();
+                hurtEntities();
+
+                timer++;
+                fuelConsumeTimer++;
+                extractedAir = false;
             }
-
-            if (level.isClientSide())
-                makeParticles();
-            hurtEntities();
-
-            timer++;
-            fuelConsumeTimer++;
-            extractedAir = false;
             sendData();
             setChanged();
         }
