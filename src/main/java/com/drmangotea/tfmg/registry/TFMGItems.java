@@ -214,7 +214,7 @@ public class TFMGItems {
 					.tag(Items.WINDABLE.tag)
                     .register();
     public static final ItemEntry<Item> COAL_COKE_DUST = REGISTRATE.item("coal_coke_dust", Item::new)
-            .tag(Items.DUSTS_COAL_COKE.tag, Items.BLAST_FURNACE_FUEL.tag, Tags.Items.DUSTS)
+            .tag(Items.DUSTS_COAL_COKE.tag, Tags.Items.DUSTS)
             .register();
 
     public static final ItemEntry<OilHammerItem> OIL_HAMMER = REGISTRATE.item("oil_hammer", OilHammerItem::new)

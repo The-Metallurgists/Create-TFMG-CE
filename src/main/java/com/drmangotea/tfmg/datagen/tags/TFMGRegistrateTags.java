@@ -40,6 +40,10 @@ public class TFMGRegistrateTags {
 
         prov.tag(TFMGTags.Items.ENGINE_TURBINE.tag)
                 .add(TFMGItems.TURBINE_BLADE.get());
+
+
+        prov.tag(TFMGTags.Items.BLAST_FURNACE_FUEL.tag)
+                .addTag(TFMGTags.Items.DUSTS_COAL_COKE.tag);
     }
 
     private static void genBlockTags(RegistrateTagsProvider<Block> provIn) {
