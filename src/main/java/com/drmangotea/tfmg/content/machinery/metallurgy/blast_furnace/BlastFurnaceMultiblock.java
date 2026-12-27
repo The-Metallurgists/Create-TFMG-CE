@@ -173,6 +173,12 @@ public class BlastFurnaceMultiblock {
         }
     }
 
+    public boolean validateBase() {
+        BlockPos middlePos = master.getBlockPos().relative(master.getBlockState().getValue(FACING).getOpposite());
+
+        return true;
+    }
+
     public BlockType wallType(BlockPos pos) {
         if (master.getLevel() == null) return BlockType.INVALID;
         BlockState state = master.getLevel().getBlockState(pos);
