@@ -139,9 +139,10 @@ public class TFMGCommonEvents {
 
     @SubscribeEvent
     public static void levelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel serverLevel)) return;
-		if (TFMGConfigs.common().worldGen.infiniteDeposits.get()) return;
-		
+        if (TFMGConfigs.common().worldGen.infiniteDeposits.get()
+                || !(event.getLevel() instanceof ServerLevel serverLevel)
+                || serverLevel.getGameTime() % 200 != 0) return;
+
 		try {
 			for (ChunkHolder chunkHolder : ((ChunkMapAccessor) serverLevel.getChunkSource().chunkMap).getVisibleChunkMap().values()) {
 				LevelChunk chunk = chunkHolder.getTickingChunk();
