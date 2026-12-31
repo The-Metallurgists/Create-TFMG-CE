@@ -7,6 +7,7 @@
 
 package com.drmangotea.tfmg.content.machinery.metallurgy.blast_furnace;
 
+import com.drmangotea.tfmg.base.blocks.UpwardsBlockPattern;
 import com.drmangotea.tfmg.config.TFMGConfigs;
 import com.drmangotea.tfmg.registry.TFMGBlocks;
 import com.drmangotea.tfmg.registry.TFMGTags;
@@ -14,8 +15,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+import net.minecraft.world.level.block.state.pattern.BlockPattern;
+import net.minecraft.world.level.block.state.pattern.BlockPatternBuilder;
+import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
 
 import javax.annotation.Nullable;
 
@@ -113,58 +119,17 @@ public class BlastFurnaceMultiblock {
     }
 
     public void evaluate() {
-        BlockPos middlePos = master.getBlockPos().relative(master.getBlockState().getValue(FACING).getOpposite());
         setTuyere(null);
         setTopHatch(null);
         setSize(0);
         if (master.getLevel() == null) return;
-        if (!wallType(middlePos).valid()) {
+        if (validateBase(master.getLevel())) {
+            setSize(0);
+            validateColumns(master.getLevel());
+        } else {
+            setReinforced(false);
             return;
         }
-
-        setSize(0);
-        int normalAmount = 0;
-        int reinforcedAmount = 0;
-        boolean incrementSize = false;
-        for (int i = 0; i < TFMGConfigs.common().machines.blastFurnaceMaxHeight.get(); i++) {
-            BlockPos checkedPos = middlePos.above(i).east().south();
-            for (int j = 0; j < 3; j++) {
-                for (int y = 0; y < 3; y++) {
-                    BlockType wall = wallType(checkedPos);
-                    BlockType support = supportType(checkedPos);
-                    if (checkedPos.getX() == middlePos.getX() ^ checkedPos.getZ() == middlePos.getZ()) {
-                        if (!(i == 0 && master.getLevel().getBlockState(checkedPos).is(TFMGBlocks.BLAST_FURNACE_OUTPUT.get()))) {
-                            if (!wall.valid()) {
-                                break;
-                            } else {
-                                if (!wall.reinforced()) {
-                                    normalAmount++;
-                                } else reinforcedAmount++;
-                            }
-                        }
-                    } else if (checkedPos.getX() == middlePos.getX() && checkedPos.getZ() == middlePos.getZ()) {
-                        if (!master.getLevel().getBlockState(checkedPos).isAir() && i != 0) {
-                            break;
-                        }
-                    } else if (!support.valid()) {
-                        break;
-                    } else {
-                        if (!support.reinforced()) {
-                            normalAmount++;
-                        } else reinforcedAmount++;
-                    }
-                    checkedPos = checkedPos.west();
-                    incrementSize = true;
-                }
-                checkedPos = checkedPos.north().east(3);
-            }
-            if (incrementSize) {
-                setSize(getSize() + 1);
-                incrementSize = false;
-            }
-        }
-
-        setReinforced(normalAmount == 0 && reinforcedAmount > 0);
 
         //Do this last cuz we need the size
         BlockPos topHatchPos = master.getBlockPos().relative(master.getBlockState().getValue(FACING).getOpposite()).above(getSize());
@@ -173,29 +138,44 @@ public class BlastFurnaceMultiblock {
         }
     }
 
-    public boolean validateBase() {
-        BlockPos middlePos = master.getBlockPos().relative(master.getBlockState().getValue(FACING).getOpposite());
-
-        return true;
+    public boolean validateBase(Level level) {
+        if (reinforcedBasePattern.find(level, master.getBlockPos()) != null) {
+            setReinforced(true);
+            return true;
+        } else return basePattern.find(level, master.getBlockPos()) != null;
     }
 
-    public BlockType wallType(BlockPos pos) {
-        if (master.getLevel() == null) return BlockType.INVALID;
-        BlockState state = master.getLevel().getBlockState(pos);
+    //TODO: Tuyere invalidates the structure.
+    public void validateColumns(Level level) {
+        int constructed = getSize();
+        for (int i = 0; i < TFMGConfigs.common().machines.blastFurnaceMaxHeight.get(); i++) {
+            BlockPos checkedPos = master.getBlockPos().above(i);
+            if (reinforcedColumnPattern.find(level, checkedPos) != null) {
+                constructed += 1;
+            } else if (columnPattern.find(level, checkedPos) != null) {
+                setReinforced(false);
+                constructed += 1;
+            } else {
+                break;
+            }
+        }
+        setSize(constructed);
+    }
 
-        if (state.is(TFMGBlocks.BLAST_FURNACE_HATCH.get())) {
-            if (getTuyere() != null)
+    public BlockType wallType(BlockInWorld blockInWorld) {
+        if (master.getLevel() == null) return BlockType.INVALID;
+        if (blockInWorld.getState().is(TFMGBlocks.BLAST_FURNACE_HATCH.get())) {
+            if (getTuyere() != null && getTuyere() != blockInWorld.getPos())
                 return BlockType.INVALID;
-            setTuyere(pos);
+            setTuyere(blockInWorld.getPos());
             return BlockType.REINFORCED;
         }
-        return BlockType.forWall(state);
+        return BlockType.forWall(blockInWorld.getState());
     }
 
-    public BlockType supportType(BlockPos pos) {
+    public BlockType supportType(BlockInWorld blockInWorld) {
         if (master.getLevel() == null) return BlockType.INVALID;
-        BlockState state = master.getLevel().getBlockState(pos);
-        return BlockType.forSupport(state);
+        return BlockType.forSupport(blockInWorld.getState());
     }
 
     protected void read(CompoundTag beData, String key, HolderLookup.Provider registries, boolean clientPacket) {
@@ -252,4 +232,47 @@ public class BlastFurnaceMultiblock {
             return INVALID;
         }
     }
+
+    private final BlockPattern basePattern = UpwardsBlockPattern.of(BlockPatternBuilder.start()
+            .aisle("SWS")
+            .aisle("WWW")
+            .aisle("SOS")
+            .where('S', block -> supportType(block) != BlockType.INVALID)
+            .where('W', block -> wallType(block) != BlockType.INVALID)
+            .where('O', block -> block.getState().is(TFMGBlocks.BLAST_FURNACE_OUTPUT))
+    );
+
+    private final BlockPattern reinforcedBasePattern = UpwardsBlockPattern.of(BlockPatternBuilder.start()
+            .aisle("##R##")
+            .aisle("#SWS#")
+            .aisle("RWWWR")
+            .aisle("#SOS#")
+            .where('R', block -> supportType(block) == BlockType.REINFORCED)
+            .where('S', block -> supportType(block) == BlockType.REINFORCED)
+            .where('W', block -> wallType(block) != BlockType.INVALID)
+            .where('O', block -> block.getState().is(TFMGBlocks.BLAST_FURNACE_OUTPUT))
+            .where('#', BlockInWorld.hasState(BlockStatePredicate.ANY))
+    );
+
+    private final BlockPattern columnPattern = UpwardsBlockPattern.of(BlockPatternBuilder.start()
+            .aisle("SWS")
+            .aisle("W~W")
+            .aisle("SWS")
+            .where('S', block -> supportType(block) != BlockType.INVALID)
+            .where('W', block -> wallType(block) != BlockType.INVALID)
+            .where('~', block -> block.getState().isAir())
+    );
+
+    private final BlockPattern reinforcedColumnPattern = UpwardsBlockPattern.of(BlockPatternBuilder.start()
+            .aisle("##R##")
+            .aisle("#SWS#")
+            .aisle("RW~WR")
+            .aisle("#SWS#")
+            .aisle("##R##")
+            .where('R', block -> supportType(block) == BlockType.REINFORCED)
+            .where('S', block -> supportType(block) != BlockType.INVALID)
+            .where('W', block -> wallType(block) != BlockType.INVALID)
+            .where('~', block -> block.getState().isAir())
+            .where('#', BlockInWorld.hasState(BlockStatePredicate.ANY))
+    );
 }
